@@ -1,0 +1,82 @@
+{
+  "licence": "CC-BY-4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Intel Corporation, Intel Sponza (2022), CC BY 4.0",
+  "sources": [
+    {
+      "id": "base",
+      "title": "Main Sponza",
+      "intelContentId": 830833,
+      "archive": "main_sponza.zip",
+      "archiveBytes": 3987608266,
+      "downloadUrl": "https://cdrdv2.intel.com/v1/dl/getContent/830833",
+      "gltf": "NewSponza_Main_glTF_003.gltf",
+      "files": [
+        { "name": "NewSponza_Main_glTF_003.gltf", "bytes": 691352, "sha256": "e04c4c540c74bdddcbd3f590a85c14119bfd5839702246a23b3a737c0cce2400" },
+        { "name": "NewSponza_Main_glTF_003.bin", "bytes": 139973456, "sha256": "903d443b46b51c8397c25b65286d9f9e111121f12a3e0e303f19019982568d6b" }
+      ]
+    },
+    {
+      "id": "base-1k",
+      "title": "Main Sponza, 1k textures (derived, not an Intel download)",
+      "note": "A copy of the base glTF that points at 1024 px textures. Its .bin is the base package's, reached through ../main_sponza/.",
+      "derivedFrom": "base",
+      "gltf": "NewSponza_Main_1k.gltf",
+      "files": [
+        { "name": "NewSponza_Main_1k.gltf", "bytes": 661402, "sha256": "005aa1b66d7d1f01cd96d1e0903e0964a1f0ac2aebd142edc91ce0e5daf8395c" }
+      ]
+    },
+    {
+      "id": "curtains",
+      "title": "Curtains add-on",
+      "intelContentId": 726650,
+      "archive": "pkg_a_curtains.zip",
+      "archiveBytes": 786898766,
+      "downloadUrl": "https://cdrdv2.intel.com/v1/dl/getContent/726650",
+      "gltf": "NewSponza_Curtains_glTF.gltf",
+      "files": [
+        { "name": "NewSponza_Curtains_glTF.gltf", "bytes": 37076, "sha256": "b56968aeb691970b63027ae3ffbb0d77f1d736e7bdace5c70be106d6dcfbb516" },
+        { "name": "NewSponza_Curtains_glTF.bin", "bytes": 73479384, "sha256": "c89c2876636a0baa9a506e3206d8336239d9a6b79e73c9e1dd53cd47f2caca0c" }
+      ]
+    },
+    {
+      "id": "ivy",
+      "title": "Ivy growth add-on",
+      "intelContentId": 726656,
+      "archive": "pkg_b_ivy1.zip",
+      "archiveBytes": 1383921436,
+      "downloadUrl": "https://cdrdv2.intel.com/v1/dl/getContent/726656",
+      "gltf": "NewSponza_IvyGrowth_glTF.gltf",
+      "files": [
+        { "name": "NewSponza_IvyGrowth_glTF.gltf", "bytes": 3407, "sha256": "22039080d6de24569f377210b8ebbe59194b5d44de777679d9d87b69ffda2c1e" },
+        { "name": "NewSponza_IvyGrowth_glTF.bin", "bytes": 269978952, "sha256": "4e2d5ac1b3d63f269e2ea030860bc40f222a6e81b86aef0055a0cb37446268ad" }
+      ]
+    },
+    {
+      "id": "trees",
+      "title": "Cypress trees add-on",
+      "intelContentId": 726662,
+      "archive": "pkg_c_trees.zip",
+      "archiveBytes": 951147802,
+      "downloadUrl": "https://cdrdv2.intel.com/v1/dl/getContent/726662",
+      "gltf": "NewSponza_CypressTree_glTF.gltf",
+      "files": [
+        { "name": "NewSponza_CypressTree_glTF.gltf", "bytes": 6296, "sha256": "3fef7b677e5d8ae87ac84f2e8a27a32fde9441b82bbcfd0de0a3bc6bf5e41fc9" },
+        { "name": "NewSponza_CypressTree_glTF.bin", "bytes": 147736884, "sha256": "d60d2dbf1e0390cebe9bdb1c40098c8e08d832fa28ad4ef72ac33d661493f90c" }
+      ]
+    },
+    {
+      "id": "candles",
+      "title": "10,000 candles add-on",
+      "intelContentId": 726676,
+      "archive": "pkg_d_10k_candles.zip",
+      "archiveBytes": 3190731713,
+      "downloadUrl": "https://cdrdv2.intel.com/v1/dl/getContent/726676",
+      "gltf": "NewSponza_4_Combined_glTF.gltf",
+      "files": [
+        { "name": "NewSponza_4_Combined_glTF.gltf", "bytes": 6657188, "sha256": "285326986de75d90bc9e662ca9a7e325efd04ac6e0d2142ade62878e31d1e453" },
+        { "name": "NewSponza_4_Combined_glTF.bin", "bytes": 648098592, "sha256": "de9e10dc8d7763adb80087cced117815e9b79d8e60f32691afc6fea95beec80a" }
+      ]
+    }
+  ]
+}
