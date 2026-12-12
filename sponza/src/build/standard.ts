@@ -1,6 +1,12 @@
 // The Standard tier build: Intel's untouched base package -> cleaned, instanced, compressed glTF.
 //
 //   node src/build/standard.ts base [--out dist/standard/base] [--uv1 keep|drop]
+//   node src/build/standard.ts base --snap [--decisions data/snap.decisions.base.json] [--out dist/lite-geometry/base]
+//
+// --snap (opt-in, the input for the Lite tier, not Standard): near-copies chosen in
+// data/snap.base.json and data/snap.decisions.base.json are drawn as instances of their master
+// (src/build/snap-apply.ts). It implies --uv1 drop: a copy has its own TEXCOORD_1 and draws the
+// master's. Without --snap nothing below changes.
 //
 // Writes <out>/plain/ (float attributes, for comparison) and <out>/meshopt/ (KHR_mesh_quantization +
 // EXT_meshopt_compression), both pointing at Intel's 1K PNGs through a `textures` link, and
@@ -17,7 +23,9 @@ import { planInstancing, type InstancesFile } from './instancing.ts'
 import { loadSource } from './load.ts'
 import { clampRoundingOvershoots } from './materials.ts'
 import { QUANTIZATION } from './quantize.ts'
-import { compareVariants, compareWithSource, type RoundtripResult, type VariantComparison } from './roundtrip.ts'
+import { readDecisions } from '../snap/decisions.ts'
+import { compareSnapped, compareVariants, compareWithSource, type RoundtripResult, type SnappedPieceCheck, type VariantComparison } from './roundtrip.ts'
+import { resolveSnaps, type AppliedSnap, type SnapFile, type SnapResolution } from './snap-apply.ts'
 import { JUDGE_BAND_TOP, perpendicularTangents, regenerateTangents, regenerationAction, REGENERATE_BELOW, tangentShape, type RegenResult, type TangentMode } from './tangent-regen.ts'
 import { measureAgreement, POOR_AGREEMENT, repairPrimitiveTangents, type TangentAgreement, type TangentDecision } from './tangents.ts'
 import type { SourceScene } from './types.ts'
@@ -38,7 +46,25 @@ export interface StandardOptions {
   tangents?: TangentMode
   /** Skip the validator (unit tests that only need the geometry). */
   validate?: boolean
+  /** Opt-in near-copy snap (Lite geometry): path of the decisions file. Requires uv1 'drop'. */
+  snap?: { decisions: string }
   log?: (line: string) => void
+}
+
+export interface SnapReport {
+  decisions: string
+  snapFileSha256: string
+  applied: AppliedSnap[]
+  notApplied: SnapResolution['notApplied']
+  exactDropped: SnapResolution['exactDropped']
+  keptByDecision: string[]
+  /** Source triangles now drawn from another piece, per class. */
+  trianglesByClass: Record<string, { entries: number; triangles: number }>
+  /** Per drawn snapped part: source vertices against the drawn master surface. */
+  plain: SnappedPieceCheck[]
+  meshopt: SnappedPieceCheck[]
+  /** Per applied entry: the worst of its parts (meshopt, which includes quantization). */
+  perEntry: { copy: string; prototype: string; verdict: string; decidedBy: string; triangles: number; measured: number; allowed: number; pass: boolean }[]
 }
 
 interface VariantReport {
@@ -113,6 +139,8 @@ export interface StandardReport {
   partMap: OutputScene['partMap']
   /** For every output mesh and primitive, the source primitive its vertex data came from. */
   outputSources: { sourceMesh: number; sourcePrimitive: number }[][]
+  /** Only with --snap. */
+  snap?: SnapReport
 }
 
 function sha256(path: string): string {
@@ -152,6 +180,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   const instances = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'data', `instances.${options.source}.json`), 'utf8')) as InstancesFile
   const gltfSha256 = sha256(gltfPath)
   if (gltfSha256 !== instances.source.gltfSha256) throw new Error(`data/instances.${options.source}.json was made from a different ${sourceEntry.gltf}`)
+  if (options.snap && options.uv1 !== 'drop') throw new Error('--snap needs --uv1 drop: a snapped copy draws its master, whose TEXCOORD_1 is not its own')
 
   log(`reading ${gltfPath}`)
   const source = loadSource(gltfPath)
@@ -200,11 +229,24 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   const materials = structuredClone(json.materials ?? [])
   const materialChanges = clampRoundingOvershoots(materials)
 
-  // 4. Instancing.
-  const plan = planInstancing({
+  // 4. Instancing (and with --snap, the chosen near-copies drawn the same way).
+  const instancingInput = {
     meshes: source.meshes.map((m) => ({ name: m.name, primitives: m.primitives.map((p) => ({ material: p.material ?? -1, triangles: p.indices.length / 3 })) })),
     nodes: json.nodes!.map((n, i) => ({ name: n.name ?? `node ${i}`, mesh: n.mesh })),
-  }, instances, { uv1Dropped: options.uv1 === 'drop' })
+  }
+  let snapResolution: SnapResolution | undefined
+  let snapFileSha256 = ''
+  if (options.snap) {
+    const snapPath = join(PACKAGE_ROOT, 'data', `snap.${options.source}.json`)
+    snapFileSha256 = sha256(snapPath)
+    const snapFile = JSON.parse(readFileSync(snapPath, 'utf8')) as SnapFile
+    if (snapFile.source.gltfSha256 && snapFile.source.gltfSha256 !== gltfSha256) throw new Error(`data/snap.${options.source}.json was made from a different ${sourceEntry.gltf}`)
+    const decisions = readDecisions(options.snap.decisions)
+    if (decisions.package !== options.source) throw new Error(`${options.snap.decisions} is for package ${decisions.package}`)
+    snapResolution = resolveSnaps(instancingInput, instances, snapFile, decisions)
+    log(`snap: ${snapResolution.applied.length} near-copies applied, ${snapResolution.notApplied.length} decided but drawn another way`)
+  }
+  const plan = planInstancing(instancingInput, snapResolution ? snapResolution.instances : instances, { uv1Dropped: options.uv1 === 'drop' })
   const scene = assembleOutput({ ...source, json: { ...json, materials } }, source.meshes, plan, {
     generator: `@pmndrs/sponza-build Standard tier (src/build/standard.ts) from Intel's ${sourceEntry.gltf} (${json.asset?.generator ?? 'unknown exporter'})`,
     copyright: loadRegister().attribution,
@@ -258,8 +300,39 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
     },
   }
   const plainDoc = await readWithoutImages(io, plain.gltfPath), meshoptDoc = await readWithoutImages(io, meshopt.gltfPath)
-  const plainRoundtrip = compareWithSource(pristine, plainDoc, scene.partMap, plainTolerance)
-  const meshoptRoundtrip = compareWithSource(pristine, meshoptDoc, scene.partMap, meshoptTolerance)
+  // Snapped parts are drawn from another piece's vertices: they get their own check (below) and are
+  // left out of the per-vertex pairing, but still count for coverage and triangle counts.
+  const pieceKey = (entry: OutputScene['partMap'][number]) => `${source.meshes[entry.sourceMesh].name}#${entry.sourcePrimitive}`
+  const snappedPart = snapResolution ? (entry: OutputScene['partMap'][number]) => snapResolution!.snappedPieces.has(pieceKey(entry)) : undefined
+  const plainRoundtrip = compareWithSource(pristine, plainDoc, scene.partMap, plainTolerance, snappedPart)
+  const meshoptRoundtrip = compareWithSource(pristine, meshoptDoc, scene.partMap, meshoptTolerance, snappedPart)
+  let snapReport: SnapReport | undefined
+  if (snapResolution) {
+    log('checking snapped parts against the drawn master surface')
+    // Plain adds f32 rounding only (in the floor); meshopt adds the position quantization bound.
+    const plainSnapped = compareSnapped(pristine, plainDoc, scene.partMap, snapResolution.snappedPieces, pieceKey)
+    const meshoptSnapped = compareSnapped(pristine, meshoptDoc, scene.partMap, snapResolution.snappedPieces, pieceKey, QUANTIZATION.positionTolerance)
+    const trianglesByClass: SnapReport['trianglesByClass'] = {}
+    for (const a of snapResolution.applied) {
+      const cls = a.decidedBy === 'decisions' ? `decisions file (script said ${a.verdict})` : a.verdict
+      trianglesByClass[cls] ??= { entries: 0, triangles: 0 }
+      trianglesByClass[cls].entries++
+      trianglesByClass[cls].triangles += a.triangles
+    }
+    const perEntry = snapResolution.applied.map((a) => {
+      const parts = meshoptSnapped.filter((c) => (a.level === 'mesh' ? c.piece.startsWith(`${a.copy}#`) : c.piece === a.copy))
+      const worst = parts.reduce((w, c) => (c.maxVertexDistance - c.allowed > w.maxVertexDistance - w.allowed ? c : w), parts[0])
+      return {
+        copy: a.copy, prototype: a.prototype, verdict: a.verdict, decidedBy: a.decidedBy, triangles: a.triangles,
+        measured: worst ? worst.maxVertexDistance : NaN, allowed: worst ? worst.allowed : NaN, pass: parts.length > 0 && parts.every((c) => c.pass),
+      }
+    })
+    snapReport = {
+      decisions: relative(PACKAGE_ROOT, resolve(options.snap!.decisions)), snapFileSha256,
+      applied: snapResolution.applied, notApplied: snapResolution.notApplied, exactDropped: snapResolution.exactDropped, keptByDecision: snapResolution.keptByDecision,
+      trianglesByClass, plain: plainSnapped, meshopt: meshoptSnapped, perEntry,
+    }
+  }
   // What compression alone did, tangents included: meshopt against plain, node by node.
   const versusPlain = compareVariants(plainDoc, meshoptDoc, {
     position: QUANTIZATION.positionTolerance,
@@ -340,6 +413,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
     meshopt: { gltf: relative(PACKAGE_ROOT, meshopt.gltfPath), gltfBytes: meshopt.gltfBytes, binBytes: meshopt.binBytes, ...sceneCounts, roundtrip: meshoptRoundtrip, validation: validation.meshopt, quantization: meshopt.stats, versusPlain },
     partMap: scene.partMap,
     outputSources: scene.meshes.map((m) => m.primitives.map((p) => ({ sourceMesh: p.sourceMesh, sourcePrimitive: p.sourcePrimitive }))),
+    ...(snapReport ? { snap: snapReport } : {}),
   }
 }
 
@@ -387,24 +461,43 @@ export function summarise(report: StandardReport): string {
   const q = report.meshopt.quantization
   lines.push(`Quantization: positions ${q.bits.positionBits} bits on ${q.positionsQuantized} meshes (worst bound ${(q.worstPositionBound * 1000).toFixed(4)} mm), f32 on ${q.positionsFloat.length}; normals/tangents ${q.bits.normalBits} bits; texcoords ${JSON.stringify(q.texcoord)}`)
   lines.push(`Geometry bytes: source ${mb(report.geometryBytes.source)}, plain ${mb(report.geometryBytes.plain)}, meshopt ${mb(report.geometryBytes.meshopt)}`)
+  const s = report.snap
+  if (s) {
+    lines.push(`Snap (${s.decisions}): ${s.applied.length} near-copies applied; triangles now drawn from a master, by class:`)
+    for (const [cls, t] of Object.entries(s.trianglesByClass)) lines.push(`  ${cls}: ${t.entries} entries, ${t.triangles} triangles`)
+    for (const n of s.notApplied) lines.push(`  decided but drawn another way: ${n.copy} <- ${n.prototype}: ${n.reason}`)
+    for (const n of s.exactDropped) lines.push(`  exact part relation replaced: ${n.copy} <- ${n.prototype}: ${n.reason}`)
+    const failed = (list: SnappedPieceCheck[]) => list.filter((c) => !c.pass)
+    for (const [name, list] of [['plain', s.plain], ['meshopt', s.meshopt]] as const) {
+      lines.push(`  ${name} snapped-part check: ${list.length} parts, ${failed(list).length} over their allowed distance or with another material`)
+      for (const c of failed(list)) lines.push(`    FAIL ${c.piece} (from ${c.root}): vertex ${(c.maxVertexDistance * 1000).toFixed(3)} mm, bounds ${(c.maxBoundsDifference * 1000).toFixed(3)} mm, allowed ${(c.allowed * 1000).toFixed(3)} mm, material ${c.materialSame ? 'same' : 'DIFFERENT'}`)
+    }
+    lines.push('  per entry (meshopt): measured vs allowed distance of source vertices from the drawn master surface')
+    for (const e of s.perEntry) lines.push(`    ${e.pass ? 'ok  ' : 'FAIL'} ${e.copy} <- ${e.prototype} [${e.verdict}${e.decidedBy === 'decisions' ? ', decisions file' : ''}] ${e.triangles} tris: ${(e.measured * 1000).toFixed(3)} / ${(e.allowed * 1000).toFixed(3)} mm`)
+  }
   return lines.join('\n')
 }
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2)
   const sourceId = args[0]
-  if (sourceId !== 'base') throw new Error('Usage: node src/build/standard.ts base [--out dist/standard/base] [--uv1 keep|drop] [--tangents repair|intel]')
+  if (sourceId !== 'base') throw new Error('Usage: node src/build/standard.ts base [--out dist/standard/base] [--uv1 keep|drop] [--tangents repair|intel] [--snap [--decisions <json>]]')
   const option = (name: string) => {
     const i = args.indexOf(`--${name}`)
     return i >= 0 ? args[i + 1] : undefined
   }
-  const uv1 = (option('uv1') ?? 'keep') as Uv1Mode
+  const snap = args.includes('--snap')
+  if (!snap && args.includes('--decisions')) throw new Error('--decisions only goes with --snap')
+  if (snap && option('uv1') === 'keep') throw new Error('--snap cannot keep TEXCOORD_1: a snapped copy draws its master, whose TEXCOORD_1 is not its own. Leave --uv1 out or pass --uv1 drop.')
+  if (snap && option('uv1') === undefined) console.log('--snap implies --uv1 drop (snapped copies draw their master\'s geometry; each copy\'s own TEXCOORD_1 cannot survive)')
+  const uv1 = (option('uv1') ?? (snap ? 'drop' : 'keep')) as Uv1Mode
   if (uv1 !== 'keep' && uv1 !== 'drop') throw new Error('--uv1 must be keep or drop')
-  const out = option('out') ?? join(PACKAGE_ROOT, 'dist', 'standard', 'base')
+  const out = option('out') ?? join(PACKAGE_ROOT, 'dist', snap ? 'lite-geometry' : 'standard', 'base')
   const tangents = (option('tangents') ?? 'repair') as TangentMode
   if (tangents !== 'repair' && tangents !== 'intel') throw new Error('--tangents must be repair or intel')
   const started = Date.now()
-  const report = await buildStandard({ source: 'base', out, uv1, tangents, log: (line) => console.log(`[${((Date.now() - started) / 1000).toFixed(1)} s] ${line}`) })
+  const decisions = option('decisions') ?? join(PACKAGE_ROOT, 'data', 'snap.decisions.base.json')
+  const report = await buildStandard({ source: 'base', out, uv1, tangents, ...(snap ? { snap: { decisions } } : {}), log: (line) => console.log(`[${((Date.now() - started) / 1000).toFixed(1)} s] ${line}`) })
   writeFileSync(join(resolve(out), 'report.json'), JSON.stringify(report, null, 1))
   console.log(summarise(report))
   console.log(`report: ${join(resolve(out), 'report.json')}`)

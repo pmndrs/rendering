@@ -1,5 +1,5 @@
 import { HalfFloatType, RenderTarget, Scene, type PerspectiveCamera, type WebGPURenderer } from 'three/webgpu';
-import { applyLighting } from './lighting.ts';
+import { applyLighting, type LightingMode } from './lighting.ts';
 import { gpuIdle } from './scene.ts';
 import { halfLinearToSrgb8 } from './pixels.ts';
 
@@ -16,11 +16,11 @@ export class ViewRenderer {
   readonly height: number;
   private readonly renderer: WebGPURenderer;
 
-  constructor(renderer: WebGPURenderer, width: number, height: number, samples = 4) {
+  constructor(renderer: WebGPURenderer, width: number, height: number, samples = 4, lighting: LightingMode = 'default') {
     this.renderer = renderer;
     this.width = width;
     this.height = height;
-    applyLighting(this.scene);
+    applyLighting(this.scene, lighting);
     this.target = new RenderTarget(width, height, { type: HalfFloatType, samples, depthBuffer: true });
     this.renderer.setRenderTarget(this.target);
   }

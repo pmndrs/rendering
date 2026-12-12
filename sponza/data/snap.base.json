@@ -27,21 +27,21 @@
     "surface": "surface.hausdorff is the largest distance between the two surfaces, sampled both ways at every vertex, every triangle centroid and extra points on large triangles.",
     "neighbours": "Contact with every other mesh within 5 cm of the changed points (for a primitive: the other primitives of its mesh too). Signed by the front side of the nearest triangle; touching = within 0.5 mm or inside. A new gap is where the copy touched and the prototype would not.",
     "normals": "Causes: flipped (opposite direction), topology (different triangles around the vertex), smoothing (one hard edge, one welded), edited (a stored normal follows neither its own faces nor the welded average). *OffMean: each side's mean angle from its own faces.",
-    "sources": "nearMiss: listed as a near-miss in the instance file, measured with its recorded transform. candidate: an unmatched candidate of the instance file (skipped when it is itself the prototype of a near-miss), placed by rigid alignment of closest vertices against same-signature meshes (starts: identity, recorded transforms, each turned 0/90/180/270 deg about the vertical); `why` says why no transform fits. family: a mesh with the same name stem and materials as a near-miss prototype but a different triangle count, so the instance matcher never compared them.",
+    "sources": "nearMiss: listed as a near-miss in the instance file, measured with its recorded transform. candidate: an unmatched candidate of the instance file (skipped when it is itself the prototype of a near-miss), placed by rigid alignment of closest vertices against same-signature meshes (starts: identity, recorded transforms, each turned 0/90/180/270 deg about the vertical); `why` says why no transform fits. family: a mesh with the same name stem and materials as a near-miss prototype but a different triangle count, so the instance matcher never compared them. master: a (copy, master) pair named by hand in data/snap.decisions.<package>.json that none of the above measured (cli --masters); placed by rigid alignment like a candidate, also starting from transforms recorded through a third mesh.",
     "totals": "Triangles are counted once: a mesh-level snap counts the whole mesh and hides its primitive-level entries; otherwise each primitive-level entry counts for its own verdict; a mesh-level entry that does not snap counts only the triangles none of its primitive entries counted."
   },
   "totals": {
     "triangles": {
-      "snap": 27382,
+      "snap": 27742,
       "snap-with-note": 878777,
-      "needs-eyes": 400884,
-      "keep": 197914
+      "needs-eyes": 399804,
+      "keep": 198994
     },
     "bySource": {
       "nearMiss": {
         "snap": 27382,
         "snap-with-note": 878777,
-        "needs-eyes": 350149,
+        "needs-eyes": 348349,
         "keep": 46729
       },
       "candidate": {
@@ -49,6 +49,12 @@
         "snap-with-note": 0,
         "needs-eyes": 0,
         "keep": 149561
+      },
+      "master": {
+        "snap": 360,
+        "snap-with-note": 0,
+        "needs-eyes": 720,
+        "keep": 1080
       },
       "family": {
         "snap": 0,
@@ -58,12 +64,12 @@
       }
     },
     "entries": {
-      "snap": 11,
-      "snap-with-note": 39,
-      "needs-eyes": 24,
-      "keep": 44
+      "snap": 12,
+      "snap-with-note": 41,
+      "needs-eyes": 28,
+      "keep": 47
     },
-    "wouldBecomeInstances": 906159
+    "wouldBecomeInstances": 906519
   },
   "entries": [
     {
@@ -29556,7 +29562,11 @@
           "column_2ndfloor_09 from same mesh space (identity meshToMesh): 98.8% of vertices within 1 mm",
           "column_2ndfloor_09 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 1.1% of vertices within 1 mm",
           "column_2ndfloor_09 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
-          "column_2ndfloor_09 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 1.0% of vertices within 1 mm"
+          "column_2ndfloor_09 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_09 from transform recorded between these meshes in the instance file: 0.4% of vertices within 1 mm",
+          "column_2ndfloor_09 from transform recorded between these meshes in the instance file, turned 90 deg about the vertical: 0.3% of vertices within 1 mm",
+          "column_2ndfloor_09 from transform recorded between these meshes in the instance file, turned 180 deg about the vertical: 0.4% of vertices within 1 mm",
+          "column_2ndfloor_09 from transform recorded between these meshes in the instance file, turned 270 deg about the vertical: 0.4% of vertices within 1 mm"
         ]
       },
       "why": [
@@ -30042,6 +30052,2454 @@
         "uv1": {
           "compared": 1224,
           "max": 0.999
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_13",
+        "node": "column_2ndfloor_13",
+        "primitive": 1,
+        "material": "column_head_2ndfloor_02"
+      },
+      "mesh": "column_2ndfloor_10",
+      "node": "column_2ndfloor_10",
+      "primitive": 1,
+      "material": "column_head_2ndfloor_02",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 50389,
+      "verdict": "snap-with-note",
+      "reason": "surface moves by up to 1.5 mm (height 80-81% from the bottom, x 32-72%, z 28-72% of its own box); vertices slide by up to 1.5 mm (texture moves with them) (height 80-81% from the bottom, x 32-72%, z 28-72% of its own box); goes 0.61 mm deeper into column_2ndfloor_10 (stones_01_tile) (hidden part)",
+      "notes": [
+        "surface moves by up to 1.5 mm (height 80-81% from the bottom, x 32-72%, z 28-72% of its own box)",
+        "vertices slide by up to 1.5 mm (texture moves with them) (height 80-81% from the bottom, x 32-72%, z 28-72% of its own box)",
+        "goes 0.61 mm deeper into column_2ndfloor_10 (stones_01_tile) (hidden part)"
+      ],
+      "meshToMesh": [
+        -8.93504285e-8,
+        1.78463655e-10,
+        -1,
+        0,
+        -1.47204542e-8,
+        1,
+        1.78464829e-10,
+        0,
+        1,
+        1.47204544e-8,
+        -8.935043e-8,
+        0,
+        -3.66590147e-7,
+        9.13935594e-13,
+        4.14414045e-8,
+        1
+      ],
+      "world": [
+        -8.93504285e-8,
+        1.78463655e-10,
+        -1,
+        0,
+        -1.47204542e-8,
+        1,
+        1.78464829e-10,
+        0,
+        1,
+        1.47204544e-8,
+        -8.935043e-8,
+        0,
+        2.1651014,
+        6.1001606,
+        -3.08482071,
+        1
+      ],
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from same mesh space (identity meshToMesh), turned 90 deg about the vertical",
+        "within1mm": 0.996215,
+        "rmsMetres": 4.52008e-7,
+        "tried": [
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh): 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 1.1% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transform recorded between these meshes in the instance file: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transform recorded between these meshes in the instance file, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transform recorded between these meshes in the instance file, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transform recorded between these meshes in the instance file, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 0.4% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 0.4% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 0.4% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 0.3% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 0.4% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 0.4% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 0.4% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 0.3% of vertices within 1 mm"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: column_head_2ndfloor_02 50389 tris / 25627 verts; prototype: column_head_2ndfloor_02 50389 tris / 25627 verts",
+        "column_head_2ndfloor_02: 99.6% of 25627 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 25627,
+          "prototype": 25627
+        },
+        "triangles": {
+          "copy": 50389,
+          "prototype": 50389
+        },
+        "correspondence": [
+          "index"
+        ],
+        "sameTriangleLists": true,
+        "moved": {
+          "count": 97,
+          "max": 0.00152717,
+          "maxIndexPaired": 0.00152717,
+          "p99": 9.04487e-7,
+          "meanOfMoved": 0.00132667,
+          "histogram": {
+            "under0_1mm": 25530,
+            "under1mm": 0,
+            "under1cm": 97,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "location": {
+          "min": [
+            2.03564,
+            8.21331,
+            -3.24547
+          ],
+          "max": [
+            2.32487,
+            8.21501,
+            -2.92615
+          ],
+          "fractionMin": [
+            0.322246,
+            0.80476,
+            0.279098
+          ],
+          "fractionMax": [
+            0.719374,
+            0.805403,
+            0.718184
+          ],
+          "patches": 1,
+          "largestPatches": [
+            {
+              "vertices": 97,
+              "maxMove": 0.00152717,
+              "min": [
+                2.03564,
+                8.21331,
+                -3.24547
+              ],
+              "max": [
+                2.32487,
+                8.21501,
+                -2.92615
+              ],
+              "fractionMin": [
+                0.322246,
+                0.80476,
+                0.279098
+              ],
+              "fractionMax": [
+                0.719374,
+                0.805403,
+                0.718184
+              ]
+            }
+          ]
+        },
+        "bounds": {
+          "min": [
+            1.80094,
+            6.08486,
+            -3.44844
+          ],
+          "max": [
+            2.52926,
+            8.72969,
+            -2.7212
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 0.000125743,
+            "p99": 8.00804e-7,
+            "mean": 2.11904e-7,
+            "worst": [
+              2.2054,
+              8.21367,
+              -2.92664
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 0.0014973,
+            "p99": 8.04357e-7,
+            "mean": 0.00000168814,
+            "worst": [
+              2.1724,
+              8.2136,
+              -3.24319
+            ]
+          },
+          "hausdorff": 0.0014973
+        },
+        "changed": {
+          "copyVertices": 4,
+          "prototypeVertices": 97
+        },
+        "neighbours": {
+          "pointsNearBefore": 4,
+          "pointsNearAfter": 97,
+          "touchingBefore": 4,
+          "touchingAfter": 83,
+          "closestBefore": -0.00180384,
+          "closestAfter": -0.0215321,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0.000614642,
+          "meshes": [
+            "column_2ndfloor_10 (stones_01_tile)"
+          ],
+          "penetrationAt": [
+            2.13507,
+            8.21396,
+            -3.23107
+          ],
+          "penetrationAgainst": "column_2ndfloor_10 (stones_01_tile)"
+        },
+        "normals": {
+          "compared": 25530,
+          "differing": 0,
+          "maxDegrees": 0,
+          "histogram": {
+            "upTo2": 0,
+            "upTo10": 0,
+            "upTo45": 0,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 0,
+            "smoothing": 0,
+            "weighting": 0,
+            "slight": 0,
+            "edited": 0
+          },
+          "prototypeOffMean": 0,
+          "copyOffMean": 0,
+          "prototypeCloserToFaces": 0,
+          "prototypeFollowsFaces": 0.754994,
+          "copyFollowsFaces": 0.754994,
+          "large": 0
+        },
+        "uv0": {
+          "compared": 25530,
+          "max": 0,
+          "maxFractional": 0,
+          "maxTexels4096": 0,
+          "shiftMismatchTriangles": 0
+        },
+        "uv1": {
+          "compared": 25530,
+          "max": 0.0000157356
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_13",
+        "node": "column_2ndfloor_13",
+        "primitive": 1,
+        "material": "column_head_2ndfloor_02"
+      },
+      "mesh": "column_2ndfloor_11",
+      "node": "column_2ndfloor_11",
+      "primitive": 1,
+      "material": "column_head_2ndfloor_02",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 50389,
+      "verdict": "snap-with-note",
+      "reason": "surface moves by up to 1.5 mm (height 80-81% from the bottom, x 28-67%, z 29-72% of its own box); vertices slide by up to 1.5 mm (texture moves with them) (height 80-81% from the bottom, x 28-67%, z 29-72% of its own box)",
+      "notes": [
+        "surface moves by up to 1.5 mm (height 80-81% from the bottom, x 28-67%, z 29-72% of its own box)",
+        "vertices slide by up to 1.5 mm (texture moves with them) (height 80-81% from the bottom, x 28-67%, z 29-72% of its own box)"
+      ],
+      "meshToMesh": [
+        -5.19166591e-7,
+        -4.08466729e-9,
+        1,
+        0,
+        1.38931137e-8,
+        1,
+        4.08467482e-9,
+        0,
+        -1,
+        1.38931156e-8,
+        -5.19166593e-7,
+        0,
+        0.0000011191592,
+        -6.47926157e-12,
+        3.29533973e-7,
+        1
+      ],
+      "world": [
+        -5.19166591e-7,
+        -4.08466729e-9,
+        1,
+        0,
+        1.38931137e-8,
+        1,
+        4.08467482e-9,
+        0,
+        -1,
+        1.38931156e-8,
+        -5.19166593e-7,
+        0,
+        6.15364712,
+        6.1001606,
+        -3.08481923,
+        1
+      ],
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from same mesh space (identity meshToMesh), turned 270 deg about the vertical",
+        "within1mm": 0.996215,
+        "rmsMetres": 6.84431e-7,
+        "tried": [
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh): 1.1% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: column_head_2ndfloor_02 50389 tris / 25627 verts; prototype: column_head_2ndfloor_02 50389 tris / 25627 verts",
+        "column_head_2ndfloor_02: 99.6% of 25627 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 25627,
+          "prototype": 25627
+        },
+        "triangles": {
+          "copy": 50389,
+          "prototype": 50389
+        },
+        "correspondence": [
+          "index"
+        ],
+        "sameTriangleLists": true,
+        "moved": {
+          "count": 97,
+          "max": 0.00150043,
+          "maxIndexPaired": 0.00150043,
+          "p99": 0.00000163853,
+          "meanOfMoved": 0.00130374,
+          "histogram": {
+            "under0_1mm": 25530,
+            "under1mm": 0,
+            "under1cm": 97,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "location": {
+          "min": [
+            5.99635,
+            8.21332,
+            -3.24096
+          ],
+          "max": [
+            6.28057,
+            8.21499,
+            -2.92717
+          ],
+          "fractionMin": [
+            0.284029,
+            0.804764,
+            0.285296
+          ],
+          "fractionMax": [
+            0.674273,
+            0.805396,
+            0.716769
+          ],
+          "patches": 1,
+          "largestPatches": [
+            {
+              "vertices": 97,
+              "maxMove": 0.00150043,
+              "min": [
+                5.99635,
+                8.21332,
+                -3.24096
+              ],
+              "max": [
+                6.28057,
+                8.21499,
+                -2.92717
+              ],
+              "fractionMin": [
+                0.284029,
+                0.804764,
+                0.285296
+              ],
+              "fractionMax": [
+                0.674273,
+                0.805396,
+                0.716769
+              ]
+            }
+          ]
+        },
+        "bounds": {
+          "min": [
+            5.78949,
+            6.08486,
+            -3.44844
+          ],
+          "max": [
+            6.5178,
+            8.72969,
+            -2.7212
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 0.00147172,
+            "p99": 0.00000112141,
+            "mean": 0.00000169212,
+            "worst": [
+              6.14626,
+              8.2136,
+              -2.92794
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 0.000117547,
+            "p99": 0.00000111094,
+            "mean": 2.42711e-7,
+            "worst": [
+              6.11355,
+              8.21367,
+              -3.24173
+            ]
+          },
+          "hausdorff": 0.00147172
+        },
+        "changed": {
+          "copyVertices": 97,
+          "prototypeVertices": 3
+        },
+        "neighbours": {
+          "pointsNearBefore": 97,
+          "pointsNearAfter": 3,
+          "touchingBefore": 83,
+          "touchingAfter": 3,
+          "closestBefore": -0.0227044,
+          "closestAfter": -0.00226776,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0.000104099,
+          "meshes": [
+            "column_2ndfloor_11 (stones_01_tile)"
+          ],
+          "penetrationAt": [
+            6.11355,
+            8.21367,
+            -3.24173
+          ],
+          "penetrationAgainst": "column_2ndfloor_11 (stones_01_tile)"
+        },
+        "normals": {
+          "compared": 25530,
+          "differing": 0,
+          "maxDegrees": 0,
+          "histogram": {
+            "upTo2": 0,
+            "upTo10": 0,
+            "upTo45": 0,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 0,
+            "smoothing": 0,
+            "weighting": 0,
+            "slight": 0,
+            "edited": 0
+          },
+          "prototypeOffMean": 0,
+          "copyOffMean": 0,
+          "prototypeCloserToFaces": 0,
+          "prototypeFollowsFaces": 0.754994,
+          "copyFollowsFaces": 0.755072,
+          "large": 0
+        },
+        "uv0": {
+          "compared": 25530,
+          "max": 0,
+          "maxFractional": 0,
+          "maxTexels4096": 0,
+          "shiftMismatchTriangles": 0
+        },
+        "uv1": {
+          "compared": 25530,
+          "max": 0.922313
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_13",
+        "node": "column_2ndfloor_13",
+        "primitive": 1,
+        "material": "column_head_2ndfloor_02"
+      },
+      "mesh": "column_2ndfloor_12",
+      "node": "column_2ndfloor_12",
+      "primitive": 1,
+      "material": "column_head_2ndfloor_02",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 50389,
+      "verdict": "needs-eyes",
+      "reason": "surface moves by up to 6.2 mm (height 80-81% from the bottom, x 28-68%, z 28-73% of its own box); vertices slide by up to 6.3 mm (height 80-81% from the bottom, x 28-68%, z 28-73% of its own box), dragging the texture with them",
+      "notes": [],
+      "meshToMesh": [
+        -2.6024374e-7,
+        -1.7776406e-9,
+        1,
+        0,
+        -1.78687128e-8,
+        1,
+        1.77763603e-9,
+        0,
+        -1,
+        -1.78687125e-8,
+        -2.60243739e-7,
+        0,
+        7.6117605e-7,
+        -3.79341003e-12,
+        -4.43650787e-8,
+        1
+      ],
+      "world": [
+        -2.6024374e-7,
+        -1.7776406e-9,
+        1,
+        0,
+        -1.78687128e-8,
+        1,
+        1.77763603e-9,
+        0,
+        -1,
+        -1.78687125e-8,
+        -2.60243739e-7,
+        0,
+        -1.86838181,
+        6.1001606,
+        3.07244964,
+        1
+      ],
+      "camera": {
+        "position": [
+          -1.89166,
+          7.77751,
+          4.13058
+        ],
+        "target": [
+          -1.87568,
+          8.2136,
+          3.23082
+        ],
+        "clear": true,
+        "looksAt": "surface"
+      },
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from same mesh space (identity meshToMesh), turned 270 deg about the vertical",
+        "within1mm": 0.996215,
+        "rmsMetres": 4.23468e-7,
+        "tried": [
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh): 1.1% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed: 99.6% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0043",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_13#1 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.0% of vertices within 1 mm"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: column_head_2ndfloor_02 50389 tris / 25627 verts; prototype: column_head_2ndfloor_02 50389 tris / 25627 verts",
+        "column_head_2ndfloor_02: 99.6% of 25627 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 25627,
+          "prototype": 25627
+        },
+        "triangles": {
+          "copy": 50389,
+          "prototype": 50389
+        },
+        "correspondence": [
+          "index"
+        ],
+        "sameTriangleLists": true,
+        "moved": {
+          "count": 97,
+          "max": 0.00627449,
+          "maxIndexPaired": 0.00627449,
+          "p99": 7.75336e-7,
+          "meanOfMoved": 0.00545113,
+          "histogram": {
+            "under0_1mm": 25530,
+            "under1mm": 0,
+            "under1cm": 97,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "location": {
+          "min": [
+            -2.03204,
+            8.2133,
+            2.90981
+          ],
+          "max": [
+            -1.73494,
+            8.21504,
+            3.23781
+          ],
+          "fractionMin": [
+            0.275291,
+            0.804753,
+            0.276361
+          ],
+          "fractionMax": [
+            0.683214,
+            0.805414,
+            0.727383
+          ],
+          "patches": 1,
+          "largestPatches": [
+            {
+              "vertices": 97,
+              "maxMove": 0.00627449,
+              "min": [
+                -2.03204,
+                8.2133,
+                2.90981
+              ],
+              "max": [
+                -1.73494,
+                8.21504,
+                3.23781
+              ],
+              "fractionMin": [
+                0.275291,
+                0.804753,
+                0.276361
+              ],
+              "fractionMax": [
+                0.683214,
+                0.805414,
+                0.727383
+              ]
+            }
+          ]
+        },
+        "bounds": {
+          "min": [
+            -2.23254,
+            6.08486,
+            2.70883
+          ],
+          "max": [
+            -1.50422,
+            8.72969,
+            3.43607
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 0.00051617,
+            "p99": 6.33172e-7,
+            "mean": 3.20207e-7,
+            "worst": [
+              -1.90932,
+              8.21367,
+              2.91031
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 0.00615213,
+            "p99": 6.46645e-7,
+            "mean": 0.00000757183,
+            "worst": [
+              -1.87568,
+              8.2136,
+              3.23082
+            ]
+          },
+          "hausdorff": 0.00615213
+        },
+        "changed": {
+          "copyVertices": 18,
+          "prototypeVertices": 97
+        },
+        "neighbours": {
+          "pointsNearBefore": 18,
+          "pointsNearAfter": 97,
+          "touchingBefore": 18,
+          "touchingAfter": 83,
+          "closestBefore": -0.00582627,
+          "closestAfter": -0.0215318,
+          "largestNewGap": 0.000837235,
+          "largestNewPenetration": 0.00220586,
+          "meshes": [
+            "column_2ndfloor_12 (stones_01_tile)"
+          ],
+          "penetrationAt": [
+            -1.87568,
+            8.2136,
+            3.23082
+          ],
+          "penetrationAgainst": "column_2ndfloor_12 (stones_01_tile)",
+          "gapAt": [
+            -2.01049,
+            8.21526,
+            3.17282
+          ],
+          "gapAgainst": "column_2ndfloor_12 (stones_01_tile)"
+        },
+        "normals": {
+          "compared": 25530,
+          "differing": 13,
+          "maxDegrees": 1.32903,
+          "histogram": {
+            "upTo2": 13,
+            "upTo10": 0,
+            "upTo45": 0,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 7,
+            "smoothing": 0,
+            "weighting": 0,
+            "slight": 1,
+            "edited": 5
+          },
+          "prototypeOffMean": 2.1303,
+          "copyOffMean": 1.95952,
+          "prototypeCloserToFaces": 5,
+          "prototypeFollowsFaces": 0.754994,
+          "copyFollowsFaces": 0.755072,
+          "large": 0
+        },
+        "uv0": {
+          "compared": 25530,
+          "max": 0,
+          "maxFractional": 0,
+          "maxTexels4096": 0,
+          "shiftMismatchTriangles": 0
+        },
+        "uv1": {
+          "compared": 25530,
+          "max": 0.00238055
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_10",
+        "node": "column_2ndfloor_10",
+        "primitive": 0,
+        "material": "stones_01_tile"
+      },
+      "mesh": "column_2ndfloor_09",
+      "node": "column_2ndfloor_09",
+      "primitive": 0,
+      "material": "stones_01_tile",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 360,
+      "verdict": "needs-eyes",
+      "reason": "shading changes: 19 vertices turn their normals by more than 10 deg (up to 13.6 deg), largest patch 19 vertices at height 99-99% from the bottom, x 6-94%, z 6-94% of its own box; 76 differ by more than 0.5 deg (causes: weighting 19, edited 57); the prototype's set follows the geometry better (normals within 1 deg of their own faces: prototype 100%, copy 73%): probably a repair",
+      "notes": [],
+      "meshToMesh": [
+        -0.833885322,
+        -1.84269852e-8,
+        -0.55193774,
+        0,
+        -5.65608297e-8,
+        1,
+        5.20679387e-8,
+        0,
+        0.55193774,
+        7.46367464e-8,
+        -0.833885322,
+        0,
+        0.000485875728,
+        -1.04493028e-8,
+        -0.00440833338,
+        1
+      ],
+      "world": [
+        -0.833885322,
+        -1.84269852e-8,
+        -0.55193774,
+        0,
+        -5.65608297e-8,
+        1,
+        5.20679387e-8,
+        0,
+        0.55193774,
+        7.46367464e-8,
+        -0.833885322,
+        0,
+        -1.85890843,
+        6.10016059,
+        -3.08922812,
+        1
+      ],
+      "camera": {
+        "position": [
+          -2.79518,
+          9.0129,
+          -3.97183
+        ],
+        "target": [
+          -1.86325,
+          8.20455,
+          -3.08748
+        ],
+        "clear": true,
+        "looksAt": "normals"
+      },
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from transform recorded between these meshes in the instance file",
+        "within1mm": 1,
+        "rmsMetres": 4.28359e-7,
+        "tried": [
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh): 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1890",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: stones_01_tile 360 tris / 209 verts; prototype: stones_01_tile 360 tris / 209 verts",
+        "stones_01_tile: 100.0% of 209 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 209,
+          "prototype": 209
+        },
+        "triangles": {
+          "copy": 360,
+          "prototype": 360
+        },
+        "correspondence": [
+          "index"
+        ],
+        "sameTriangleLists": true,
+        "moved": {
+          "count": 0,
+          "max": 0,
+          "maxIndexPaired": 8.14876e-7,
+          "p99": 7.32848e-7,
+          "meanOfMoved": 0,
+          "histogram": {
+            "under0_1mm": 209,
+            "under1mm": 0,
+            "under1cm": 0,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "bounds": {
+          "min": [
+            -2.06584,
+            6.4211,
+            -3.28914
+          ],
+          "max": [
+            -1.66067,
+            8.22156,
+            -2.88581
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 7.67745e-7,
+            "p99": 6.1761e-7,
+            "mean": 1.93328e-7,
+            "worst": [
+              -1.67235,
+              7.29601,
+              -3.0758
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 6.99278e-7,
+            "p99": 6.27848e-7,
+            "mean": 1.92306e-7,
+            "worst": [
+              -1.67235,
+              7.29601,
+              -3.0758
+            ]
+          },
+          "hausdorff": 7.67745e-7
+        },
+        "changed": {
+          "copyVertices": 0,
+          "prototypeVertices": 0
+        },
+        "neighbours": {
+          "pointsNearBefore": 0,
+          "pointsNearAfter": 0,
+          "touchingBefore": 0,
+          "touchingAfter": 0,
+          "closestBefore": null,
+          "closestAfter": null,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0,
+          "meshes": []
+        },
+        "normals": {
+          "compared": 209,
+          "differing": 76,
+          "maxDegrees": 13.6286,
+          "histogram": {
+            "upTo2": 19,
+            "upTo10": 38,
+            "upTo45": 19,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 0,
+            "smoothing": 0,
+            "weighting": 19,
+            "slight": 0,
+            "edited": 57
+          },
+          "prototypeOffMean": 0.000605124,
+          "copyOffMean": 4.70455,
+          "prototypeCloserToFaces": 76,
+          "prototypeFollowsFaces": 1,
+          "copyFollowsFaces": 0.727273,
+          "large": 19,
+          "largeMin": [
+            -2.04255,
+            8.20455,
+            -3.26595
+          ],
+          "largeMax": [
+            -1.68396,
+            8.20455,
+            -2.909
+          ],
+          "largePatches": [
+            {
+              "vertices": 19,
+              "maxMove": 13.6286,
+              "min": [
+                -2.04255,
+                8.20455,
+                -3.26595
+              ],
+              "max": [
+                -1.68396,
+                8.20455,
+                -2.909
+              ],
+              "fractionMin": [
+                0.0574875,
+                0.990551,
+                0.0574873
+              ],
+              "fractionMax": [
+                0.942512,
+                0.990551,
+                0.94251
+              ]
+            }
+          ]
+        },
+        "uv0": {
+          "compared": 209,
+          "max": 0,
+          "maxFractional": 0,
+          "maxTexels4096": 0,
+          "shiftMismatchTriangles": 0
+        },
+        "uv1": {
+          "compared": 209,
+          "max": 0.0000303984
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_10",
+        "node": "column_2ndfloor_10",
+        "primitive": 0,
+        "material": "stones_01_tile"
+      },
+      "mesh": "column_2ndfloor_11",
+      "node": "column_2ndfloor_11",
+      "primitive": 0,
+      "material": "stones_01_tile",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 360,
+      "verdict": "snap",
+      "reason": "invisible: surface within 0.00 mm (bound 0.50 mm), normals within 0.0 deg (bound 2 deg), no new gap over 0.50 mm, UV0 within 1 texel at 4096",
+      "notes": [],
+      "meshToMesh": [
+        -1,
+        4.50538715e-8,
+        -9.63950974e-7,
+        0,
+        4.50538121e-8,
+        1,
+        6.2301864e-8,
+        0,
+        9.63950977e-7,
+        6.23018204e-8,
+        -1,
+        0,
+        6.62897103e-7,
+        -4.2177728e-10,
+        3.39272856e-7,
+        1
+      ],
+      "world": [
+        -1,
+        4.50538715e-8,
+        -9.63950974e-7,
+        0,
+        4.50538121e-8,
+        1,
+        6.2301864e-8,
+        0,
+        9.63950977e-7,
+        6.23018204e-8,
+        -1,
+        0,
+        6.15364666,
+        6.1001606,
+        -3.08481922,
+        1
+      ],
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from same mesh space (identity meshToMesh), turned 180 deg about the vertical",
+        "within1mm": 1,
+        "rmsMetres": 7.76866e-7,
+        "tried": [
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh): 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1764",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 0.0% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 90 deg about the vertical: 0.5% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1890",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1890",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1302",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2254",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2184",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1120",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1302",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2254",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2184",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1120"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: stones_01_tile 360 tris / 209 verts; prototype: stones_01_tile 360 tris / 209 verts",
+        "stones_01_tile: 100.0% of 209 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 209,
+          "prototype": 209
+        },
+        "triangles": {
+          "copy": 360,
+          "prototype": 360
+        },
+        "correspondence": [
+          "index"
+        ],
+        "sameTriangleLists": true,
+        "moved": {
+          "count": 0,
+          "max": 0,
+          "maxIndexPaired": 0.00000174387,
+          "p99": 0.00000142937,
+          "meanOfMoved": 0,
+          "histogram": {
+            "under0_1mm": 209,
+            "under1mm": 0,
+            "under1cm": 0,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "bounds": {
+          "min": [
+            5.95111,
+            6.4211,
+            -3.28393
+          ],
+          "max": [
+            6.35087,
+            8.22156,
+            -2.87799
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 0.000001743,
+            "p99": 0.00000127886,
+            "mean": 3.29547e-7,
+            "worst": [
+              6.32181,
+              6.86104,
+              -3.17958
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 0.00000162063,
+            "p99": 0.00000127886,
+            "mean": 3.27036e-7,
+            "worst": [
+              6.32181,
+              6.86104,
+              -3.17958
+            ]
+          },
+          "hausdorff": 0.000001743
+        },
+        "changed": {
+          "copyVertices": 0,
+          "prototypeVertices": 0
+        },
+        "neighbours": {
+          "pointsNearBefore": 0,
+          "pointsNearAfter": 0,
+          "touchingBefore": 0,
+          "touchingAfter": 0,
+          "closestBefore": null,
+          "closestAfter": null,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0,
+          "meshes": []
+        },
+        "normals": {
+          "compared": 209,
+          "differing": 0,
+          "maxDegrees": 0,
+          "histogram": {
+            "upTo2": 0,
+            "upTo10": 0,
+            "upTo45": 0,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 0,
+            "smoothing": 0,
+            "weighting": 0,
+            "slight": 0,
+            "edited": 0
+          },
+          "prototypeOffMean": 0,
+          "copyOffMean": 0,
+          "prototypeCloserToFaces": 0,
+          "prototypeFollowsFaces": 1,
+          "copyFollowsFaces": 1,
+          "large": 0
+        },
+        "uv0": {
+          "compared": 209,
+          "max": 0,
+          "maxFractional": 0,
+          "maxTexels4096": 0,
+          "shiftMismatchTriangles": 0
+        },
+        "uv1": {
+          "compared": 209,
+          "max": 0.986558
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_10",
+        "node": "column_2ndfloor_10",
+        "primitive": 0,
+        "material": "stones_01_tile"
+      },
+      "mesh": "column_2ndfloor_12",
+      "node": "column_2ndfloor_12",
+      "primitive": 0,
+      "material": "stones_01_tile",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 360,
+      "verdict": "keep",
+      "reason": "TEXCOORD_0 differs by up to 1149 texels at 4096 (not a whole-number shift): the prototype would move the texture",
+      "notes": [],
+      "meshToMesh": [
+        0.500000869,
+        -7.67925934e-8,
+        -0.866024902,
+        0,
+        -5.31139689e-8,
+        1,
+        -1.19337936e-7,
+        0,
+        0.866024902,
+        1.05667092e-7,
+        0.500000869,
+        0,
+        -0.00064299893,
+        1.32952405e-9,
+        0.00808799786,
+        1
+      ],
+      "world": [
+        0.500000869,
+        -7.67925934e-8,
+        -0.866024902,
+        0,
+        -5.31139689e-8,
+        1,
+        -1.19337936e-7,
+        0,
+        0.866024902,
+        1.05667092e-7,
+        0.500000869,
+        0,
+        -1.86902557,
+        6.1001606,
+        3.08053768,
+        1
+      ],
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from transforms recorded through a third mesh, composed, turned 180 deg about the vertical",
+        "within1mm": 1,
+        "rmsMetres": 7.39167e-7,
+        "tried": [
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh): 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2475",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 1.0% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3672",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 0.0% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3672",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3648",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2475",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 270 deg about the vertical: 0.5% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3672",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 0.5% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2475",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.9% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3672",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 0.5% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2475",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 1.9% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.4078",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2945",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2327",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2980",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.4078",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2945",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2327",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2980"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: stones_01_tile 360 tris / 209 verts; prototype: stones_01_tile 360 tris / 209 verts",
+        "stones_01_tile: 100.0% of 209 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 209,
+          "prototype": 209
+        },
+        "triangles": {
+          "copy": 360,
+          "prototype": 360
+        },
+        "correspondence": [
+          "nearest"
+        ],
+        "sameTriangleLists": false,
+        "moved": {
+          "count": 0,
+          "max": 0,
+          "maxIndexPaired": 0,
+          "p99": 0.00000149188,
+          "meanOfMoved": 0,
+          "histogram": {
+            "under0_1mm": 209,
+            "under1mm": 0,
+            "under1cm": 0,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "bounds": {
+          "min": [
+            -2.07092,
+            6.4211,
+            2.87334
+          ],
+          "max": [
+            -1.67116,
+            8.22156,
+            3.27927
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 0.00000145148,
+            "p99": 9.84724e-7,
+            "mean": 3.00016e-7,
+            "worst": [
+              -1.80288,
+              6.43396,
+              3.26358
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 0.00000127513,
+            "p99": 0.00000106641,
+            "mean": 3.06373e-7,
+            "worst": [
+              -1.67116,
+              6.44437,
+              3.04106
+            ]
+          },
+          "hausdorff": 0.00000145148
+        },
+        "changed": {
+          "copyVertices": 0,
+          "prototypeVertices": 0
+        },
+        "neighbours": {
+          "pointsNearBefore": 0,
+          "pointsNearAfter": 0,
+          "touchingBefore": 0,
+          "touchingAfter": 0,
+          "closestBefore": null,
+          "closestAfter": null,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0,
+          "meshes": []
+        },
+        "normals": {
+          "compared": 209,
+          "differing": 0,
+          "maxDegrees": 0,
+          "histogram": {
+            "upTo2": 0,
+            "upTo10": 0,
+            "upTo45": 0,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 0,
+            "smoothing": 0,
+            "weighting": 0,
+            "slight": 0,
+            "edited": 0
+          },
+          "prototypeOffMean": 0,
+          "copyOffMean": 0,
+          "prototypeCloserToFaces": 0,
+          "prototypeFollowsFaces": 1,
+          "copyFollowsFaces": 1,
+          "large": 0
+        },
+        "uv0": {
+          "compared": 209,
+          "max": 0.740153,
+          "maxFractional": 0.280501,
+          "maxTexels4096": 1148.93,
+          "shiftMismatchTriangles": 20
+        },
+        "uv1": {
+          "compared": 209,
+          "max": 0.65424
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_10",
+        "node": "column_2ndfloor_10",
+        "primitive": 0,
+        "material": "stones_01_tile"
+      },
+      "mesh": "column_2ndfloor_13",
+      "node": "column_2ndfloor_13",
+      "primitive": 0,
+      "material": "stones_01_tile",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 360,
+      "verdict": "keep",
+      "reason": "TEXCOORD_0 differs by up to 1537 texels at 4096 (not a whole-number shift): the prototype would move the texture",
+      "notes": [],
+      "meshToMesh": [
+        -0.642788096,
+        -4.14719616e-8,
+        0.766044035,
+        0,
+        5.9627536e-8,
+        1,
+        1.04171338e-7,
+        0,
+        -0.766044035,
+        1.12637414e-7,
+        -0.642788096,
+        0,
+        0.002610167,
+        1.45135903e-9,
+        -0.00185807989,
+        1
+      ],
+      "world": [
+        -0.642788096,
+        -4.14719616e-8,
+        0.766044035,
+        0,
+        5.9627536e-8,
+        1,
+        1.04171338e-7,
+        0,
+        -0.766044035,
+        1.12637414e-7,
+        -0.642788096,
+        0,
+        2.15872379,
+        6.1001606,
+        3.07059017,
+        1
+      ],
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from transforms recorded through a third mesh, composed, turned 270 deg about the vertical",
+        "within1mm": 1,
+        "rmsMetres": 6.63515e-7,
+        "tried": [
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh): 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2701",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2731",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1900",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1641",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1641",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2828",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2731",
+          "column_2ndfloor_10#0 from transform recorded between these meshes in the instance file, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1900",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1641",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2828",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2731",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1900",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1641",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2828",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2731",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1900",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2513",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2896",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2213",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1464",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2513",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2896",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2213",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1464"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: stones_01_tile 360 tris / 209 verts; prototype: stones_01_tile 360 tris / 209 verts",
+        "stones_01_tile: 100.0% of 209 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 209,
+          "prototype": 209
+        },
+        "triangles": {
+          "copy": 360,
+          "prototype": 360
+        },
+        "correspondence": [
+          "nearest"
+        ],
+        "sameTriangleLists": false,
+        "moved": {
+          "count": 0,
+          "max": 0,
+          "maxIndexPaired": 0,
+          "p99": 0.00000138223,
+          "meanOfMoved": 0,
+          "histogram": {
+            "under0_1mm": 209,
+            "under1mm": 0,
+            "under1cm": 0,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "bounds": {
+          "min": [
+            1.95701,
+            6.4211,
+            2.87522
+          ],
+          "max": [
+            2.36294,
+            8.22156,
+            3.27499
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 0.00000138101,
+            "p99": 0.00000100071,
+            "mean": 2.97389e-7,
+            "worst": [
+              2.19318,
+              7.29601,
+              2.88675
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 0.00000138537,
+            "p99": 0.00000104213,
+            "mean": 3.00252e-7,
+            "worst": [
+              2.06135,
+              6.86104,
+              2.90429
+            ]
+          },
+          "hausdorff": 0.00000138537
+        },
+        "changed": {
+          "copyVertices": 0,
+          "prototypeVertices": 0
+        },
+        "neighbours": {
+          "pointsNearBefore": 0,
+          "pointsNearAfter": 0,
+          "touchingBefore": 0,
+          "touchingAfter": 0,
+          "closestBefore": null,
+          "closestAfter": null,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0,
+          "meshes": []
+        },
+        "normals": {
+          "compared": 209,
+          "differing": 0,
+          "maxDegrees": 0,
+          "histogram": {
+            "upTo2": 0,
+            "upTo10": 0,
+            "upTo45": 0,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 0,
+            "smoothing": 0,
+            "weighting": 0,
+            "slight": 0,
+            "edited": 0
+          },
+          "prototypeOffMean": 0,
+          "copyOffMean": 0,
+          "prototypeCloserToFaces": 0,
+          "prototypeFollowsFaces": 1,
+          "copyFollowsFaces": 1,
+          "large": 0
+        },
+        "uv0": {
+          "compared": 209,
+          "max": 0.629803,
+          "maxFractional": 0.375308,
+          "maxTexels4096": 1537.26,
+          "shiftMismatchTriangles": 20
+        },
+        "uv1": {
+          "compared": 209,
+          "max": 0.644488
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_10",
+        "node": "column_2ndfloor_10",
+        "primitive": 0,
+        "material": "stones_01_tile"
+      },
+      "mesh": "column_2ndfloor_15",
+      "node": "column_2ndfloor_15",
+      "primitive": 0,
+      "material": "stones_01_tile",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 360,
+      "verdict": "needs-eyes",
+      "reason": "shading changes: 19 vertices turn their normals by more than 10 deg (up to 13.6 deg), largest patch 19 vertices at height 99-99% from the bottom, x 6-94%, z 6-94% of its own box; 76 differ by more than 0.5 deg (causes: weighting 19, edited 57); the prototype's set follows the geometry better (normals within 1 deg of their own faces: prototype 100%, copy 73%): probably a repair",
+      "notes": [],
+      "meshToMesh": [
+        0.0898282376,
+        9.02676902e-8,
+        0.995957272,
+        0,
+        1.76598819e-8,
+        1,
+        -9.22268945e-8,
+        0,
+        -0.995957272,
+        2.58730672e-8,
+        0.0898282376,
+        0,
+        -0.00142376676,
+        1.44849093e-8,
+        -0.00615681249,
+        1
+      ],
+      "world": [
+        0.0898282376,
+        9.02676902e-8,
+        0.995957272,
+        0,
+        1.76598819e-8,
+        1,
+        -9.22268945e-8,
+        0,
+        -0.995957272,
+        2.58730672e-8,
+        0.0898282376,
+        0,
+        8.41907623,
+        6.10016061,
+        -0.0367727141,
+        1
+      ],
+      "camera": {
+        "position": [
+          8.31461,
+          9.01335,
+          1.246
+        ],
+        "target": [
+          8.42316,
+          8.20455,
+          -0.0344751
+        ],
+        "clear": true,
+        "looksAt": "normals"
+      },
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from same mesh space (identity meshToMesh), turned 270 deg about the vertical",
+        "within1mm": 1,
+        "rmsMetres": 8.88674e-7,
+        "tried": [
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh): 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1624",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1624",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2254",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 0.5% of vertices within 1 mm",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1120",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1302",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1890",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: stones_01_tile 360 tris / 209 verts; prototype: stones_01_tile 360 tris / 209 verts",
+        "stones_01_tile: 100.0% of 209 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 209,
+          "prototype": 209
+        },
+        "triangles": {
+          "copy": 360,
+          "prototype": 360
+        },
+        "correspondence": [
+          "index"
+        ],
+        "sameTriangleLists": true,
+        "moved": {
+          "count": 0,
+          "max": 0,
+          "maxIndexPaired": 0.00000247786,
+          "p99": 0.00000192868,
+          "meanOfMoved": 0,
+          "histogram": {
+            "under0_1mm": 209,
+            "under1mm": 0,
+            "under1cm": 0,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "bounds": {
+          "min": [
+            8.22101,
+            6.4211,
+            -0.236713
+          ],
+          "max": [
+            8.6253,
+            8.22156,
+            0.167766
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 0.00000246217,
+            "p99": 0.00000154098,
+            "mean": 3.84898e-7,
+            "worst": [
+              8.30959,
+              6.86104,
+              -0.195743
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 0.00000221926,
+            "p99": 0.00000144384,
+            "mean": 3.77733e-7,
+            "worst": [
+              8.30959,
+              6.86104,
+              -0.195741
+            ]
+          },
+          "hausdorff": 0.00000246217
+        },
+        "changed": {
+          "copyVertices": 0,
+          "prototypeVertices": 0
+        },
+        "neighbours": {
+          "pointsNearBefore": 0,
+          "pointsNearAfter": 0,
+          "touchingBefore": 0,
+          "touchingAfter": 0,
+          "closestBefore": null,
+          "closestAfter": null,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0,
+          "meshes": []
+        },
+        "normals": {
+          "compared": 209,
+          "differing": 76,
+          "maxDegrees": 13.6337,
+          "histogram": {
+            "upTo2": 19,
+            "upTo10": 38,
+            "upTo45": 19,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 0,
+            "smoothing": 0,
+            "weighting": 19,
+            "slight": 0,
+            "edited": 57
+          },
+          "prototypeOffMean": 0.000605124,
+          "copyOffMean": 4.70457,
+          "prototypeCloserToFaces": 76,
+          "prototypeFollowsFaces": 1,
+          "copyFollowsFaces": 0.727273,
+          "large": 19,
+          "largeMin": [
+            8.24425,
+            8.20455,
+            -0.213464
+          ],
+          "largeMax": [
+            8.60206,
+            8.20455,
+            0.144513
+          ],
+          "largePatches": [
+            {
+              "vertices": 19,
+              "maxMove": 13.6337,
+              "min": [
+                8.24425,
+                8.20455,
+                -0.213464
+              ],
+              "max": [
+                8.60206,
+                8.20455,
+                0.144513
+              ],
+              "fractionMin": [
+                0.0574892,
+                0.990551,
+                0.0574805
+              ],
+              "fractionMax": [
+                0.94251,
+                0.990551,
+                0.942513
+              ]
+            }
+          ]
+        },
+        "uv0": {
+          "compared": 209,
+          "max": 0,
+          "maxFractional": 0,
+          "maxTexels4096": 0,
+          "shiftMismatchTriangles": 0
+        },
+        "uv1": {
+          "compared": 209,
+          "max": 0.644478
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_10",
+        "node": "column_2ndfloor_10",
+        "primitive": 0,
+        "material": "stones_01_tile"
+      },
+      "mesh": "column_2ndfloor_18",
+      "node": "column_2ndfloor_18",
+      "primitive": 0,
+      "material": "stones_01_tile",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 360,
+      "verdict": "needs-eyes",
+      "reason": "shading changes: 19 vertices turn their normals by more than 10 deg (up to 13.6 deg), largest patch 19 vertices at height 99-99% from the bottom, x 6-94%, z 6-94% of its own box; 76 differ by more than 0.5 deg (causes: weighting 19, edited 57); the prototype's set follows the geometry better (normals within 1 deg of their own faces: prototype 100%, copy 73%): probably a repair",
+      "notes": [],
+      "meshToMesh": [
+        -0.968288003,
+        -1.17689237e-8,
+        0.249836633,
+        0,
+        3.96620344e-9,
+        1,
+        6.24782317e-8,
+        0,
+        -0.249836633,
+        6.14878252e-8,
+        -0.968288003,
+        0,
+        0.0054655735,
+        -1.05597335e-8,
+        -0.001742424,
+        1
+      ],
+      "world": [
+        -0.968288003,
+        -1.17689237e-8,
+        0.249836633,
+        0,
+        3.96620344e-9,
+        1,
+        6.24782317e-8,
+        0,
+        -0.249836633,
+        6.14878252e-8,
+        -0.968288003,
+        0,
+        -5.86806577,
+        6.10016059,
+        -3.08656221,
+        1
+      ],
+      "camera": {
+        "position": [
+          -7.15072,
+          9.01342,
+          -2.98206
+        ],
+        "target": [
+          -5.86967,
+          8.20455,
+          -3.08216
+        ],
+        "clear": true,
+        "looksAt": "normals"
+      },
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from transforms recorded through a third mesh, composed",
+        "within1mm": 1,
+        "rmsMetres": 3.95764e-7,
+        "tried": [
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh): 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2352",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0714",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1624",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1624",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2352",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0714",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1470",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2100",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2254",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2310",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1120",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0924",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.0252",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.1890",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2002"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: stones_01_tile 360 tris / 209 verts; prototype: stones_01_tile 360 tris / 209 verts",
+        "stones_01_tile: 100.0% of 209 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 209,
+          "prototype": 209
+        },
+        "triangles": {
+          "copy": 360,
+          "prototype": 360
+        },
+        "correspondence": [
+          "index"
+        ],
+        "sameTriangleLists": true,
+        "moved": {
+          "count": 0,
+          "max": 0,
+          "maxIndexPaired": 9.07078e-7,
+          "p99": 8.31008e-7,
+          "meanOfMoved": 0,
+          "histogram": {
+            "under0_1mm": 209,
+            "under1mm": 0,
+            "under1cm": 0,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "bounds": {
+          "min": [
+            -6.07202,
+            6.4211,
+            -3.28418
+          ],
+          "max": [
+            -5.66732,
+            8.22156,
+            -2.88014
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 9.07029e-7,
+            "p99": 6.9596e-7,
+            "mean": 2.09239e-7,
+            "worst": [
+              -5.73318,
+              7.29601,
+              -3.21614
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 8.85001e-7,
+            "p99": 6.65882e-7,
+            "mean": 2.0991e-7,
+            "worst": [
+              -5.73318,
+              7.29601,
+              -3.21614
+            ]
+          },
+          "hausdorff": 9.07029e-7
+        },
+        "changed": {
+          "copyVertices": 0,
+          "prototypeVertices": 0
+        },
+        "neighbours": {
+          "pointsNearBefore": 0,
+          "pointsNearAfter": 0,
+          "touchingBefore": 0,
+          "touchingAfter": 0,
+          "closestBefore": null,
+          "closestAfter": null,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0,
+          "meshes": []
+        },
+        "normals": {
+          "compared": 209,
+          "differing": 76,
+          "maxDegrees": 13.628,
+          "histogram": {
+            "upTo2": 19,
+            "upTo10": 38,
+            "upTo45": 19,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 0,
+            "smoothing": 0,
+            "weighting": 19,
+            "slight": 0,
+            "edited": 57
+          },
+          "prototypeOffMean": 0.000605124,
+          "copyOffMean": 4.70445,
+          "prototypeCloserToFaces": 76,
+          "prototypeFollowsFaces": 1,
+          "copyFollowsFaces": 0.727273,
+          "large": 19,
+          "largeMin": [
+            -6.04876,
+            8.20455,
+            -3.26096
+          ],
+          "largeMax": [
+            -5.69059,
+            8.20455,
+            -2.90337
+          ],
+          "largePatches": [
+            {
+              "vertices": 19,
+              "maxMove": 13.628,
+              "min": [
+                -6.04876,
+                8.20455,
+                -3.26096
+              ],
+              "max": [
+                -5.69059,
+                8.20455,
+                -2.90337
+              ],
+              "fractionMin": [
+                0.0574879,
+                0.990551,
+                0.0574897
+              ],
+              "fractionMax": [
+                0.942512,
+                0.990551,
+                0.94251
+              ]
+            }
+          ]
+        },
+        "uv0": {
+          "compared": 209,
+          "max": 0,
+          "maxFractional": 0,
+          "maxTexels4096": 0,
+          "shiftMismatchTriangles": 0
+        },
+        "uv1": {
+          "compared": 209,
+          "max": 0.644484
+        }
+      }
+    },
+    {
+      "prototype": {
+        "mesh": "column_2ndfloor_10",
+        "node": "column_2ndfloor_10",
+        "primitive": 0,
+        "material": "stones_01_tile"
+      },
+      "mesh": "column_2ndfloor_19",
+      "node": "column_2ndfloor_19",
+      "primitive": 0,
+      "material": "stones_01_tile",
+      "level": "primitive",
+      "source": "master",
+      "triangles": 360,
+      "verdict": "keep",
+      "reason": "TEXCOORD_0 differs by up to 1117 texels at 4096 (not a whole-number shift): the prototype would move the texture",
+      "notes": [],
+      "meshToMesh": [
+        0.856143199,
+        -6.58437999e-8,
+        0.516738641,
+        0,
+        5.87317645e-8,
+        1,
+        3.01138685e-8,
+        0,
+        -0.516738641,
+        4.56718834e-9,
+        0.856143199,
+        0,
+        -0.00161177174,
+        1.55561866e-8,
+        -0.00192752874,
+        1
+      ],
+      "world": [
+        0.856143289,
+        -6.58437999e-8,
+        0.516738491,
+        0,
+        5.87317697e-8,
+        1,
+        3.01138582e-8,
+        0,
+        -0.516738491,
+        4.56718834e-9,
+        0.856143289,
+        0,
+        -8.14580377,
+        6.10016062,
+        0.0197417252,
+        1
+      ],
+      "alignment": {
+        "method": "rigid alignment of closest vertices, starting from transforms recorded through a third mesh, composed, turned 270 deg about the vertical",
+        "within1mm": 1,
+        "rmsMetres": 9.91039e-7,
+        "tried": [
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh): 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2417",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3626",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3654",
+          "column_2ndfloor_10#0 from same mesh space (identity meshToMesh), turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2417",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3626",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3654",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2417",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3626",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.3654",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2394",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2890",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.4068",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2907",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2198",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2890",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 90 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.4068",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 180 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2907",
+          "column_2ndfloor_10#0 from transforms recorded through a third mesh, composed, turned 270 deg about the vertical: 100.0% of vertices within 1 mm, mean TEXCOORD_0 difference 0.2198"
+        ]
+      },
+      "why": [
+        "master named by hand (decisions file)",
+        "copy: stones_01_tile 360 tris / 209 verts; prototype: stones_01_tile 360 tris / 209 verts",
+        "stones_01_tile: 100.0% of 209 vertices within 1 mm of a prototype vertex (same counts)"
+      ],
+      "measurements": {
+        "vertices": {
+          "copy": 209,
+          "prototype": 209
+        },
+        "triangles": {
+          "copy": 360,
+          "prototype": 360
+        },
+        "correspondence": [
+          "nearest"
+        ],
+        "sameTriangleLists": false,
+        "moved": {
+          "count": 0,
+          "max": 0,
+          "maxIndexPaired": 0,
+          "p99": 0.00000207666,
+          "meanOfMoved": 0,
+          "histogram": {
+            "under0_1mm": 209,
+            "under1mm": 0,
+            "under1cm": 0,
+            "under10cm": 0,
+            "more": 0
+          },
+          "noCounterpart": 0,
+          "prototypeOnly": 0
+        },
+        "bounds": {
+          "min": [
+            -8.34446,
+            6.4211,
+            -0.182718
+          ],
+          "max": [
+            -7.93861,
+            8.22156,
+            0.218341
+          ]
+        },
+        "surface": {
+          "copyToPrototype": {
+            "max": 0.0000024059,
+            "p99": 0.00000145988,
+            "mean": 4.18839e-7,
+            "worst": [
+              -8.17616,
+              8.20455,
+              0.194075
+            ]
+          },
+          "prototypeToCopy": {
+            "max": 0.00000198129,
+            "p99": 0.00000161117,
+            "mean": 4.12917e-7,
+            "worst": [
+              -8.17616,
+              8.20455,
+              0.194072
+            ]
+          },
+          "hausdorff": 0.0000024059
+        },
+        "changed": {
+          "copyVertices": 0,
+          "prototypeVertices": 0
+        },
+        "neighbours": {
+          "pointsNearBefore": 0,
+          "pointsNearAfter": 0,
+          "touchingBefore": 0,
+          "touchingAfter": 0,
+          "closestBefore": null,
+          "closestAfter": null,
+          "largestNewGap": 0,
+          "largestNewPenetration": 0,
+          "meshes": []
+        },
+        "normals": {
+          "compared": 209,
+          "differing": 76,
+          "maxDegrees": 13.6349,
+          "histogram": {
+            "upTo2": 19,
+            "upTo10": 38,
+            "upTo45": 19,
+            "more": 0
+          },
+          "causes": {
+            "flipped": 0,
+            "topology": 12,
+            "smoothing": 0,
+            "weighting": 16,
+            "slight": 0,
+            "edited": 48
+          },
+          "prototypeOffMean": 0.000642626,
+          "copyOffMean": 4.70462,
+          "prototypeCloserToFaces": 76,
+          "prototypeFollowsFaces": 1,
+          "copyFollowsFaces": 0.727273,
+          "large": 19,
+          "largeMin": [
+            -8.32113,
+            8.20455,
+            -0.159663
+          ],
+          "largeMax": [
+            -7.96194,
+            8.20455,
+            0.195287
+          ],
+          "largePatches": [
+            {
+              "vertices": 19,
+              "maxMove": 13.6349,
+              "min": [
+                -8.32113,
+                8.20455,
+                -0.159663
+              ],
+              "max": [
+                -7.96194,
+                8.20455,
+                0.195287
+              ],
+              "fractionMin": [
+                0.0574892,
+                0.990551,
+                0.0574852
+              ],
+              "fractionMax": [
+                0.942511,
+                0.990551,
+                0.942518
+              ]
+            }
+          ]
+        },
+        "uv0": {
+          "compared": 209,
+          "max": 0.761577,
+          "maxFractional": 0.272729,
+          "maxTexels4096": 1117.1,
+          "shiftMismatchTriangles": 20
+        },
+        "uv1": {
+          "compared": 209,
+          "max": 0.644483
         }
       }
     }

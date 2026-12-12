@@ -23,8 +23,37 @@ export const LIGHTING = {
   exposure: 1,
 } as const;
 
+/**
+ * Opt-in "grazing" mode (page param lighting=grazing), for close views that must show shading
+ * differences (normals, tangents) the default sun and strong ambient wash out: one directional light
+ * fixed in world space, 14 degrees above the horizon, plus a weak ambient so faces turned away are not
+ * black. No shadows, no environment, deterministic. Never mixed with the default in one comparison.
+ */
+export const GRAZING_LIGHTING = {
+  sun: { color: 0xffffff, intensity: 4.0, directionToSun: [-0.6, 0.25, 0.75] as const },
+  hemisphere: { sky: 0xffffff, ground: 0xffffff, intensity: 0.35 },
+  background: 0x202428,
+  exposure: 1,
+} as const;
+
+export type LightingMode = 'default' | 'grazing';
+
+export function lightingFor(mode: LightingMode) {
+  return mode === 'grazing' ? GRAZING_LIGHTING : LIGHTING;
+}
+
 /** Adds the fixed lights to a scene and sets its background. */
-export function applyLighting(scene: Scene): void {
+export function applyLighting(scene: Scene, mode: LightingMode = 'default'): void {
+  if (mode === 'grazing') {
+    const g = GRAZING_LIGHTING;
+    const light = new DirectionalLight(g.sun.color, g.sun.intensity);
+    light.position.copy(new Vector3(...g.sun.directionToSun).normalize()).multiplyScalar(100);
+    light.castShadow = false;
+    scene.add(light, light.target);
+    scene.add(new HemisphereLight(g.hemisphere.sky, g.hemisphere.ground, g.hemisphere.intensity));
+    scene.background = new Color(g.background);
+    return;
+  }
   const dir = new Vector3(...LIGHTING.sun.directionToSun).normalize();
   const sun = new DirectionalLight(LIGHTING.sun.color, LIGHTING.sun.intensity);
   sun.position.copy(dir).multiplyScalar(100);

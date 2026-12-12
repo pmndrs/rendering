@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "package": "base",
+  "about": "Hand decisions on top of data/snap.base.json, applied by `node src/build/standard.ts base --snap` (input for the Lite tier). Default: every entry the script marks snap or snap-with-note is applied; needs-eyes and keep are not. `entries` override that per copy; `masters` name the prototype for groups that need another one than the script chose. Pieces are written \"mesh\" (whole mesh) or \"mesh#primitive\". A master named here must be measured: node src/snap/cli.ts base --write --masters data/snap.decisions.base.json.",
+  "masters": [
+    {
+      "group": "second-floor column capitals, normal set A",
+      "master": "column_2ndfloor_09#1",
+      "copies": ["column_2ndfloor_15#1", "column_2ndfloor_18#1", "column_2ndfloor_19#1"],
+      "reason": "The capitals (column_head_2ndfloor_02) come in two normal sets. Set A shares 09's normals; 09 is also the script's prototype."
+    },
+    {
+      "group": "second-floor column capitals, normal set B",
+      "master": "column_2ndfloor_13#1",
+      "copies": ["column_2ndfloor_10#1", "column_2ndfloor_11#1", "column_2ndfloor_12#1"],
+      "reason": "Set B has its own normals (about 760 vertices turn by more than 10 degrees against set A), so it snaps to a master of its own instead of 09."
+    },
+    {
+      "group": "second-floor column shafts",
+      "master": "column_2ndfloor_10#0",
+      "copies": ["column_2ndfloor_09#0", "column_2ndfloor_11#0", "column_2ndfloor_15#0", "column_2ndfloor_18#0"],
+      "reason": "The shaft (stones_01_tile, 360 triangles) has the same shape in all eight once fitted on its own; 12, 13 and 19 keep their own shaft because their TEXCOORD_0 differs. 10 is the master because its normals follow its faces everywhere (09, 15 and 18 differ on the 19-vertex top ring, inside the capital). Measured: 09, 11, 15 and 18 keep their TEXCOORD_0; 12, 13 and 19 do not (see their entries)."
+    }
+  ],
+  "entries": [
+    { "copy": "column_2ndfloor_15", "decision": "keep", "reason": "Not snapped as a whole mesh: its capital and shaft are drawn from their own masters below (one transform does not fit both parts)." },
+    { "copy": "column_2ndfloor_15#1", "decision": "snap", "reason": "Capital, set A: the ring where capital meets shaft moves up to 4.6 mm; same normals as 09." },
+    { "copy": "column_2ndfloor_18#1", "decision": "snap", "reason": "Capital, set A: the ring where capital meets shaft moves up to 6.2 mm; same normals as 09." },
+    { "copy": "column_2ndfloor_19#1", "decision": "snap", "reason": "Capital, set A: the ring where capital meets shaft moves up to 6.2 mm; same normals as 09." },
+    { "copy": "column_2ndfloor_10#1", "decision": "snap", "reason": "Capital, set B, onto 13." },
+    { "copy": "column_2ndfloor_11#1", "decision": "snap", "reason": "Capital, set B, onto 13." },
+    { "copy": "column_2ndfloor_12#1", "decision": "snap", "reason": "Capital, set B, onto 13." },
+    { "copy": "column_2ndfloor_09#0", "decision": "snap", "reason": "Shaft onto the shaft master: same shape and TEXCOORD_0; normals differ only on the top ring inside the capital (up to 13.6 degrees, 10 follows its faces there)." },
+    { "copy": "column_2ndfloor_11#0", "decision": "snap", "reason": "Shaft onto the shaft master (already an exact copy of it)." },
+    { "copy": "column_2ndfloor_12#0", "decision": "keep", "reason": "Same shape as the shaft master, but its TEXCOORD_0 is laid out differently (up to 1149 texels at 4096): snapped, the stone pattern on the shaft visibly moves in the close view. Keeping it costs 360 triangles." },
+    { "copy": "column_2ndfloor_13#0", "decision": "keep", "reason": "Same shape as the shaft master, but its TEXCOORD_0 is laid out differently (up to 1537 texels at 4096): snapped, the stone pattern on the shaft visibly moves in the close view. Keeping it costs 360 triangles." },
+    { "copy": "column_2ndfloor_15#0", "decision": "snap", "reason": "Shaft onto the shaft master (an exact copy of 09's shaft)." },
+    { "copy": "column_2ndfloor_18#0", "decision": "snap", "reason": "Shaft onto the shaft master (an exact copy of 09's shaft)." },
+    { "copy": "column_2ndfloor_19#0", "decision": "keep", "reason": "Same shape as the shaft master, but its TEXCOORD_0 is laid out differently (up to 1117 texels at 4096): snapped, the stone pattern on the shaft visibly moves in the close view. Keeping it costs 360 triangles." }
+  ]
+}

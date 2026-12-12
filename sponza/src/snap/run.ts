@@ -7,7 +7,7 @@ import { mat3Determinant, mat4FromLinear, mat4InvertAffine, mat4Linear, mat4Mult
 import { meshSignature, prepareMesh, type PreparedMesh } from '../instances/prepare.ts'
 import type { MeshInput } from '../instances/types.ts'
 import { analyseSnap, NEIGHBOUR_RANGE, type SnapMeasurements } from './analyse.ts'
-import { alignRigid, frameView, neighbourSet, outwardIn, scenePieces, type Alignment, type CameraView, type ScenePiece } from './scene.ts'
+import { alignRigid, castClearView, frameView, neighbourSet, outwardIn, scenePieces, type Alignment, type CameraView, type ScenePiece } from './scene.ts'
 import { snappedPrototype } from './surface.ts'
 import { decide, type Focus, type Verdict } from './verdict.ts'
 
@@ -20,7 +20,7 @@ export interface PieceRef {
 }
 
 /** Why an entry is in the list. */
-export type EntrySource = 'nearMiss' | 'candidate' | 'family'
+export type EntrySource = 'nearMiss' | 'candidate' | 'family' | 'master'
 
 export interface SnapEntry {
   level: 'mesh' | 'primitive'
@@ -60,6 +60,8 @@ interface InstanceRecordJson extends PieceRef {
 interface InstanceLevel {
   groups: { prototype: PieceRef; instances: InstanceRecordJson[] }[]
   nearMisses: InstanceRecordJson[]
+  /** Same shape, different TEXCOORD_0: not instanced, but its transform is a good start for an alignment. */
+  geometryOnly?: InstanceRecordJson[]
   unmatchedCandidates: (PieceRef & { reason: string })[]
 }
 
@@ -109,7 +111,8 @@ export class SnapRun {
     this.file = file
   }
 
-  private scene(): ScenePiece[] {
+  /** Every primitive of the file in world space (built once). */
+  scene(): ScenePiece[] {
     this.pieces ??= scenePieces(this.meshes)
     return this.pieces
   }
@@ -124,12 +127,32 @@ export class SnapRun {
   /** Every mesh-to-mesh matrix the instance file records between two meshes (any level, either primitive). */
   private recordedTransforms(protoMesh: string, copyMesh: string): number[][] {
     const out: number[][] = []
+    const invertible = (m: number[]) => Math.abs(mat3Determinant(mat4Linear(Float64Array.from(m)))) > 1e-9
     for (const level of [this.file.meshes, this.file.primitives]) {
+      const records = [...level.nearMisses, ...(level.geometryOnly ?? [])]
       for (const g of level.groups) for (const i of g.instances) if (g.prototype.mesh === protoMesh && i.mesh === copyMesh && i.meshToMesh) out.push(i.meshToMesh)
-      for (const r of level.nearMisses) if (r.prototype.mesh === protoMesh && r.mesh === copyMesh && r.meshToMesh) out.push(r.meshToMesh)
-      // The same pair recorded the other way round (the "copy" is the prototype of a near-miss):
+      for (const r of records) if (r.prototype.mesh === protoMesh && r.mesh === copyMesh && r.meshToMesh) out.push(r.meshToMesh)
+      // The same pair recorded the other way round (the "copy" is the prototype of the record):
       // the inverse transform.
-      for (const r of level.nearMisses) if (r.prototype.mesh === copyMesh && r.mesh === protoMesh && r.meshToMesh && Math.abs(mat3Determinant(mat4Linear(Float64Array.from(r.meshToMesh)))) > 1e-9) out.push(Array.from(mat4InvertAffine(Float64Array.from(r.meshToMesh))))
+      for (const g of level.groups) for (const i of g.instances) if (g.prototype.mesh === copyMesh && i.mesh === protoMesh && i.meshToMesh && invertible(i.meshToMesh)) out.push(Array.from(mat4InvertAffine(Float64Array.from(i.meshToMesh))))
+      for (const r of records) if (r.prototype.mesh === copyMesh && r.mesh === protoMesh && r.meshToMesh && invertible(r.meshToMesh)) out.push(Array.from(mat4InvertAffine(Float64Array.from(r.meshToMesh))))
+    }
+    return out
+  }
+
+  /**
+   * Transforms between two meshes that the instance file only records through a third one (both
+   * measured against the same prototype, say): proto -> via -> copy. Used for masters named by hand.
+   */
+  private composedTransforms(protoMesh: string, copyMesh: string): number[][] {
+    const out: number[][] = []
+    for (const via of new Set(this.meshes.map((m) => m.meshName))) {
+      if (via === protoMesh || via === copyMesh) continue
+      const first = this.recordedTransforms(protoMesh, via)
+      if (!first.length) continue
+      const second = this.recordedTransforms(via, copyMesh)
+      for (const a of first.slice(0, 2)) for (const b of second.slice(0, 2)) out.push(Array.from(mat4Multiply(Float64Array.from(b), Float64Array.from(a))))
+      if (out.length >= 8) break
     }
     return out
   }
@@ -163,6 +186,30 @@ export class SnapRun {
     return entry
   }
 
+  /**
+   * A camera on a box of a piece (world space), for close-view renders: the same framing the
+   * needs-eyes cameras use (from the side the piece faces there, first clear line of sight).
+   * `outward` overrides the facing direction.
+   */
+  frameRegion(ref: PieceRef, min: number[], max: number[], outward?: number[]): CameraView & { how: string } {
+    const copy = this.prepare(ref)
+    const target = min.map((x, k) => (x + max[k]) / 2)
+    const size = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2])
+    const facing = outward ?? outwardIn(copy, min, max)
+    const framed = frameView(target, facing, size, this.scene(), copy.input.meshName)
+    if (framed.clear) return { ...framed, how: 'framed' }
+    // Blocked from every framing direction: cast from the target outward until clear.
+    const cast = castClearView(target, facing, Math.min(4, Math.max(1, 3 * size)), this.scene(), copy.input.meshName)
+    return { ...cast, how: `cast from the target, ${cast.distance.toFixed(2)} m clear` }
+  }
+
+  /** World-space box of one primitive (or a whole mesh). */
+  pieceBounds(ref: PieceRef): { min: number[]; max: number[] } {
+    const pieces = this.scene().filter((p) => p.meshName === ref.mesh && (ref.primitive === undefined || p.primitive === ref.primitive))
+    if (!pieces.length) throw new Error(`no piece ${key(ref)}`)
+    return { min: [0, 1, 2].map((k) => Math.min(...pieces.map((p) => p.min[k]))), max: [0, 1, 2].map((k) => Math.max(...pieces.map((p) => p.max[k]))) }
+  }
+
   /** Frames the part of the copy that drove a needs-eyes verdict. */
   private camera(copy: PreparedMesh, m: SnapMeasurements, focus: Focus): CameraView {
     let min: number[], max: number[]
@@ -190,14 +237,15 @@ export class SnapRun {
    * A candidate (or family member) has no verified transform. Try each likely prototype from each
    * starting guess, align rigidly, keep the best, and say in plain words why it is not a copy.
    */
-  private bestGuess(level: SnapEntry['level'], source: EntrySource, copyRef: PieceRef, prototypes: PieceRef[]): SnapEntry | undefined {
+  private bestGuess(level: SnapEntry['level'], source: EntrySource, copyRef: PieceRef, prototypes: PieceRef[], composed = false): SnapEntry | undefined {
     const copy = this.prepare(copyRef)
-    let best: { protoRef: PieceRef; alignment: Alignment; method: string } | undefined
+    let best: { protoRef: PieceRef; alignment: Alignment; method: string; uv: number } | undefined
     const tried: string[] = []
     for (const protoRef of prototypes) {
       const proto = this.prepare(protoRef)
       const guesses: { method: string; world: Mat4 }[] = [{ method: 'same mesh space (identity meshToMesh)', world: copy.input.world }]
       for (const m of this.recordedTransforms(protoRef.mesh, copyRef.mesh)) guesses.push({ method: 'transform recorded between these meshes in the instance file', world: mat4Multiply(copy.input.world, Float64Array.from(m)) })
+      if (composed) for (const m of this.composedTransforms(protoRef.mesh, copyRef.mesh)) guesses.push({ method: 'transforms recorded through a third mesh, composed', world: mat4Multiply(copy.input.world, Float64Array.from(m)) })
       // Each start also turned by 90, 180 and 270 degrees about the vertical axis through the copy.
       const c = centroid(copy.position)
       for (const guess of guesses) {
@@ -206,8 +254,13 @@ export class SnapRun {
         for (const turn of [0, 90, 180, 270]) {
           const method = turn ? `${guess.method}, turned ${turn} deg about the vertical` : guess.method
           const alignment = alignRigid(proto, copy, mat4Multiply(turnAbout(c, turn), guess.world))
-          tried.push(`${key(protoRef)} from ${method}: ${(alignment.within1mm * 100).toFixed(1)}% of vertices within 1 mm`)
-          if (!best || alignment.within1mm > best.alignment.within1mm + 1e-9) best = { protoRef, alignment, method }
+          // A shape with a rotational symmetry (a tiled column shaft) lines up in several ways: among
+          // equally good fits, the one that also keeps TEXCOORD_0 in place wins.
+          const uv = alignment.within1mm >= 0.99 ? uvMismatch(proto, copy, alignment.world) : Infinity
+          tried.push(`${key(protoRef)} from ${method}: ${(alignment.within1mm * 100).toFixed(1)}% of vertices within 1 mm${Number.isFinite(uv) ? `, mean TEXCOORD_0 difference ${uv.toFixed(4)}` : ''}`)
+          const better = !best || alignment.within1mm > best.alignment.within1mm + 1e-6 ||
+            (alignment.within1mm >= best.alignment.within1mm - 1e-6 && uv < best.uv - 1e-6)
+          if (better) best = { protoRef, alignment, method, uv }
         }
       }
     }
@@ -312,6 +365,34 @@ export class SnapRun {
     return out
   }
 
+  /**
+   * Pairs a person named (a copy and the master it should snap to) that the run has not measured:
+   * each is aligned rigidly against its master (starting from every transform the instance file
+   * records between the two meshes, directly or through a third mesh) and measured like the rest.
+   */
+  masterEntries(pairs: { copy: { mesh: string; primitive?: number }; prototype: { mesh: string; primitive?: number } }[], existing: SnapEntry[], options: RunOptions = {}): SnapEntry[] {
+    const have = new Set(existing.map((e) => `${key(e.copy)}<-${key(e.prototype)}`))
+    const ref = (p: { mesh: string; primitive?: number }): PieceRef => {
+      const mesh = this.meshes.find((m) => m.meshName === p.mesh)
+      if (!mesh) throw new Error(`master pair names mesh ${p.mesh}, which the source does not have`)
+      if (p.primitive === undefined) return { mesh: mesh.meshName, node: mesh.nodeName }
+      const primitive = mesh.primitives[p.primitive]
+      if (!primitive) throw new Error(`master pair names ${p.mesh}#${p.primitive}, which the source does not have`)
+      return { mesh: mesh.meshName, node: mesh.nodeName, primitive: p.primitive, material: primitive.materialName }
+    }
+    const todo = pairs.map((p) => ({ copy: ref(p.copy), prototype: ref(p.prototype) })).filter((p) => !have.has(`${key(p.copy)}<-${key(p.prototype)}`) && (!options.only || p.copy.mesh.includes(options.only)))
+    const out: SnapEntry[] = []
+    todo.forEach((p, i) => {
+      const level = p.copy.primitive === undefined ? 'mesh' : 'primitive'
+      const entry = this.bestGuess(level, 'master', p.copy, [p.prototype], true)
+      if (!entry) throw new Error(`could not align ${key(p.copy)} onto ${key(p.prototype)}`)
+      entry.why = [`master named by hand (decisions file)`, ...(entry.why ?? [])]
+      out.push(entry)
+      options.onProgress?.(entry, i, todo.length)
+    })
+    return out
+  }
+
   run(options: RunOptions = {}): SnapEntry[] {
     const want = (ref: PieceRef) => !options.only || ref.mesh.includes(options.only)
     type Job = () => SnapEntry | undefined
@@ -376,6 +457,27 @@ export function explainMismatch(proto: PreparedMesh, copy: PreparedMesh, alignme
     why.push(`${p.materialName}: ${((100 * near) / n).toFixed(1)}% of ${n} vertices within 1 mm of a prototype vertex (${counts})`)
   })
   return why
+}
+
+/**
+ * Mean TEXCOORD_0 difference (whole-number shifts removed, larger of u and v) between each copy
+ * vertex and the nearest same-material prototype vertex within 1 mm, under `world`. 0 when the
+ * texture stays in place; Infinity when nothing pairs or there are no UVs.
+ */
+function uvMismatch(proto: PreparedMesh, copy: PreparedMesh, world: Mat4): number {
+  if (!proto.uv0 || !copy.uv0) return Infinity
+  const moved = snappedPrototype(proto, world).position
+  const grid = new PointGrid(moved, 1e-3)
+  let sum = 0, n = 0
+  for (let v = 0; v < copy.vertexCount; v++) {
+    let best = -1, bestD = Infinity
+    grid.query(copy.position[v * 3], copy.position[v * 3 + 1], copy.position[v * 3 + 2], 1e-3, (i, d2) => { if (proto.material[i] === copy.material[v] && d2 < bestD) { bestD = d2; best = i } })
+    if (best < 0) continue
+    const du = copy.uv0[v * 2] - proto.uv0[best * 2], dv = copy.uv0[v * 2 + 1] - proto.uv0[best * 2 + 1]
+    sum += Math.max(Math.abs(du - Math.round(du)), Math.abs(dv - Math.round(dv)))
+    n++
+  }
+  return n ? sum / n : Infinity
 }
 
 /** World-space rotation by `degrees` about the vertical (y) axis through `c`. */

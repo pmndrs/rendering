@@ -7,6 +7,7 @@
 // by a spatial search, not by index, because the meshopt variant reorders vertices.
 import type { Document, Node } from '@gltf-transform/core'
 import { mat3Invert, mat3Transpose, mat4Linear, type Mat3, type Mat4 } from '../instances/math.ts'
+import { cellSizeFor, TriangleGrid } from '../snap/surface.ts'
 import type { PartMapEntry } from './assemble.ts'
 import type { SourceScene } from './types.ts'
 
@@ -109,8 +110,12 @@ function readOutputPrimitive(node: Node, primitiveIndex: number): { vertices: Wo
   return { vertices, triangles: (indices ? indices.getCount() : count) / 3, badTangents }
 }
 
-/** Compares one written variant (already read into `document`) against the untouched source. */
-export function compareWithSource(source: SourceScene, document: Document, partMap: PartMapEntry[], tolerance: RoundtripTolerance): RoundtripResult {
+/**
+ * Compares one written variant (already read into `document`) against the untouched source.
+ * `exclude`: parts checked elsewhere (snapped near-copies, see compareSnapped); they still count for
+ * coverage and triangle counts, but their vertices are not paired here.
+ */
+export function compareWithSource(source: SourceScene, document: Document, partMap: PartMapEntry[], tolerance: RoundtripTolerance, exclude?: (entry: PartMapEntry) => boolean): RoundtripResult {
   const result: RoundtripResult = {
     primitivesChecked: 0, sourceVertices: 0, unmatchedVertices: 0, unmatchedBy: { position: 0, normal: 0, uv: 0 }, unmatchedInstanced: 0, unmatchedPrimitives: [],
     notInstanced: { maxPositionError: 0, maxNormalDegrees: 0, maxUvError: 0 }, triangleCountMismatches: 0, coverageErrors: [], extraOutputPrimitives: 0,
@@ -148,6 +153,7 @@ export function compareWithSource(source: SourceScene, document: Document, partM
     const world = source.nodeWorld[entry.sourceNode]
     const nm = normalMatrix(world)
     if (primitive.indices.length / 3 !== out.triangles) result.triangleCountMismatches++
+    if (exclude?.(entry)) continue
     result.primitivesChecked++
 
     // Spatial hash of the output vertices.
@@ -329,5 +335,83 @@ function worldVertices(node: Node, primitiveIndex: number) {
   const indices = primitive.getIndices()
   if (indices) for (let k = 0; k < indices.getCount(); k++) out.used[indices.getScalar(k)] = 1
   else out.used.fill(1)
+  return out
+}
+
+export interface SnappedPieceCheck {
+  /** Source piece key ("mesh#primitive") and the master it is drawn from. */
+  piece: string
+  node: string
+  root: string
+  /** Largest distance of a source vertex from the drawn surface, metres. */
+  maxVertexDistance: number
+  /** Largest difference of the world bounding boxes (any side), metres. */
+  maxBoundsDifference: number
+  allowed: number
+  how: string
+  /** Material index drawn vs the source's. */
+  materialSame: boolean
+  pass: boolean
+}
+
+/**
+ * The round trip for snapped near-copies: their vertices are the master's, not their own, so the
+ * strict per-vertex pairing does not apply. Instead every source vertex (used by a triangle) must lie
+ * within the allowed distance of the drawn surface (the output primitive standing for it, read from
+ * the file and put in world space), and the world bounding boxes must agree within the same distance.
+ */
+export function compareSnapped(
+  source: SourceScene,
+  document: Document,
+  partMap: PartMapEntry[],
+  pieces: Map<string, { root: string; allowed: number; how: string }>,
+  keyOf: (entry: PartMapEntry) => string,
+  extraAllowance = 0,
+): SnappedPieceCheck[] {
+  const nodesByName = new Map(document.getRoot().listNodes().map((n) => [n.getName(), n]))
+  const out: SnappedPieceCheck[] = []
+  for (const entry of partMap) {
+    const piece = keyOf(entry)
+    const info = pieces.get(piece)
+    if (!info) continue
+    const node = nodesByName.get(entry.outputNode)
+    if (!node) throw new Error(`output has no node named ${entry.outputNode}`)
+    const primitive = node.getMesh()!.listPrimitives()[entry.outputPrimitive]
+    const drawn = worldVertices(node, entry.outputPrimitive)
+    const indices = primitive.getIndices()!
+    const triangles = new Uint32Array(indices.getCount())
+    for (let k = 0; k < triangles.length; k++) triangles[k] = indices.getScalar(k)
+    const surface = { position: drawn.position, indices: triangles }
+    const grid = new TriangleGrid(surface, cellSizeFor(surface))
+    const sourcePrimitive = source.meshes[entry.sourceMesh].primitives[entry.sourcePrimitive]
+    const world = source.nodeWorld[entry.sourceNode]
+    const P = sourcePrimitive.attributes.POSITION.array
+    const used = new Uint8Array(P.length / 3)
+    for (const i of sourcePrimitive.indices) used[i] = 1
+    const sMin = [Infinity, Infinity, Infinity], sMax = [-Infinity, -Infinity, -Infinity]
+    let worst = 0
+    const allowed = info.allowed + extraAllowance
+    for (let v = 0; v < used.length; v++) {
+      if (!used[v]) continue
+      const p = transformPoint(world, P[v * 3], P[v * 3 + 1], P[v * 3 + 2])
+      for (let k = 0; k < 3; k++) { sMin[k] = Math.min(sMin[k], p[k]); sMax[k] = Math.max(sMax[k], p[k]) }
+      const d = grid.nearest(p, Math.max(allowed * 4, 0.05)).distance
+      worst = Math.max(worst, d)
+    }
+    const dMin = [Infinity, Infinity, Infinity], dMax = [-Infinity, -Infinity, -Infinity]
+    for (let v = 0; v < drawn.count; v++) {
+      if (!drawn.used[v]) continue
+      for (let k = 0; k < 3; k++) { dMin[k] = Math.min(dMin[k], drawn.position[v * 3 + k]); dMax[k] = Math.max(dMax[k], drawn.position[v * 3 + k]) }
+    }
+    const bounds = Math.max(...[0, 1, 2].map((k) => Math.max(Math.abs(sMin[k] - dMin[k]), Math.abs(sMax[k] - dMax[k]))))
+    const material = primitive.getMaterial()
+    const materialIndex = material ? document.getRoot().listMaterials().indexOf(material) : undefined
+    const materialSame = materialIndex === sourcePrimitive.material
+    out.push({
+      piece, node: source.json.nodes![entry.sourceNode].name ?? `node ${entry.sourceNode}`, root: info.root,
+      maxVertexDistance: worst, maxBoundsDifference: bounds, allowed, how: info.how, materialSame,
+      pass: worst <= allowed && bounds <= allowed && materialSame,
+    })
+  }
   return out
 }

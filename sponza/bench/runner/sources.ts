@@ -16,6 +16,9 @@ const SOURCE_FILES: Record<string, string> = {
   // Output of `node src/build/standard.ts base` (M1). Their `textures` folder is a link to Intel's 1K PNGs.
   'standard-base-plain': 'dist/standard/base/plain/sponza-base.gltf',
   'standard-base-meshopt': 'dist/standard/base/meshopt/sponza-base.gltf',
+  // Output of `node src/build/standard.ts base --snap`: near-copies drawn from their master, the input for Lite.
+  'lite-geometry-base-plain': 'dist/lite-geometry/base/plain/sponza-base.gltf',
+  'lite-geometry-base-meshopt': 'dist/lite-geometry/base/meshopt/sponza-base.gltf',
 };
 
 export interface ResolvedSource {

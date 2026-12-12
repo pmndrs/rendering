@@ -23,7 +23,8 @@ export const SNAP_RULES = {
   sources:
     'nearMiss: listed as a near-miss in the instance file, measured with its recorded transform. candidate: an unmatched candidate of the instance file (skipped when it is itself the prototype of a near-miss), ' +
     'placed by rigid alignment of closest vertices against same-signature meshes (starts: identity, recorded transforms, each turned 0/90/180/270 deg about the vertical); `why` says why no transform fits. ' +
-    'family: a mesh with the same name stem and materials as a near-miss prototype but a different triangle count, so the instance matcher never compared them.',
+    'family: a mesh with the same name stem and materials as a near-miss prototype but a different triangle count, so the instance matcher never compared them. ' +
+    'master: a (copy, master) pair named by hand in data/snap.decisions.<package>.json that none of the above measured (cli --masters); placed by rigid alignment like a candidate, also starting from transforms recorded through a third mesh.',
   totals: 'Triangles are counted once: a mesh-level snap counts the whole mesh and hides its primitive-level entries; otherwise each primitive-level entry counts for its own verdict; a mesh-level entry that does not snap counts only the triangles none of its primitive entries counted.',
 }
 

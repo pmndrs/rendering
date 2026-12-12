@@ -3,12 +3,13 @@
  *
  * Query: gltf=<url> (required), cameras=<url of cameras JSON> (optional; otherwise the glTF's own camera nodes),
  *        run=<name>, label=<a|b|...> (output folder), w=1280, h=720, views=0,1,2 (default all), samples=4,
- *        fallback=1 (allow a WebGL fallback).
+ *        fallback=1 (allow a WebGL fallback), lighting=grazing (opt-in close-view lighting, see lighting.ts;
+ *        default unchanged).
  * Writes <cache>/bench/<run>/<label>/<view name>.png through the runner and returns the metadata.
  */
 import { camerasFromGltf, parseCamerasJson, toThreeCamera, type ViewCamera } from '../common/cameras.ts';
 import { numberParam, params, runBench, uploadImage } from '../common/bench.ts';
-import { LIGHTING } from '../common/lighting.ts';
+import { lightingFor, type LightingMode } from '../common/lighting.ts';
 import { ViewRenderer } from '../common/render.ts';
 import { createRenderer, loadScene } from '../common/scene.ts';
 
@@ -38,7 +39,10 @@ runBench(async () => {
   const wanted = params.get('views');
   const indices = wanted ? wanted.split(',').map(Number) : cameras.map((_, i) => i);
 
-  const views = new ViewRenderer(renderer, width, height, numberParam('samples', 4));
+  const lightingParam = params.get('lighting') ?? 'default';
+  if (lightingParam !== 'default' && lightingParam !== 'grazing') throw new Error(`lighting=${lightingParam}: expected default or grazing`);
+  const lighting = lightingParam as LightingMode;
+  const views = new ViewRenderer(renderer, width, height, numberParam('samples', 4), lighting);
   views.scene.add(loaded.root);
   const aspect = width / height;
   await views.warmUp(toThreeCamera(cameras[indices[0]], aspect));
@@ -58,7 +62,8 @@ runBench(async () => {
     height,
     samples: numberParam('samples', 4),
     cameraSource,
-    lighting: LIGHTING,
+    lighting: lightingFor(lighting),
+    lightingMode: lighting,
     gltf: gltfUrl,
     loadMs: Math.round(loaded.loadMs),
     files,

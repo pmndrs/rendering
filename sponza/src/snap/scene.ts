@@ -170,13 +170,18 @@ export interface CameraView {
   clear: boolean
 }
 
-/** Ray from `from` along `dir` (unit), up to `length`: does it hit any triangle of the pieces? */
+/** Ray from `from` toward `to`: does any triangle of the pieces cross it before the target? */
 function blocked(pieces: ScenePiece[], from: number[], to: number[], skip: (p: ScenePiece) => boolean): boolean {
   const dir = [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
   const length = Math.hypot(dir[0], dir[1], dir[2])
   for (let k = 0; k < 3; k++) dir[k] /= length
   // Stop a few centimetres short of the target: geometry touching the target is what we look at.
-  const tMax = length - 0.05
+  return firstHit(pieces, from, dir, 1e-4, length - 0.05, skip) < Infinity
+}
+
+/** Distance to the first triangle of the pieces along a unit ray, within (tMin, tMax); Infinity if none. */
+function firstHit(pieces: ScenePiece[], from: number[], dir: number[], tMin: number, tMax: number, skip: (p: ScenePiece) => boolean): number {
+  let nearest = Infinity
   for (const piece of pieces) {
     if (skip(piece)) continue
     // Slab test against the piece's box.
@@ -206,10 +211,10 @@ function blocked(pieces: ScenePiece[], from: number[], to: number[], skip: (p: S
       const v = (dir[0] * qx + dir[1] * qy + dir[2] * qz) * inv
       if (v < 0 || u + v > 1) continue
       const hit = (e2[0] * qx + e2[1] * qy + e2[2] * qz) * inv
-      if (hit > 1e-4 && hit < tMax) return true
+      if (hit > tMin && hit < Math.min(tMax, nearest)) nearest = hit
     }
   }
-  return false
+  return nearest
 }
 
 /**
@@ -260,3 +265,35 @@ export function outwardIn(copy: PreparedMesh, min: number[], max: number[]): num
 }
 
 export { overlaps }
+
+/**
+ * For close views whose framed camera is blocked: casts from the target outward in many directions
+ * (around the facing direction first) and puts the camera on the direction with the longest clear
+ * run, 10 cm short of whatever it hits, at most `distance` away. Clear by construction; `clear` is
+ * false only when no direction gives at least `minimum` metres.
+ */
+export function castClearView(target: number[], outward: number[], distance: number, pieces: ScenePiece[], skipMesh: string, minimum = 0.3): CameraView & { distance: number } {
+  let o = [outward[0], outward[1], outward[2]]
+  const len = Math.hypot(o[0], o[1], o[2])
+  o = len > 1e-6 ? o.map((x) => x / len) : [0, 0.3, 1]
+  const skip = (p: ScenePiece) => p.meshName === skipMesh
+  let best = { d: o, run: -1, score: -Infinity }
+  for (const tilt of [0, 0.3, 0.6, -0.3, 0.9]) {
+    for (let turn = 0; turn < 360; turn += 15) {
+      const a = (turn * Math.PI) / 180
+      const x = o[0] * Math.cos(a) + o[2] * Math.sin(a), z = -o[0] * Math.sin(a) + o[2] * Math.cos(a)
+      const d = [x, o[1] + tilt, z]
+      const l = Math.hypot(d[0], d[1], d[2])
+      if (l < 1e-6) continue
+      const dir = d.map((c) => c / l)
+      // Skip the first 5 cm: geometry touching the target is what we look at.
+      const run = Math.min(distance, firstHit(pieces, target, dir, 0.05, distance + 0.1, skip) - 0.1)
+      // Prefer a full-length run, then directions close to the facing one.
+      const facing = dir[0] * o[0] + dir[1] * o[1] + dir[2] * o[2]
+      const score = run + 0.25 * facing
+      if (score > best.score) best = { d: dir, run, score }
+    }
+  }
+  const run = Math.max(best.run, 0.05)
+  return { position: target.map((t, k) => t + best.d[k] * run), target, clear: best.run >= minimum, distance: run }
+}

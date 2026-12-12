@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { locateSource } from '../source/sources.ts'
+import { locateSource, PACKAGE_ROOT } from '../source/sources.ts'
 import { loadSource } from './load.ts'
 import { QUANTIZATION } from './quantize.ts'
 import { buildStandard, type StandardReport } from './standard.ts'
@@ -215,5 +215,86 @@ describe.skipIf(!available)('Standard base build with --uv1 drop', () => {
     expect(v.maxNormalDegrees).toBeLessThanOrEqual(0.5)
     expect(v.maxTangentDegrees).toBeLessThanOrEqual(0.5)
     expect(v.tangentWMismatches).toBe(0)
+  })
+})
+
+describe.skipIf(!available)('Lite geometry build with --snap', () => {
+  let out: string
+  let report: StandardReport
+
+  beforeAll(async () => {
+    out = mkdtempSync(join(tmpdir(), 'sponza-snap-'))
+    report = await buildStandard({ source: 'base', out, uv1: 'drop', validate: false, snap: { decisions: join(PACKAGE_ROOT, 'data', 'snap.decisions.base.json') } })
+  }, 600_000)
+
+  afterAll(() => {
+    if (out) rmSync(out, { recursive: true, force: true })
+  })
+
+  it('refuses to keep TEXCOORD_1', async () => {
+    await expect(buildStandard({ source: 'base', out, uv1: 'keep', validate: false, snap: { decisions: join(PACKAGE_ROOT, 'data', 'snap.decisions.base.json') } })).rejects.toThrow(/--uv1 drop/)
+  })
+
+  it('still draws every source triangle, fewer stored', () => {
+    for (const variant of [report.plain, report.meshopt]) {
+      expect(variant.drawnTriangles).toBe(3_747_018)
+      expect(variant.drawnPrimitives).toBe(report.source.primitives)
+      expect(variant.storedTriangles).toBeLessThan(3_545_135)
+    }
+  })
+
+  it('draws every source primitive with its own material', () => {
+    const written = JSON.parse(readFileSync(join(out, 'plain', 'sponza-base.gltf'), 'utf8'))
+    const intel = JSON.parse(readFileSync(source.gltfPath, 'utf8'))
+    const nodes = new Map(written.nodes.map((n: { name: string; mesh?: number }) => [n.name, n]))
+    expect(report.partMap.length).toBe(report.source.primitives)
+    for (const entry of report.partMap) {
+      const node = nodes.get(entry.outputNode) as { mesh: number }
+      expect(written.meshes[node.mesh].primitives[entry.outputPrimitive].material).toBe(intel.meshes[entry.sourceMesh].primitives[entry.sourcePrimitive].material)
+    }
+  })
+
+  it('keeps exact and untouched parts to the strict round trip', () => {
+    for (const r of [report.plain.roundtrip, report.meshopt.roundtrip]) {
+      expect(r.coverageErrors).toEqual([])
+      expect(r.unmatchedVertices).toBe(0)
+      expect(r.triangleCountMismatches).toBe(0)
+      expect(r.badTangents).toBe(0)
+    }
+    expect(report.plain.roundtrip.notInstanced.maxPositionError).toBe(0)
+    // Strictly checked plus snapped = every source primitive.
+    expect(report.plain.roundtrip.primitivesChecked + report.snap!.plain.length).toBe(report.source.primitives)
+  })
+
+  it('keeps every snapped part within its measured distance, world bounds included', () => {
+    const s = report.snap!
+    expect(s.applied.length).toBeGreaterThan(40)
+    for (const list of [s.plain, s.meshopt]) {
+      expect(list.length).toBeGreaterThan(0)
+      for (const c of list) {
+        expect(c.materialSame).toBe(true)
+        expect(c.maxVertexDistance).toBeLessThanOrEqual(c.allowed)
+        expect(c.maxBoundsDifference).toBeLessThanOrEqual(c.allowed)
+      }
+    }
+    for (const e of s.perEntry) expect(e.pass).toBe(true)
+  })
+
+  it('applies the hand decisions on the second-floor columns', () => {
+    const applied = new Map(report.snap!.applied.map((a) => [a.copy, a.prototype]))
+    for (const c of ['10', '11', '12']) expect(applied.get(`column_2ndfloor_${c}#1`)).toBe('column_2ndfloor_13#1')
+    for (const c of ['15', '18', '19']) expect(applied.get(`column_2ndfloor_${c}#1`)).toBe('column_2ndfloor_09#1')
+    expect(applied.has('column_2ndfloor_15')).toBe(false)
+    // Five shafts draw one stored primitive, 10's (11 through the exact copy it already was).
+    // 12, 13 and 19 keep their own: their TEXCOORD_0 differs and the stone pattern visibly moved when snapped.
+    const intel = JSON.parse(readFileSync(source.gltfPath, 'utf8'))
+    const shaft = (c: string) => report.partMap.find((e) => intel.meshes[e.sourceMesh].name === `column_2ndfloor_${c}` && e.sourcePrimitive === 0)!
+    const master = shaft('10')
+    for (const c of ['09', '11', '15', '18']) expect([shaft(c).outputMesh, shaft(c).outputPrimitive]).toEqual([master.outputMesh, master.outputPrimitive])
+    for (const c of ['09', '15', '18']) expect(report.snap!.meshopt.find((p) => p.piece === `column_2ndfloor_${c}#0`)?.root).toBe('column_2ndfloor_10#0')
+    for (const c of ['12', '13', '19']) {
+      expect([shaft(c).outputMesh, shaft(c).outputPrimitive]).not.toEqual([master.outputMesh, master.outputPrimitive])
+      expect(applied.has(`column_2ndfloor_${c}#0`)).toBe(false)
+    }
   })
 })
