@@ -5,8 +5,26 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { locateSource } from '../source/sources.ts'
+import { loadSource } from './load.ts'
 import { QUANTIZATION } from './quantize.ts'
 import { buildStandard, type StandardReport } from './standard.ts'
+import { REGENERATE_BELOW } from './tangent-regen.ts'
+import { repairPrimitiveTangents } from './tangents.ts'
+import { createIo, readWithoutImages } from './write-meshopt.ts'
+
+/**
+ * Regenerated primitives whose MikkTSpace tangents stay below 0.95 agreement with the area-weighted
+ * UV frame the agreement measure uses. Their UVs shear strongly within a vertex fan (and some have
+ * duplicate vertices MikkTSpace welds), so an angle-weighted, welded tangent and the area-weighted
+ * per-index frame differ by more than the measure's 25 degree window. Even an own angle-weighted
+ * per-index accumulation reads 0.889 / 0.895 on the two middle ones. Values at the time of writing.
+ */
+const BELOW_095 = new Map([
+  ['ornament_door_2ndfloor_15#4', 0.70],
+  ['ornament_doors_10#4', 0.84],
+  ['wooden_parts#3', 0.89],
+  ['roof_floor_03_05#2', 0.92],
+])
 
 const source = locateSource('base')
 const available = existsSync(source.gltfPath) && existsSync(join(locateSource('base-1k').dir, 'textures'))
@@ -20,6 +38,8 @@ describe.skipIf(!available)('Standard base build on Intel\'s file', () => {
     // The validator runs in the CLI build; here only the geometry is checked, to keep the test short.
     report = await buildStandard({ source: 'base', out, uv1: 'keep', validate: false })
   }, 600_000)
+
+  const tag = (r: { node: string; primitive: number }) => `${r.node}#${r.primitive}`
 
   afterAll(() => {
     if (out) rmSync(out, { recursive: true, force: true })
@@ -60,6 +80,74 @@ describe.skipIf(!available)('Standard base build on Intel\'s file', () => {
     expect(r.badTangents).toBe(0)
   })
 
+  it('changes only compression between plain and meshopt, tangents included', () => {
+    const v = report.meshopt.versusPlain
+    expect(v.unmatched).toBe(0)
+    expect(v.vertices).toBeGreaterThan(2_000_000)
+    expect(v.maxTangentDegrees).toBeLessThanOrEqual(0.5)
+    expect(v.tangentWMismatches).toBe(0)
+    expect(v.maxNormalDegrees).toBeLessThanOrEqual(0.5)
+    expect(v.maxPositionError).toBeLessThanOrEqual(QUANTIZATION.positionTolerance)
+  })
+
+  it('regenerates exactly the primitives below the threshold and lifts them', () => {
+    const g = report.steps.tangents.regeneration
+    expect(g.noUvFrame).toEqual(['walls_floor_03#0'])
+    for (const row of report.steps.tangents.primitives) {
+      if (row.status === 'noTangents') continue
+      const expected = row.after.agreement >= REGENERATE_BELOW ? 'kept' : row.after.counted === 0 ? 'noUvFrame' : 'regenerated'
+      expect(row.action, tag(row)).toBe(expected)
+      if (row.action !== 'regenerated') continue
+      // Never worse than Intel's file or than the rotation repair alone.
+      expect(row.drawn.agreement, tag(row)).toBeGreaterThanOrEqual(row.before.agreement)
+      expect(row.drawn.agreement, tag(row)).toBeGreaterThanOrEqual(row.after.agreement)
+      const floor = BELOW_095.get(tag(row))
+      expect(row.drawn.agreement, tag(row)).toBeGreaterThanOrEqual(floor ?? 0.95)
+    }
+    // The two lamps that ended below Intel's own agreement in the first M1 build.
+    for (const name of ['lamps_2ndfloor_03#0', 'lamps_2ndfloor_06#0']) {
+      const row = report.steps.tangents.primitives.find((r) => tag(r) === name)!
+      expect(row.drawn.agreement).toBeGreaterThan(row.before.agreement)
+    }
+  })
+
+  it('writes valid tangents on regenerated parts and leaves kept parts bit-identical', async () => {
+    const document = await readWithoutImages(await createIo(), join(out, 'plain', 'sponza-base.gltf'))
+    const meshes = document.getRoot().listMeshes()
+    // Intel's tangents after the rotation repair alone, to compare kept parts with.
+    const fresh = loadSource(source.gltfPath)
+    fresh.meshes.forEach((mesh, m) => mesh.primitives.forEach((p) => repairPrimitiveTangents(p, fresh.nodeWorld[fresh.meshNode[m]])))
+    const rows = new Map(report.steps.tangents.primitives.map((r) => [`${r.sourceMesh}:${r.primitive}`, r]))
+    let keptCompared = 0, regeneratedChecked = 0
+    report.outputSources.forEach((primitives, meshIndex) => primitives.forEach((origin, p) => {
+      const row = rows.get(`${origin.sourceMesh}:${origin.sourcePrimitive}`)!
+      const primitive = meshes[meshIndex].listPrimitives()[p]
+      const tangents = primitive.getAttribute('TANGENT')!.getArray() as Float32Array
+      if (row.action === 'kept') {
+        const intel = fresh.meshes[origin.sourceMesh].primitives[origin.sourcePrimitive].attributes.TANGENT.array
+        expect(Buffer.from(tangents.buffer, tangents.byteOffset, tangents.byteLength).equals(Buffer.from(intel.buffer, intel.byteOffset, intel.byteLength)), tag(row)).toBe(true)
+        keptCompared++
+        return
+      }
+      regeneratedChecked++
+      const normals = primitive.getAttribute('NORMAL')!.getArray() as Float32Array
+      const indices = primitive.getIndices()!.getArray()!
+      const used = new Uint8Array(tangents.length / 4)
+      for (const i of indices) used[i] = 1
+      for (let v = 0; v < used.length; v++) {
+        if (!used[v]) continue
+        const t = [tangents[v * 4], tangents[v * 4 + 1], tangents[v * 4 + 2]], n = [normals[v * 3], normals[v * 3 + 1], normals[v * 3 + 2]]
+        const length = Math.hypot(t[0], t[1], t[2])
+        expect(Math.abs(length - 1), tag(row)).toBeLessThan(1e-5)
+        expect(Math.abs(tangents[v * 4 + 3]), tag(row)).toBe(1)
+        const cos = Math.abs(t[0] * n[0] + t[1] * n[1] + t[2] * n[2]) / (length * Math.hypot(n[0], n[1], n[2]))
+        expect(cos, tag(row)).toBeLessThanOrEqual(Math.sin(Math.PI / 180))
+      }
+    }))
+    expect(keptCompared).toBeGreaterThan(250)
+    expect(regeneratedChecked).toBeGreaterThan(10)
+  })
+
   it('applies the planned instancing and leaves non-geometry alone', () => {
     expect(report.steps.instancing.meshInstances).toBe(21)
     expect(report.steps.instancing.primitiveInstances).toBeGreaterThanOrEqual(1)
@@ -85,9 +173,47 @@ describe.skipIf(!available)('Standard base build on Intel\'s file', () => {
     }
   })
 
-  it('does not lower tangent agreement where it was not already replaced by a prototype', () => {
-    // The two lamp nodes kept at Intel's tangents get the prototype's through whole-mesh instancing;
-    // that is the only allowed drop (reported, see report.steps.tangents.worseThanSource).
-    for (const line of report.steps.tangents.worseThanSource) expect(line).toMatch(/^lamps_2ndfloor_0[36]#0 /)
+  it('lowers tangent agreement nowhere', () => {
+    expect(report.steps.tangents.worseThanSource).toEqual([])
+  })
+})
+
+describe.skipIf(!available)('Standard base build with --uv1 drop', () => {
+  let out: string
+  let report: StandardReport
+
+  beforeAll(async () => {
+    out = mkdtempSync(join(tmpdir(), 'sponza-standard-drop-'))
+    report = await buildStandard({ source: 'base', out, uv1: 'drop', validate: false })
+  }, 600_000)
+
+  afterAll(() => {
+    if (out) rmSync(out, { recursive: true, force: true })
+  })
+
+  it('applies all 65 single-part copies and drops TEXCOORD_1 everywhere', () => {
+    expect(report.steps.instancing.primitiveInstances).toBe(65)
+    expect(report.steps.uv1.primitivesDropped).toBe(373)
+  })
+
+  it('holds plain to the instance tolerances and meshopt to them plus quantization', () => {
+    const plain = report.plain.roundtrip, meshopt = report.meshopt.roundtrip
+    for (const r of [plain, meshopt]) {
+      expect(r.coverageErrors).toEqual([])
+      expect(r.unmatchedVertices).toBe(0)
+      expect(r.triangleCountMismatches).toBe(0)
+      expect(r.badTangents).toBe(0)
+    }
+    expect(plain.notInstanced.maxPositionError).toBe(0)
+    expect(plain.maxNormalDegrees).toBeLessThanOrEqual(0.5)
+    // Not instanced: the plain 0.5 degree limit. Instanced: instance detection's 0.5 degrees plus
+    // the 0.03 degrees 12-bit quantization can add (the drop build reaches about 0.51).
+    expect(meshopt.notInstanced.maxNormalDegrees).toBeLessThanOrEqual(QUANTIZATION.directionToleranceDegrees)
+    expect(meshopt.maxNormalDegrees).toBeLessThanOrEqual(0.5 + QUANTIZATION.directionQuantizationDegrees)
+    const v = report.meshopt.versusPlain
+    expect(v.unmatched).toBe(0)
+    expect(v.maxNormalDegrees).toBeLessThanOrEqual(0.5)
+    expect(v.maxTangentDegrees).toBeLessThanOrEqual(0.5)
+    expect(v.tangentWMismatches).toBe(0)
   })
 })

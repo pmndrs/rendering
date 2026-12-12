@@ -21,7 +21,7 @@ const entry = (mesh: string, node: string, meshToMesh: number[], uv1Max: number,
 const data = (uv1Max: number): InstancesFile => ({
   package: 'test',
   source: { gltfSha256: '' },
-  tolerances: { uv: 1e-5, position: 1e-4 },
+  tolerances: { uv: 1e-5, position: 1e-4, normalDegrees: 0.5 },
   meshes: { groups: [{ prototype: { mesh: 'A', node: 'a' }, triangles: 14, instances: [entry('B', 'b', identity, 0)] }] },
   primitives: { groups: [{ prototype: { mesh: 'A', node: 'a', primitive: 1 }, triangles: 4, instances: [entry('C', 'c', shift, uv1Max, 0)] }] },
 })

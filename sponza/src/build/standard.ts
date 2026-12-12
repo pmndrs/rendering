@@ -17,7 +17,8 @@ import { planInstancing, type InstancesFile } from './instancing.ts'
 import { loadSource } from './load.ts'
 import { clampRoundingOvershoots } from './materials.ts'
 import { QUANTIZATION } from './quantize.ts'
-import { compareWithSource, type RoundtripResult } from './roundtrip.ts'
+import { compareVariants, compareWithSource, type RoundtripResult, type VariantComparison } from './roundtrip.ts'
+import { JUDGE_BAND_TOP, perpendicularTangents, regenerateTangents, regenerationAction, REGENERATE_BELOW, tangentShape, type RegenResult, type TangentMode } from './tangent-regen.ts'
 import { measureAgreement, POOR_AGREEMENT, repairPrimitiveTangents, type TangentAgreement, type TangentDecision } from './tangents.ts'
 import type { SourceScene } from './types.ts'
 import { applyUv1, assertNoMaterialReadsUv1, type Uv1Mode } from './uv1.ts'
@@ -33,6 +34,8 @@ export interface StandardOptions {
   source: 'base'
   out: string
   uv1: Uv1Mode
+  /** `repair` (default): rotation repair, then MikkTSpace where still bad. `intel`: rotation repair only. */
+  tangents?: TangentMode
   /** Skip the validator (unit tests that only need the geometry). */
   validate?: boolean
   log?: (line: string) => void
@@ -54,12 +57,40 @@ interface VariantReport {
 
 export interface StandardReport {
   source: { file: string; gltfSha256: string; binBytes: number; meshes: number; primitives: number; nodes: number; triangles: number; validation?: ValidationSummary }
-  options: { uv1: Uv1Mode }
+  options: { uv1: Uv1Mode; tangents: TangentMode }
   steps: {
     tangents: {
       counts: Record<TangentDecision['status'], number>
+      /** What step 1b did: kept Intel's (after the rotation repair), regenerated, or no UV frame. */
+      regeneration: {
+        mode: TangentMode
+        regenerateBelow: number
+        kept: number
+        regenerated: number
+        noUvFrame: string[]
+        /** Every vertex split (mirrored UV seam sharing a vertex), per primitive. */
+        splits: { node: string; primitive: number; mirrored: number; opposed: number; detail: RegenResult['splits'] }[]
+        verticesAdded: number
+        /** Vertices whose same-handedness MikkTSpace corner tangents were merged into one, and the largest angle a corner moved. */
+        merged: { vertices: number; maxDeviationDegrees: number }
+        /** Kept primitives with agreement in [REGENERATE_BELOW, JUDGE_BAND_TOP): judges the threshold. */
+        keptInBand: number
+        lowestKept: string[]
+        /** The 15 primitives with the lowest agreement in Intel's file: Intel -> after rotation repair -> drawn. */
+        worst: string[]
+        /** Kept primitives whose (Intel) tangents are not perpendicular to the normal within 1 degree somewhere. */
+        keptNotPerpendicular: number
+      }
       /** Every primitive of every source node: before / candidate / after, and the agreement finally drawn there. */
-      primitives: (TangentDecision & { node: string; primitive: number; drawn: TangentAgreement })[]
+      primitives: (TangentDecision & {
+        node: string
+        sourceMesh: number
+        primitive: number
+        action: 'kept' | 'regenerated' | 'noUvFrame'
+        regen?: RegenResult
+        drawn: TangentAgreement
+        drawnShape: ReturnType<typeof tangentShape>
+      })[]
       poorAfterRepair: string[]
       worseThanSource: string[]
     }
@@ -77,7 +108,11 @@ export interface StandardReport {
   }
   geometryBytes: { source: number; plain: number; meshopt: number }
   plain: VariantReport
-  meshopt: VariantReport & { quantization: MeshoptStats }
+  meshopt: VariantReport & { quantization: MeshoptStats; versusPlain: VariantComparison }
+  /** Which output primitive stands for which source primitive (used by the tests). */
+  partMap: OutputScene['partMap']
+  /** For every output mesh and primitive, the source primitive its vertex data came from. */
+  outputSources: { sourceMesh: number; sourcePrimitive: number }[][]
 }
 
 function sha256(path: string): string {
@@ -126,9 +161,9 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   for (const mesh of source.meshes) for (const p of mesh.primitives) { sourceCounts.primitives++; sourceCounts.triangles += p.indices.length / 3 }
 
   // 1. Tangents, measured on each primitive under its own node.
-  const tangentRows: (TangentDecision & { node: string; primitive: number })[] = []
+  const tangentRows: (TangentDecision & { node: string; sourceMesh: number; primitive: number })[] = []
   source.meshes.forEach((mesh, m) => mesh.primitives.forEach((p) => {
-    tangentRows.push({ node: nodeName(source.meshNode[m]), primitive: p.sourcePrimitive, ...repairPrimitiveTangents(p, source.nodeWorld[source.meshNode[m]]) })
+    tangentRows.push({ node: nodeName(source.meshNode[m]), sourceMesh: m, primitive: p.sourcePrimitive, ...repairPrimitiveTangents(p, source.nodeWorld[source.meshNode[m]]) })
   }))
 
   // 2. Constant-white COLOR_0.
@@ -146,6 +181,21 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
     if (report) uvOutliers.push({ ...report, mesh: mesh.name, applied: applyUvShift(p, report) })
   }))
 
+  // 1b. Tangent regeneration, on every source primitive in its own (mesh) space. An instance copy is
+  // later drawn with its prototype's primitive, so whatever the prototype gets here, all copies share.
+  const tangentMode = options.tangents ?? 'repair'
+  const regenRows: { action: 'kept' | 'regenerated' | 'noUvFrame'; regen?: RegenResult }[] = []
+  let row = 0
+  for (const mesh of source.meshes) {
+    for (const p of mesh.primitives) {
+      const decision = tangentRows[row++]
+      const action = regenerationAction(decision.after, tangentMode, decision.status !== 'noTangents')
+      if (action === 'keep') regenRows.push({ action: 'kept' })
+      else if (action === 'noUvFrame') regenRows.push({ action: 'noUvFrame', regen: perpendicularTangents(p) })
+      else regenRows.push({ action: 'regenerated', regen: regenerateTangents(p) })
+    }
+  }
+
   // 6. Materials: only the one rounding overshoot the validator rejects.
   const materials = structuredClone(json.materials ?? [])
   const materialChanges = clampRoundingOvershoots(materials)
@@ -161,14 +211,20 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   })
 
   // Tangent agreement where each source primitive is finally drawn (instances draw the prototype's).
-  const drawn = new Map<string, TangentAgreement>()
+  const drawn = new Map<string, { agreement: TangentAgreement; shape: ReturnType<typeof tangentShape> }>()
   for (const entry of scene.partMap) {
     const primitive = scene.meshes[entry.outputMesh].primitives[entry.outputPrimitive]
     const world = entry.matrix ? mat4Multiply(source.nodeWorld[entry.sourceNode], Float64Array.from(entry.matrix) as Mat4) : source.nodeWorld[entry.sourceNode]
     const tangent = primitive.attributes.TANGENT
-    drawn.set(`${nodeName(entry.sourceNode)}#${entry.sourcePrimitive}`, tangent ? measureAgreement(primitive, tangent.array, world) : { agreement: 0, meanCos: 0, counted: 0, directionAgreement: 0, wMismatch: 0 })
+    drawn.set(`${nodeName(entry.sourceNode)}#${entry.sourcePrimitive}`, {
+      agreement: tangent ? measureAgreement(primitive, tangent.array, world) : { agreement: 0, meanCos: 0, counted: 0, directionAgreement: 0, wMismatch: 0 },
+      shape: tangent ? tangentShape(primitive) : { maxLengthError: 0, maxPerpendicularDegrees: 0, badW: 0 },
+    })
   }
-  const tangentReport = tangentRows.map((row) => ({ ...row, drawn: drawn.get(`${row.node}#${row.primitive}`)! }))
+  const tangentReport = tangentRows.map((row, i) => {
+    const d = drawn.get(`${row.node}#${row.primitive}`)!
+    return { ...row, ...regenRows[i], drawn: d.agreement, drawnShape: d.shape }
+  })
 
   // 7. Write both variants.
   const out = resolve(options.out)
@@ -188,10 +244,28 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   const pristine: SourceScene = loadSource(gltfPath)
   const io = await createIo()
   // Plain: only instancing may move anything, so the UV limit is the instance data's own (1e-5).
+  // Instanced parts are drawn with their prototype's vertices, which instance detection accepted
+  // within its own tolerances (normals 0.5 degree, UV 1e-5): plain is held to those.
   const plainTolerance = { position: QUANTIZATION.positionTolerance, normalDegrees: QUANTIZATION.directionToleranceDegrees, uv: instances.tolerances.uv }
-  const meshoptTolerance = { ...plainTolerance, uv: QUANTIZATION.uvTolerance }
-  const plainRoundtrip = compareWithSource(pristine, await readWithoutImages(io, plain.gltfPath), scene.partMap, plainTolerance)
-  const meshoptRoundtrip = compareWithSource(pristine, await readWithoutImages(io, meshopt.gltfPath), scene.partMap, meshoptTolerance)
+  // Meshopt adds its quantization on top. Not instanced: within the 0.5 degree / 1.53e-5 limits.
+  // Instanced: instance detection's error plus quantization's, so the limit is stated as their sum.
+  const meshoptTolerance = {
+    ...plainTolerance,
+    uv: QUANTIZATION.uvTolerance,
+    instanced: {
+      normalDegrees: instances.tolerances.normalDegrees + QUANTIZATION.directionQuantizationDegrees,
+      uv: instances.tolerances.uv + QUANTIZATION.uvTolerance,
+    },
+  }
+  const plainDoc = await readWithoutImages(io, plain.gltfPath), meshoptDoc = await readWithoutImages(io, meshopt.gltfPath)
+  const plainRoundtrip = compareWithSource(pristine, plainDoc, scene.partMap, plainTolerance)
+  const meshoptRoundtrip = compareWithSource(pristine, meshoptDoc, scene.partMap, meshoptTolerance)
+  // What compression alone did, tangents included: meshopt against plain, node by node.
+  const versusPlain = compareVariants(plainDoc, meshoptDoc, {
+    position: QUANTIZATION.positionTolerance,
+    normalDegrees: QUANTIZATION.directionToleranceDegrees,
+    uv: QUANTIZATION.uvTolerance,
+  })
 
   // 8. Validator.
   let validation: { source?: ValidationSummary; plain?: ValidationSummary; meshopt?: ValidationSummary } = {}
@@ -206,13 +280,40 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   const skipped: Record<string, number> = {}
   for (const s of plan.skipped) skipped[s.reason.replace(/\(uv1Max [^)]*\)/, '(uv1Max > tolerance)')] = (skipped[s.reason.replace(/\(uv1Max [^)]*\)/, '(uv1Max > tolerance)')] ?? 0) + 1
   const tag = (r: { node: string; primitive: number }) => `${r.node}#${r.primitive}`
+  const keptRows = tangentReport.filter((r) => r.action === 'kept' && r.status !== 'noTangents')
+  const splitRows = tangentReport.filter((r) => r.regen && r.regen.splits.length)
+  const regeneration: StandardReport['steps']['tangents']['regeneration'] = {
+    mode: tangentMode,
+    regenerateBelow: REGENERATE_BELOW,
+    kept: tangentReport.filter((r) => r.action === 'kept').length,
+    regenerated: tangentReport.filter((r) => r.action === 'regenerated').length,
+    noUvFrame: tangentReport.filter((r) => r.action === 'noUvFrame').map(tag),
+    splits: splitRows.map((r) => ({
+      node: r.node,
+      primitive: r.primitive,
+      mirrored: r.regen!.splits.filter((x) => x.reason === 'mirrored').length,
+      opposed: r.regen!.splits.filter((x) => x.reason === 'opposed').length,
+      detail: r.regen!.splits,
+    })),
+    merged: tangentReport.reduce((m, r) => ({
+      vertices: m.vertices + (r.regen?.merged?.vertices ?? 0),
+      maxDeviationDegrees: Math.max(m.maxDeviationDegrees, r.regen?.merged?.maxDeviationDegrees ?? 0),
+    }), { vertices: 0, maxDeviationDegrees: 0 }),
+    verticesAdded: tangentReport.reduce((sum, r) => sum + (r.regen ? r.regen.vertexCountAfter - r.regen.vertexCountBefore : 0), 0),
+    keptInBand: keptRows.filter((r) => r.after.agreement < JUDGE_BAND_TOP).length,
+    lowestKept: [...keptRows].sort((a, b) => a.after.agreement - b.after.agreement).slice(0, 10).map((r) => `${tag(r)} ${r.after.agreement.toFixed(3)}`),
+    worst: [...tangentReport].filter((r) => r.status !== 'noTangents').sort((a, b) => a.before.agreement - b.before.agreement).slice(0, 15)
+      .map((r) => `${tag(r)} ${r.action}: Intel ${r.before.agreement.toFixed(3)} -> rotation repair ${r.after.agreement.toFixed(3)} -> drawn ${r.drawn.agreement.toFixed(3)} (w wrong ${(r.drawn.wMismatch * 100).toFixed(0)}%)`),
+    keptNotPerpendicular: keptRows.filter((r) => r.drawnShape.maxPerpendicularDegrees > 1).length,
+  }
 
   return {
     source: { file: sourceEntry.gltf, gltfSha256, binBytes: source.binBytes, ...sourceCounts, validation: validation.source },
-    options: { uv1: options.uv1 },
+    options: { uv1: options.uv1, tangents: tangentMode },
     steps: {
       tangents: {
         counts: statusCounts,
+        regeneration,
         primitives: tangentReport,
         poorAfterRepair: tangentReport.filter((r) => r.drawn.agreement < POOR_AGREEMENT && r.status !== 'noTangents').map((r) => `${tag(r)} ${r.drawn.agreement.toFixed(3)}`),
         // 1e-3: an instance copy drawn with its prototype's tangents can differ in the last digit.
@@ -236,7 +337,9 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
     },
     geometryBytes: { source: source.binBytes, plain: plain.binBytes, meshopt: meshopt.binBytes },
     plain: { gltf: relative(PACKAGE_ROOT, plain.gltfPath), gltfBytes: plain.gltfBytes, binBytes: plain.binBytes, ...sceneCounts, roundtrip: plainRoundtrip, validation: validation.plain },
-    meshopt: { gltf: relative(PACKAGE_ROOT, meshopt.gltfPath), gltfBytes: meshopt.gltfBytes, binBytes: meshopt.binBytes, ...sceneCounts, roundtrip: meshoptRoundtrip, validation: validation.meshopt, quantization: meshopt.stats },
+    meshopt: { gltf: relative(PACKAGE_ROOT, meshopt.gltfPath), gltfBytes: meshopt.gltfBytes, binBytes: meshopt.binBytes, ...sceneCounts, roundtrip: meshoptRoundtrip, validation: validation.meshopt, quantization: meshopt.stats, versusPlain },
+    partMap: scene.partMap,
+    outputSources: scene.meshes.map((m) => m.primitives.map((p) => ({ sourceMesh: p.sourceMesh, sourcePrimitive: p.sourcePrimitive }))),
   }
 }
 
@@ -257,6 +360,14 @@ export function summarise(report: StandardReport): string {
   lines.push(`Source ${report.source.file}: ${report.source.triangles} triangles, ${report.source.primitives} primitives, ${report.source.meshes} meshes, ${report.source.nodes} nodes, geometry ${mb(report.geometryBytes.source)}`)
   lines.push(`  validator: ${v(report.source.validation)}`)
   lines.push(`Tangents: ${t.counts.repaired} primitives repaired, ${t.counts.kept} kept on rotated nodes, ${t.counts.unrotated} unrotated, ${t.counts.noTangents} without tangents`)
+  const g = t.regeneration
+  lines.push(`  step 1b (--tangents ${g.mode}, regenerate below ${g.regenerateBelow}): ${g.regenerated} regenerated (MikkTSpace), ${g.kept} kept, ${g.noUvFrame.length} no UV frame ${JSON.stringify(g.noUvFrame)}`)
+  lines.push(`  splits: ${g.splits.reduce((a, s) => a + s.mirrored, 0)} mirrored + ${g.splits.reduce((a, s) => a + s.opposed, 0)} opposed vertices on ${g.splits.length} primitives (+${g.verticesAdded} vertices) ${g.splits.map((s) => `${s.node}#${s.primitive}:${s.mirrored}m/${s.opposed}o`).join(' ')}`)
+  lines.push(`  merged same-handedness corner tangents on ${g.merged.vertices} vertices (largest corner move ${g.merged.maxDeviationDegrees.toFixed(1)} deg)`)
+  lines.push(`  kept between ${g.regenerateBelow} and ${JUDGE_BAND_TOP}: ${g.keptInBand}; lowest kept: ${g.lowestKept.join(', ')}`)
+  lines.push(`  kept primitives with Intel tangents off perpendicular by > 1 degree somewhere: ${g.keptNotPerpendicular}`)
+  lines.push('  worst 15 in Intel\'s file:')
+  for (const w of g.worst) lines.push(`    ${w}`)
   lines.push(`  drawn agreement below ${POOR_AGREEMENT}: ${t.poorAfterRepair.length}; drawn agreement lower than Intel's: ${t.worseThanSource.length}`)
   for (const w of t.worseThanSource) lines.push(`    ${w}`)
   const c = report.steps.colours
@@ -271,6 +382,8 @@ export function summarise(report: StandardReport): string {
     lines.push(`  round trip: ${r(variant.roundtrip)}`)
     lines.push(`  validator: ${v(variant.validation)}`)
   }
+  const vp = report.meshopt.versusPlain
+  lines.push(`meshopt vs plain: ${vp.vertices} vertices, unmatched ${vp.unmatched}, max position ${(vp.maxPositionError * 1000).toFixed(4)} mm, normal ${vp.maxNormalDegrees.toFixed(4)} deg, tangent ${vp.maxTangentDegrees.toFixed(4)} deg, w mismatches ${vp.tangentWMismatches}, uv0 ${vp.maxUvError.toExponential(2)}`)
   const q = report.meshopt.quantization
   lines.push(`Quantization: positions ${q.bits.positionBits} bits on ${q.positionsQuantized} meshes (worst bound ${(q.worstPositionBound * 1000).toFixed(4)} mm), f32 on ${q.positionsFloat.length}; normals/tangents ${q.bits.normalBits} bits; texcoords ${JSON.stringify(q.texcoord)}`)
   lines.push(`Geometry bytes: source ${mb(report.geometryBytes.source)}, plain ${mb(report.geometryBytes.plain)}, meshopt ${mb(report.geometryBytes.meshopt)}`)
@@ -280,7 +393,7 @@ export function summarise(report: StandardReport): string {
 async function main(): Promise<void> {
   const args = process.argv.slice(2)
   const sourceId = args[0]
-  if (sourceId !== 'base') throw new Error('Usage: node src/build/standard.ts base [--out dist/standard/base] [--uv1 keep|drop]')
+  if (sourceId !== 'base') throw new Error('Usage: node src/build/standard.ts base [--out dist/standard/base] [--uv1 keep|drop] [--tangents repair|intel]')
   const option = (name: string) => {
     const i = args.indexOf(`--${name}`)
     return i >= 0 ? args[i + 1] : undefined
@@ -288,8 +401,10 @@ async function main(): Promise<void> {
   const uv1 = (option('uv1') ?? 'keep') as Uv1Mode
   if (uv1 !== 'keep' && uv1 !== 'drop') throw new Error('--uv1 must be keep or drop')
   const out = option('out') ?? join(PACKAGE_ROOT, 'dist', 'standard', 'base')
+  const tangents = (option('tangents') ?? 'repair') as TangentMode
+  if (tangents !== 'repair' && tangents !== 'intel') throw new Error('--tangents must be repair or intel')
   const started = Date.now()
-  const report = await buildStandard({ source: 'base', out, uv1, log: (line) => console.log(`[${((Date.now() - started) / 1000).toFixed(1)} s] ${line}`) })
+  const report = await buildStandard({ source: 'base', out, uv1, tangents, log: (line) => console.log(`[${((Date.now() - started) / 1000).toFixed(1)} s] ${line}`) })
   writeFileSync(join(resolve(out), 'report.json'), JSON.stringify(report, null, 1))
   console.log(summarise(report))
   console.log(`report: ${join(resolve(out), 'report.json')}`)

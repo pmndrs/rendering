@@ -6,8 +6,9 @@
 //
 // The decision is made per primitive from measurement: the stored and the fixed tangents are both
 // compared with the tangent the primitive's own UVs imply (instances/prepare.ts `uvFrame`), and the
-// fix is applied only when it agrees better. Nothing is regenerated: a primitive whose tangents are
-// still poor after the fix is reported, not rebuilt.
+// fix is applied only when it agrees better. This step never regenerates: a primitive whose
+// tangents are still poor after the fix is handed to step 1b (tangent-regen.ts), which rebuilds it
+// with MikkTSpace under `--tangents repair` and leaves it as is under `--tangents intel`.
 import { mat4Linear, type Mat4 } from '../instances/math.ts'
 import { prepareMesh, tangentValidity, uvFrame } from '../instances/prepare.ts'
 import type { MeshInput } from '../instances/types.ts'

@@ -14,6 +14,12 @@ export interface RoundtripTolerance {
   position: number
   normalDegrees: number
   uv: number
+  /**
+   * Limits for primitives drawn through a shared mesh, when they differ: such a part is drawn with
+   * its prototype's vertices, which instance detection accepted within its own tolerances, and a
+   * compressed variant adds its quantization error on top. Defaults to the limits above.
+   */
+  instanced?: { normalDegrees: number; uv: number }
 }
 
 export interface RoundtripResult {
@@ -158,6 +164,7 @@ export function compareWithSource(source: SourceScene, document: Document, partM
     }
 
     const instanced = (meshUsers.get(entry.outputMesh)?.size ?? 0) > 1
+    const limit = { position: tolerance.position, ...(instanced && tolerance.instanced ? tolerance.instanced : { normalDegrees: tolerance.normalDegrees, uv: tolerance.uv }) }
     const used = new Uint8Array(primitive.attributes.POSITION.array.length / 3)
     for (const i of primitive.indices) used[i] = 1
     const P = primitive.attributes.POSITION.array, N = primitive.attributes.NORMAL?.array, U = primitive.attributes.TEXCOORD_0?.array
@@ -179,16 +186,16 @@ export function compareWithSource(source: SourceScene, document: Document, partM
           const angle = N ? angleDegrees(n, [o.normal[i * 3], o.normal[i * 3 + 1], o.normal[i * 3 + 2]]) : 0
           const uv = U ? Math.max(Math.abs(o.uv[i * 2] - U[v * 2]), Math.abs(o.uv[i * 2 + 1] - U[v * 2 + 1])) : 0
           // Candidates that pass every tolerance beat ones that do not; then the smallest combined error wins.
-          const fails = (angle > tolerance.normalDegrees ? 1 : 0) + (uv > tolerance.uv ? 1 : 0)
-          const score = fails * 1e6 + d / tolerance.position + angle / tolerance.normalDegrees + uv / tolerance.uv
+          const fails = (angle > limit.normalDegrees ? 1 : 0) + (uv > limit.uv ? 1 : 0)
+          const score = fails * 1e6 + d / limit.position + angle / limit.normalDegrees + uv / limit.uv
           if (score < best) { best = score; bestPos = d; bestNormal = angle; bestUv = uv }
         }
       }
-      if (!anyNear || bestNormal > tolerance.normalDegrees || bestUv > tolerance.uv) {
+      if (!anyNear || bestNormal > limit.normalDegrees || bestUv > limit.uv) {
         result.unmatchedVertices++
         if (instanced) result.unmatchedInstanced++
         if (!anyNear) result.unmatchedBy.position++
-        else if (bestNormal > tolerance.normalDegrees) result.unmatchedBy.normal++
+        else if (bestNormal > limit.normalDegrees) result.unmatchedBy.normal++
         else result.unmatchedBy.uv++
         continue
       }
@@ -214,4 +221,113 @@ export function compareWithSource(source: SourceScene, document: Document, partM
   result.unmatchedPrimitives.sort((a, b) => b.count - a.count)
   result.unmatchedPrimitives = result.unmatchedPrimitives.slice(0, 10)
   return result
+}
+
+export interface VariantComparison {
+  primitivesChecked: number
+  vertices: number
+  /** Plain vertices with no meshopt vertex within the position / normal / UV limits. */
+  unmatched: number
+  maxPositionError: number
+  maxNormalDegrees: number
+  maxTangentDegrees: number
+  tangentWMismatches: number
+  maxUvError: number
+}
+
+/**
+ * Compares two written variants of the same build (plain and meshopt) node by node, so the only
+ * difference measured is what compression did. Nodes are paired by name, primitives by position in
+ * the mesh, vertices by a spatial search (meshopt reorders them). Among the candidates within the
+ * limits the closest one is taken, tangent included: a vertex split at a mirrored UV seam has two
+ * copies with the same position, normal and UV and different tangents, and each must find its own.
+ */
+export function compareVariants(plain: Document, compressed: Document, limits: { position: number; normalDegrees: number; uv: number }): VariantComparison {
+  const result: VariantComparison = { primitivesChecked: 0, vertices: 0, unmatched: 0, maxPositionError: 0, maxNormalDegrees: 0, maxTangentDegrees: 0, tangentWMismatches: 0, maxUvError: 0 }
+  const byName = new Map(compressed.getRoot().listNodes().map((n) => [n.getName(), n]))
+  const cell = limits.position
+  const hash = (ix: number, iy: number, iz: number) => (Math.imul(ix, 73856093) ^ Math.imul(iy, 19349663) ^ Math.imul(iz, 83492791)) >>> 0
+  for (const node of plain.getRoot().listNodes()) {
+    const mesh = node.getMesh()
+    if (!mesh) continue
+    const other = byName.get(node.getName())
+    if (!other || !other.getMesh()) throw new Error(`compressed variant has no mesh node named ${node.getName()}`)
+    const otherPrimitives = other.getMesh()!.listPrimitives()
+    mesh.listPrimitives().forEach((_, p) => {
+      const a = worldVertices(node, p), b = worldVertices(other, p)
+      if (otherPrimitives.length <= p) throw new Error(`${node.getName()} primitive ${p} missing in the compressed variant`)
+      result.primitivesChecked++
+      const grid = new Map<number, number[]>()
+      for (let i = 0; i < b.count; i++) {
+        const k = hash(Math.floor(b.position[i * 3] / cell), Math.floor(b.position[i * 3 + 1] / cell), Math.floor(b.position[i * 3 + 2] / cell))
+        const list = grid.get(k)
+        if (list) list.push(i)
+        else grid.set(k, [i])
+      }
+      for (let v = 0; v < a.count; v++) {
+        if (!a.used[v]) continue
+        result.vertices++
+        const cx = Math.floor(a.position[v * 3] / cell), cy = Math.floor(a.position[v * 3 + 1] / cell), cz = Math.floor(a.position[v * 3 + 2] / cell)
+        let best = Infinity, bestPos = 0, bestNormal = 0, bestUv = 0, bestTangent = 0, bestW = true
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+          for (const i of grid.get(hash(cx + dx, cy + dy, cz + dz)) ?? []) {
+            const d = Math.hypot(b.position[i * 3] - a.position[v * 3], b.position[i * 3 + 1] - a.position[v * 3 + 1], b.position[i * 3 + 2] - a.position[v * 3 + 2])
+            if (d > limits.position) continue
+            const normal = angleDegrees(slice3(a.normal, v), slice3(b.normal, i))
+            const uv = Math.max(Math.abs(a.uv[v * 2] - b.uv[i * 2]), Math.abs(a.uv[v * 2 + 1] - b.uv[i * 2 + 1]))
+            if (normal > limits.normalDegrees || uv > limits.uv) continue
+            const sameW = a.tangentW[v] === b.tangentW[i]
+            const tangent = a.hasTangents ? angleDegrees(slice3(a.tangent, v), slice3(b.tangent, i)) : 0
+            // Closest overall: w first, then tangent and normal angle and UV together, so a vertex
+            // whose twin differs only in its normal (a hard edge) is not paired with the twin.
+            const score = (sameW ? 0 : 1e6) + tangent + normal + (uv / limits.uv) * limits.normalDegrees + (d / limits.position) * limits.normalDegrees
+            if (score < best) { best = score; bestPos = d; bestNormal = normal; bestUv = uv; bestTangent = tangent; bestW = sameW }
+          }
+        }
+        if (best === Infinity) { result.unmatched++; continue }
+        result.maxPositionError = Math.max(result.maxPositionError, bestPos)
+        result.maxNormalDegrees = Math.max(result.maxNormalDegrees, bestNormal)
+        result.maxUvError = Math.max(result.maxUvError, bestUv)
+        result.maxTangentDegrees = Math.max(result.maxTangentDegrees, bestTangent)
+        if (!bestW) result.tangentWMismatches++
+      }
+    })
+  }
+  return result
+}
+
+function slice3(a: Float64Array, i: number): number[] {
+  return [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]
+}
+
+/** World-space position, normal and tangent (unit), UV0 and tangent w of one primitive, plus which vertices triangles use. */
+function worldVertices(node: Node, primitiveIndex: number) {
+  const primitive = node.getMesh()!.listPrimitives()[primitiveIndex]
+  const world = Float64Array.from(node.getWorldMatrix()) as Mat4
+  const linear = mat4Linear(world)
+  const nm = normalMatrix(world)
+  const positions = primitive.getAttribute('POSITION')!, normals = primitive.getAttribute('NORMAL'), uvs = primitive.getAttribute('TEXCOORD_0'), tangents = primitive.getAttribute('TANGENT')
+  const count = positions.getCount()
+  const out = {
+    count,
+    position: new Float64Array(count * 3), normal: new Float64Array(count * 3), tangent: new Float64Array(count * 3),
+    uv: new Float64Array(count * 2), tangentW: new Int8Array(count), used: new Uint8Array(count), hasTangents: !!tangents,
+  }
+  const e: number[] = []
+  for (let i = 0; i < count; i++) {
+    positions.getElement(i, e)
+    out.position.set(transformPoint(world, e[0], e[1], e[2]), i * 3)
+    if (normals) { normals.getElement(i, e); out.normal.set(transformDirection(nm, e[0], e[1], e[2]), i * 3) }
+    if (uvs) { uvs.getElement(i, e); out.uv[i * 2] = e[0]; out.uv[i * 2 + 1] = e[1] }
+    if (tangents) {
+      tangents.getElement(i, e)
+      // Tangents follow the surface, so they take the plain linear part (row-major here), not the normal matrix.
+      out.tangent.set(transformDirection(linear, e[0], e[1], e[2]), i * 3)
+      out.tangentW[i] = e[3] < 0 ? -1 : 1
+    }
+  }
+  const indices = primitive.getIndices()
+  if (indices) for (let k = 0; k < indices.getCount(); k++) out.used[indices.getScalar(k)] = 1
+  else out.used.fill(1)
+  return out
 }

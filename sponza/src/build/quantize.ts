@@ -26,6 +26,12 @@ export const QUANTIZATION = {
    * magnitude), 1.53e-5, a 16th of a texel at 4096. Unsigned 16-bit gives half of that.
    */
   uvTolerance: 0.5 / 32767 + 1e-7,
+  /**
+   * Worst angle a 12-bit direction can be turned by rounding: half a 12-bit step (1/2047) plus half
+   * a 16-bit storage step (1/32767) on each of three components, sqrt(3) * (0.5 / 2047 + 0.5 / 32767)
+   * radians = 0.026 degrees, rounded up.
+   */
+  directionQuantizationDegrees: 0.03,
 } as const
 
 /**

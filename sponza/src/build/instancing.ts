@@ -34,7 +34,7 @@ export interface InstanceGroup {
 export interface InstancesFile {
   package: string
   source: { gltfSha256: string }
-  tolerances: { uv: number; position: number }
+  tolerances: { uv: number; position: number; normalDegrees: number }
   meshes: { groups: InstanceGroup[] }
   primitives: { groups: InstanceGroup[] }
 }
