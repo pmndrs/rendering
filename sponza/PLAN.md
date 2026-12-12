@@ -22,6 +22,12 @@ Measured from Intel's files (`sponza/src/inspect`, 2026-12-11):
 - The base's second UV set is a per-mesh 0 to 1 layout that no material reads: a bake or lightmap channel. Keep it in Reference, optional in Standard, drop it in Lite. Whether it is free of overlaps is unchecked.
 - Vertex colours are constant white in the base, curtains and trees (drop them); the ivy's vary (keep).
 - All 24 lights in the base have intensity 0. We keep Intel's positions and colours and add our own documented default brightness.
+- Near-copies, if snapped to one master by hand: 1,258,848 more triangles, so 40.2% of the base instanced instead of 6.6% (geometry about 140 MB to 84 MB before compression). 563,265 of them already match in position and differ only in normals or tangents; 55,859 are off by under 1 mm; 683,913 have a few hundred moved vertices each (the second-floor columns). This is for Lite and the hand finish only: Standard keeps Intel's geometry.
+- The second UV set is per copy. The 21 whole-mesh copies share it, but 60 of the 65 single-part copies (46,053 triangles) and the near-copies have their own layout. Instancing those means dropping the second set or redoing it per instance.
+- M1 geometry build (`node src/build/standard.ts base`, 12 s): 3,747,018 triangles drawn, 3,545,135 stored, 98 meshes; geometry 140.0 MB in Intel's file, 128.3 MB plain, 45.9 MB with meshopt compression (positions within 0.096 mm, normals within 0.36 degrees). glTF validator: 0 errors on both outputs (Intel's file has 1: the light bulb's emission is 1.00000012, clamped to 1). Checked a second way: per-material world-space area, bounds and UV area match Intel's file (worst 5e-5 relative). Not yet loaded in a browser.
+- Tangents after the rotation repair: 49 parts repaired, but 45 drawn parts still agree with their UVs below 0.8, most of them already poor in Intel's file. On nodes rotated more than about 60 degrees the handedness sign is wrong too (decals, some second-floor lamps). Open: regenerate tangents (MikkTSpace) for the bad parts instead of repairing.
+- 33 large meshes (walls, ceilings, arches) keep 32-bit positions: 16 bits over their size cannot hold 0.1 mm.
+- The stray UV is three vertices in `roof_floor_03_05` part 6, about 1 cm2 of roof tile; left as Intel wrote it.
 - `roof_floor_03_05` has a first-set UV value near -42,470: a stray vertex to look at before M1.
 - No web-ready copy of Intel's Sponza was found anywhere (GitHub, Sketchfab, web search; not exhaustive).
 - three.js r187 loads KTX2, WebP, AVIF and both meshopt extensions.

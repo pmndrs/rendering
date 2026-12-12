@@ -13,6 +13,9 @@ export const CACHE_BENCH = join(SPONZA_ROOT, '.cache/bench');
 const SOURCE_FILES: Record<string, string> = {
   base: '.cache/source/base/NewSponza_Main_glTF_003.gltf',
   'base-1k': '.cache/source/base-1k/NewSponza_Main_1k.gltf',
+  // Output of `node src/build/standard.ts base` (M1). Their `textures` folder is a link to Intel's 1K PNGs.
+  'standard-base-plain': 'dist/standard/base/plain/sponza-base.gltf',
+  'standard-base-meshopt': 'dist/standard/base/meshopt/sponza-base.gltf',
 };
 
 export interface ResolvedSource {
@@ -32,7 +35,11 @@ export function resolveSource(id: string): ResolvedSource {
   const real = realpathSync(file);
   // The 1k glTF reaches into its sibling directory, so allow the parent of the real directory.
   const dir = dirname(real);
-  return { id, url: `/@fs${real}`, allowDirs: [dir, dirname(dir)] };
+  const allowDirs = [dir, dirname(dir)];
+  // A `textures` link beside the glTF (the Standard builds) points outside both: allow where it really is.
+  const textures = join(dir, 'textures');
+  if (existsSync(textures)) allowDirs.push(realpathSync(textures));
+  return { id, url: `/@fs${real}`, allowDirs };
 }
 
 /** The six Intel cameras, once the other agent has written them; the page falls back to the glTF if absent. */
