@@ -1,0 +1,84 @@
+import type { Group, Object3D } from 'three/webgpu';
+import { WebGPURenderer } from 'three/webgpu';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+/** Fixed anisotropy so the two sides of a comparison filter the same way (the device caps it). */
+const ANISOTROPY = 8;
+
+// The bench has no WebGPU type package; these are the few members of the device and adapter it touches.
+interface GpuDeviceLike {
+  queue: { onSubmittedWorkDone(): Promise<void> };
+  adapterInfo?: GpuInfoLike;
+}
+interface GpuInfoLike {
+  vendor?: string;
+  architecture?: string;
+  device?: string;
+  description?: string;
+}
+
+export interface BackendInfo {
+  backend: string;
+  adapter: string;
+}
+
+/**
+ * Creates the renderer and waits for the backend. Refuses to continue on a WebGL fallback: a comparison
+ * rendered by two different backends would measure the backends. Pass allowFallback to override.
+ */
+export async function createRenderer(width: number, height: number, allowFallback: boolean): Promise<{ renderer: WebGPURenderer; info: BackendInfo }> {
+  const renderer = new WebGPURenderer({ antialias: false, alpha: false });
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height, false);
+  await renderer.init();
+  const backend = renderer.backend as unknown as { isWebGPUBackend?: boolean; adapter?: { info?: GpuInfoLike }; device?: GpuDeviceLike };
+  const isWebGPU = backend.isWebGPUBackend === true;
+  if (!isWebGPU && !allowFallback) throw new Error('three.js fell back to its WebGL backend; WebGPU is not available in this Chrome.');
+  const adapterInfo = backend.adapter?.info ?? backend.device?.adapterInfo;
+  const adapter = adapterInfo ? [adapterInfo.vendor, adapterInfo.architecture, adapterInfo.device, adapterInfo.description].filter(Boolean).join(' / ') : 'unknown';
+  return { renderer, info: { backend: isWebGPU ? 'webgpu' : 'webgl-fallback', adapter } };
+}
+
+export async function gpuIdle(renderer: WebGPURenderer): Promise<void> {
+  const device = (renderer.backend as unknown as { device?: GpuDeviceLike }).device;
+  if (device) await device.queue.onSubmittedWorkDone();
+}
+
+export interface LoadedScene {
+  root: Group;
+  /** The parsed glTF JSON (for the camera fallback and the file's own statistics). */
+  json: unknown;
+  /** Time spent inside GLTFLoader.loadAsync (network + parse + image decode), in ms. */
+  loadMs: number;
+}
+
+/**
+ * Loads a glTF with every decoder a later tier needs: meshopt (both extensions), KTX2 (Basis transcoder
+ * served by the runner), and WebP / AVIF through the browser's own image decoder. No Draco on purpose.
+ * The file's own lights and cameras are dropped: the comparison has one fixed lighting setup.
+ */
+export async function loadScene(renderer: WebGPURenderer, url: string): Promise<LoadedScene> {
+  const ktx2 = new KTX2Loader().setTranscoderPath('/__basis/').detectSupport(renderer);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx2);
+  const started = performance.now();
+  const gltf = await loader.loadAsync(url);
+  const loadMs = performance.now() - started;
+  ktx2.dispose();
+
+  const drop: Object3D[] = [];
+  gltf.scene.traverse((object) => {
+    if ((object as { isLight?: boolean }).isLight || (object as { isCamera?: boolean }).isCamera) drop.push(object);
+    const material = (object as { material?: unknown }).material;
+    for (const m of Array.isArray(material) ? material : [material]) {
+      if (!m) continue;
+      for (const value of Object.values(m as object)) {
+        if (value && (value as { isTexture?: boolean }).isTexture) (value as { anisotropy: number }).anisotropy = ANISOTROPY;
+      }
+    }
+  });
+  for (const object of drop) object.removeFromParent();
+  const json = (gltf as unknown as { parser: { json: unknown } }).parser.json;
+  return { root: gltf.scene, json, loadMs };
+}
