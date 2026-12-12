@@ -2,7 +2,7 @@
 
 Goal: publish Intel's 2022 Sponza (CC BY 4.0) in a few web-ready versions that anyone can load by URL, with the process written down so the next scene (Bistro) can follow it. Tracking issue: pmndrs/rendering#1.
 
-Status: **M0 in progress** (2026-12-11).
+Status (2026-12-11): **M0 built**, real-GPU bench run still queued behind the shared lock. **M4 script pass done** (results below).
 
 ## What we know
 
@@ -16,8 +16,13 @@ Measured from Intel's files (`sponza/src/inspect`, 2026-12-11):
 | Trees | 2.02 M | 148 MB | 4, 109 MB | one BLEND material |
 | Candles | 19.54 M | 648 MB | none | one 1,954-triangle candle baked 10,000 times, plus 10,000 point lights |
 
-- No mesh is reused in any file. Exact copies confirmed so far: 21 meshes, 184k triangles in the base. Upper bound from matching counts (includes rotated and mirrored copies, not yet verified): 1.24 M triangles in the base (33%), 0.94 M in the curtains (47%).
-- The base carries a second UV set that no material uses, and a vertex colour set whose use is unchecked.
+- No mesh is reused in any file. Verified copies (`src/instances`, 0.1 mm tolerance, every vertex checked): base 6.6% of triangles (lamps, two door ornaments, plus 65 single parts), curtains 15.1%. The earlier 33% and 47% guesses were wrong: most look-alikes are hand-edited copies (columns with about 300 of 25,836 vertices moved, curtain cloth deformed by about 1 mm). They are listed as near-misses for a hand decision.
+- Foliage is where instancing pays: 96.8% of the ivy's 5.07 M triangles are repeats of 217 shapes (mostly two leaf clusters, about 2,570 times each at different sizes), and 67% of the trees' 2.02 M triangles repeat. Lower bounds.
+- **Fault in Intel's file:** on the 29 nodes that carry a rotation, the stored tangents already have that rotation applied, so a renderer turns them twice and normal maps are lit wrongly there. Checked two ways (against the copies' prototypes, and against tangents rebuilt from the UVs: agreement 0.51 as stored, 0.94 with the rotation undone, 0.98 on unrotated nodes). Every tier fixes this and lists it in the changes.
+- The base's second UV set is a per-mesh 0 to 1 layout that no material reads: a bake or lightmap channel. Keep it in Reference, optional in Standard, drop it in Lite. Whether it is free of overlaps is unchecked.
+- Vertex colours are constant white in the base, curtains and trees (drop them); the ivy's vary (keep).
+- All 24 lights in the base have intensity 0. We keep Intel's positions and colours and add our own documented default brightness.
+- `roof_floor_03_05` has a first-set UV value near -42,470: a stray vertex to look at before M1.
 - No web-ready copy of Intel's Sponza was found anywhere (GitHub, Sketchfab, web search; not exhaustive).
 - three.js r187 loads KTX2, WebP, AVIF and both meshopt extensions.
 - GitHub release downloads send no cross-origin header: fine for scripts, not for a browser `fetch`. jsDelivr serves npm packages up to 150 MB by default.
@@ -60,7 +65,7 @@ Three tiers of the base scene, each with the same add-ons as separate files.
 | **M1** | Standard base, scripted | glTF validator passes; size within budget; bench difference against the reference published per view |
 | **M2** | Texture format study: KTX2 (UASTC, ETC1S), WebP, AVIF, with and without GPUTex | table of download size, GPU memory, decode time and image difference; format per tier decided here |
 | **M3** | Standard add-ons: curtains, candles, ivy, trees | each loads alone on top of the base; candles under 1 MB |
-| **M4** | Instancing study: rotated and mirrored copies | verified instance table in `data/`; triangles saved reported; Houdini only if the script cannot find them |
+| **M4** | Instancing: exact copies (done by script), then foliage at leaf level and a decision on the edited near-misses | instance tables in `data/`; ivy and trees stored as a few shapes plus transforms; Houdini is the likely tool for the foliage |
 | **M5** | Lite, scripted | simplify plus automatic bake; per-mesh list of where it fails the bench |
 | **M6** | Lite, hand finish | flagged meshes redone with Toolbag, Houdini or Blender; authored files stored; bench passes |
 | **M7** | Publish | `@pmndrs/sponza` on npm, Reference in a release, comparison page live, write-up of the process, pmndrs/gi example X3 switched over |
