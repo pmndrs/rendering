@@ -27,8 +27,8 @@ const DEFAULT_VARIANTS = [
   'budget-lite-bake-test',
   // Hand-made low-poly masters (node src/bake/import.ts base): listed only once an import has written it.
   ...(existsSync(join(SPONZA_ROOT, 'dist/budget/lite-authored/avif-mixed/sponza-base.gltf')) ? ['budget-lite-authored'] : []),
-  // The ultra-light base with its add-ons, once all three are built.
-  ...(['budget/ultra-light/avif-tiny/sponza-base', 'addons/curtains/curtains', 'addons/ivy/ivy'].every((f) => existsSync(join(SPONZA_ROOT, `dist/${f}.gltf`))) ? ['budget-ultra-light+addon-curtains+addon-ivy'] : []),
+  // The ultra-light base with its add-ons, once all are built.
+  ...(['budget/ultra-light/avif-tiny/sponza-base', 'addons/curtains/curtains', 'addons/ivy/ivy', 'addons/trees/trees', 'addons/candles/candles'].every((f) => existsSync(join(SPONZA_ROOT, `dist/${f}.gltf`))) ? ['budget-ultra-light+addon-curtains+addon-ivy+addon-trees', 'budget-ultra-light+addon-curtains+addon-ivy+addon-trees+addon-candles'] : []),
 ];
 
 function argument(name: string): string | undefined {

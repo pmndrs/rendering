@@ -16,13 +16,12 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Document, type Material, type Primitive, type Texture } from '@gltf-transform/core'
-import { EXTMeshGPUInstancing } from '@gltf-transform/extensions'
 import sharp from 'sharp'
 import type { BuildPrimitive } from '../build/types.ts'
 import { createIo, readWithoutImages } from '../build/write-meshopt.ts'
-import { fitSimilarity } from '../instances/math.ts'
 import { simplifierReady } from '../optimize/simplify.ts'
 import { PACKAGE_ROOT } from '../source/sources.ts'
+import { addCopies, copyOf, type Copy } from './copies.ts'
 import { extract, pieces } from './pieces.ts'
 import { simplifyRefit } from './rest.ts'
 import type { LowMesh } from './simplify.ts'
@@ -42,34 +41,7 @@ rmSync(outDir, { recursive: true, force: true })
 mkdirSync(outDir, { recursive: true })
 await simplifierReady()
 
-interface Copy { translation: number[]; rotation: number[]; scale: number }
 interface Master { mesh: LowMesh; copies: Copy[] }
-
-/** Row-major rotation matrix to quaternion (x, y, z, w). */
-function quaternion(r: ArrayLike<number>): number[] {
-  const q = [
-    Math.sqrt(Math.max(0, 1 + r[0] - r[4] - r[8])) / 2, Math.sqrt(Math.max(0, 1 - r[0] + r[4] - r[8])) / 2,
-    Math.sqrt(Math.max(0, 1 - r[0] - r[4] + r[8])) / 2, Math.sqrt(Math.max(0, 1 + r[0] + r[4] + r[8])) / 2,
-  ]
-  // Signs follow the largest component, where the differences are well away from zero.
-  const big = q.indexOf(Math.max(...q)), [x, y, z, w] = q
-  const a = [r[7] - r[5], r[2] - r[6], r[3] - r[1]], b = [r[5] + r[7], r[2] + r[6], r[1] + r[3]] // 4w(xyz); 4yz, 4xz, 4xy
-  const s = (v: number, sign: number) => (sign < 0 ? -v : v)
-  const out = big === 3 ? [s(x, a[0]), s(y, a[1]), s(z, a[2]), w] : big === 0 ? [x, s(y, b[2]), s(z, b[1]), s(w, a[0])] : big === 1 ? [s(x, b[2]), y, s(z, b[0]), s(w, a[1])] : [s(x, b[1]), s(y, b[0]), z, s(w, a[2])]
-  const length = Math.hypot(...out)
-  return out.map((v) => v / length)
-}
-
-function copyOf(a: LowMesh, b: LowMesh): Copy | undefined {
-  if (a.positions.length !== b.positions.length || a.indices.length !== b.indices.length || a.uvs.some((x, i) => Math.abs(x - b.uvs[i]) > 1e-4)) return undefined
-  const fit = fitSimilarity(a.positions, b.positions, true).find((f) => !f.mirrored)!
-  const r = fit.rotation, t = fit.translation
-  for (let v = 0; v < a.positions.length; v += 3) {
-    const [x, y, z] = a.positions.subarray(v, v + 3)
-    if (Math.hypot(...[0, 1, 2].map((k) => fit.scale * (r[k * 3] * x + r[k * 3 + 1] * y + r[k * 3 + 2] * z) + t[k] - b.positions[v + k])) > COPY_TOLERANCE) return undefined
-  }
-  return { translation: t, rotation: quaternion(r), scale: fit.scale }
-}
 
 /** One face of the leaf: front, back and rim share no vertices, and the front is not mirrored in the UVs. */
 function frontFace(m: LowMesh): LowMesh {
@@ -116,7 +88,7 @@ for (const node of input.getRoot().listNodes()) {
     id.forEach((i, t) => (byPiece.get(i) ?? byPiece.set(i, []).get(i)!).push(t))
     for (const triangles of byPiece.values()) {
       const mesh = extract(p, triangles)
-      const known = masters.map((m) => ({ m, copy: copyOf(m.mesh, mesh) })).find((x) => x.copy)
+      const known = masters.map((m) => ({ m, copy: copyOf(m.mesh, mesh, COPY_TOLERANCE) })).find((x) => x.copy)
       if (known) known.m.copies.push(known.copy!)
       else masters.push({ mesh, copies: [{ translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: 1 }] })
     }
@@ -128,7 +100,6 @@ const blade = masters.reduce((a, b) => (b.mesh.indices.length > a.mesh.indices.l
 const document = new Document()
 const buffer = document.createBuffer()
 const scene = document.createScene(name)
-const instancing = document.createExtension(EXTMeshGPUInstancing).setRequired(true)
 let textureBytes = 0, stored = 0, drawn = 0
 const uris: string[] = []
 
@@ -181,10 +152,7 @@ for (const [i, master] of masters.entries()) {
   if (master.copies.length > 1) {
     // Along x: neighbours in the list are then near each other, which compresses better.
     const copies = master.copies.toSorted((a, b) => a.translation[0] - b.translation[0])
-    node.setExtension('EXT_mesh_gpu_instancing', instancing.createInstancedMesh()
-      .setAttribute('TRANSLATION', accessor('VEC3', Float32Array.from(copies.flatMap((c) => c.translation))))
-      .setAttribute('ROTATION', accessor('VEC4', Float32Array.from(copies.flatMap((c) => c.rotation))))
-      .setAttribute('SCALE', accessor('VEC3', Float32Array.from(copies.flatMap((c) => [c.scale, c.scale, c.scale])))))
+    addCopies(document, node, copies)
   }
   scene.addChild(node)
 }

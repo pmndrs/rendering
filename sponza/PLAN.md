@@ -188,9 +188,15 @@ Curtains (`node src/lowpoly/curtains.ts --source <pkg_a_curtains_1k>`, `dist/add
 
 Ivy (`node src/lowpoly/ivy.ts --source <pkg_b_ivy_1k> --textures <pkg_b_ivy>`, `dist/addons/ivy`): 5,065,558 -> 56,055 stored / 464,573 drawn triangles, 0.92 MB in all, from 270 MB of geometry. The 2,571 leaves are one leaf at different places, turns and sizes (within 0.005 mm), so they are GPU instances (`EXT_mesh_gpu_instancing`, required: a loader without it shows no ivy). One face of the 0.2 mm thick leaf is kept, 1,736 -> 77 triangles, with only its own square of Intel's texture (19 KB for all three maps). Nearly all the bytes are the vines, which do not repeat; at 4 mm error the thinnest break up, 3 mm is used. No bake was needed.
 
-Together: `budget-ultra-light+addon-curtains+addon-ivy` is 17.2 MB. Known source ids joined by `+` load as one scene in the compare bench and the viewer (`pnpm viewer` lists this one once its files exist).
+Trees (`node src/lowpoly/trees.ts --source <pkg_c_trees_1k> --textures <pkg_c_trees>`, `dist/addons/trees`): 2,023,747 -> 144,956 stored / 819,236 drawn triangles, 2.2 MB in all, from 148 MB of geometry. It is one cypress with 135,457 sprig cards: one shape, half of them mirrored, sizes spread evenly from zero. The smaller half is dropped (about an eighth of the green); the rest are instances of one sprig and its mirror image. Only the trunk keeps the bark texture. Sprigs are cut out (MASK) instead of blended, and look greener than Intel's glTF in three.js: that texture is black under its transparent parts and mipmaps pull it in. Intel's renders show our green. Checked at full size: 10 mm branches (1.4 MB) were visibly spiky, so 6 mm is used. Intel's renders show two trees; every file has one, at the origin.
 
-Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), trees and candles, per-texture quality. `authored/` is not in git, so the baked capital and lion exist only on the Windows machine.
+Candles (`node src/lowpoly/candles.ts --source <pkg_d_10k_candles>`, `dist/addons/candles`): 19,540,000 -> 212 stored / 2,120,000 drawn triangles, 83 KB, from 648 MB. All 10,000 are the same candle, only moved. The 10,000 point lights are not in the file: the node's extras (`lightPerCopy`) hold the light and its offset from a copy's TRANSLATION. Place it with the node's own translation added.
+
+Long copy lists are packed (`packCopies` in `write-addon.ts`): places rounded to about 1 mm (trees) or 0.25 mm (candles) with one shared float exponent, turns as bytes, sizes to 0.4%.
+
+Together: `budget-ultra-light+addon-curtains+addon-ivy+addon-trees+addon-candles` is 19.5 MB. Known source ids joined by `+` load as one scene in the compare bench and the viewer (`pnpm viewer` lists this one, with and without candles, once its files exist).
+
+Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), per-texture quality. `authored/` is not in git, so the baked capital and lion exist only on the Windows machine.
 
 ## Open questions
 

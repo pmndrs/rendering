@@ -59,6 +59,10 @@ for (const [variant, set] of new Map([['lite-authored', 'avif-mixed'], ...author
 SOURCE_FILES['addon-curtains'] = 'dist/addons/curtains/curtains.gltf';
 // The ivy, likewise (`node src/lowpoly/ivy.ts --source <pkg_b_ivy_1k> --textures <pkg_b_ivy>`).
 SOURCE_FILES['addon-ivy'] = 'dist/addons/ivy/ivy.gltf';
+// The cypress (`node src/lowpoly/trees.ts --source <pkg_c_trees_1k> --textures <pkg_c_trees>`) and the 10,000
+// candles (`node src/lowpoly/candles.ts --source <pkg_d_10k_candles>`).
+SOURCE_FILES['addon-trees'] = 'dist/addons/trees/trees.gltf';
+SOURCE_FILES['addon-candles'] = 'dist/addons/candles/candles.gltf';
 
 /** Imported variants and the texture set each was written with. */
 function authoredVariants(): Array<[string, string]> {
