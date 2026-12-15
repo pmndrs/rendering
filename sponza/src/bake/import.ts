@@ -2,7 +2,11 @@
 //
 //   node src/bake/import.ts base [--from <folder>] [--name <variant>] [--only <mesh,...>] [--check]
 //                                [--border-tolerance <metres>] [--skip-invalid]
+//                                [--textures <set>] [--simplify-rest <metres>] [--drop-swatches]
 //
+// --textures       texture set of src/textures/recipes.ts (default avif-mixed); baked maps use its settings too
+// --simplify-rest  also simplify every part that is not authored, borders locked (src/lowpoly/rest.ts)
+// --drop-swatches  leave out Intel's `master_material`, a row of 28 preview tiles that keeps every texture alive
 // --from     where the per-master folders are (default sponza/authored/)
 // --name     variant name (default lite-authored): writes dist/budget/<name>/{meshopt,avif-mixed}/, bench source budget-<name>
 // --check    validate only, write nothing
@@ -24,15 +28,17 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Document, Material, Mesh, Node, Primitive } from '@gltf-transform/core'
+import type { Document, Material, Mesh, Node, Primitive, Texture } from '@gltf-transform/core'
 import sharp from 'sharp'
-import { BUDGET_DIR, bytesBySemantic, documentCounts, editDocument, ensureInput, type MeshoptJson } from '../budget/build.ts'
+import { applyToPrimitive, BUDGET_DIR, bytesBySemantic, documentCounts, editDocument, ensureInput, type MeshoptJson } from '../budget/build.ts'
+import { simplifyRefit } from '../lowpoly/rest.ts'
 import { getVariant } from '../budget/variants.ts'
 import { createIo, readWithoutImages } from '../build/write-meshopt.ts'
+import { simplifierReady } from '../optimize/simplify.ts'
 import { PACKAGE_ROOT } from '../source/sources.ts'
 import { readRgba } from '../textures/codecs.ts'
 import type { Rgba8Image } from './baker.ts'
-import { bytesByMesh, LITE_BASE_VARIANT, NAME, sha16, validatorRow, writeMeshopt, writeTexturedSet, type ValidatorRow } from './build.ts'
+import { bytesByMesh, LITE_BASE_VARIANT, NAME, sha16, toBuildPrimitive, validatorRow, writeMeshopt, writeTexturedSet, type ValidatorRow } from './build.ts'
 import { TriangleBvh } from './bvh.ts'
 import { boundingBox, boxDiagonal, boxSize, distancesToSegments, HANDOFF_GROUPS, listMasters, openBorder, type Box, type MasterRef } from './handoff.ts'
 import { objectToTangentSpace, type ObjectSpaceAxes } from './object-space.ts'
@@ -49,6 +55,8 @@ export interface AuthoredNotes {
   objectSpaceAxes?: ObjectSpaceAxes
   normalGreen?: '+Y' | '-Y'
   normalMapMaterials?: string[]
+  /** Another authored master whose baked map this one reads (same UVs, same low mesh: src/lowpoly/fit.ts). */
+  normalMapFrom?: string
   tool?: string
   bakeSettings?: unknown
 }
@@ -472,6 +480,9 @@ export interface ImportOptions {
   check: boolean
   skipInvalid: boolean
   validation: ValidationOptions
+  textures?: string
+  simplifyRest?: number
+  dropSwatches?: boolean
   log: (line: string) => void
 }
 
@@ -533,6 +544,10 @@ export async function importAuthored(options: ImportOptions): Promise<{ ok: bool
   const bytesBefore = bytesByMesh(baseJson)
   const rows: AuthoredPartRow[] = []
   const replacedMaterials = new Set<Material>()
+  const bakedMaps = new Map<string, Texture>()
+  const bakedMaterials = new Map<string, Material>()
+  // A master that borrows a map is built after the one it borrows from.
+  accepted.sort((a, b) => Number(Boolean(a.input.notes.normalMapFrom)) - Number(Boolean(b.input.notes.normalMapFrom)))
   for (const { name, dir, master, input, validation } of accepted) {
     // The per-triangle frame assumes no scale or mirror on the copies (frame.ts), as in the bake test.
     for (const node of master.nodes) checkRigid(node, name)
@@ -549,10 +564,21 @@ export async function importAuthored(options: ImportOptions): Promise<{ ok: bool
       return document.createTexture(stem).setURI(`authored/${stem}.png`).setMimeType('image/png')
     }
     const normalParts = validation.mode === 'own-maps' ? input.low : input.low.filter((p) => (validation.checks.normalMapMaterials as string[]).includes(p.material))
-    const normal = await preparedNormalMap(dir, input.notes, normalParts)
-    textures.normal = { png: '', pngBytes: 0, avifBytes: 0, size: '' }
-    const normalTexture = await ownImage('normal', normal.image)
-    textures.normal.size = `${normal.image.width}x${normal.image.height}`
+    const sharedFrom = input.notes.normalMapFrom
+    let normalTexture: Texture, normalNote: string
+    if (sharedFrom) {
+      const shared = bakedMaps.get(sharedFrom)
+      if (!shared) throw new Error(`${name}: notes.json "normalMapFrom" names "${sharedFrom}", which is not an accepted master with its own map.`)
+      normalTexture = shared
+      normalNote = `shared with ${sharedFrom}`
+    } else {
+      const normal = await preparedNormalMap(dir, input.notes, normalParts)
+      textures.normal = { png: '', pngBytes: 0, avifBytes: 0, size: '' }
+      normalTexture = await ownImage('normal', normal.image)
+      textures.normal.size = `${normal.image.width}x${normal.image.height}`
+      normalNote = normal.note
+      bakedMaps.set(name, normalTexture)
+    }
     const newPrims: Primitive[] = []
     if (validation.mode === 'own-maps') {
       const first = old[0].getMaterial()!
@@ -567,8 +593,11 @@ export async function importAuthored(options: ImportOptions): Promise<{ ok: bool
         const intel = intelMaterials.get(part.material)!
         let material = intel
         if (wanted.includes(part.material)) {
-          material = clones.get(part.material) ?? intel.clone().setName(`${part.material}__authored__${name}`).setNormalTexture(normalTexture)
+          const owner = sharedFrom ?? name
+          material = clones.get(part.material) ?? bakedMaterials.get(`${owner}/${part.material}`)
+            ?? intel.clone().setName(`${part.material}__authored__${owner}`).setNormalTexture(normalTexture)
           clones.set(part.material, material)
+          bakedMaterials.set(`${owner}/${part.material}`, material)
         }
         newPrims.push(createPrimitive(document, part, material))
       }
@@ -582,12 +611,31 @@ export async function importAuthored(options: ImportOptions): Promise<{ ok: bool
     const before = master.triangles
     const after = input.low.reduce((s, p) => s + p.indices.length / 3, 0)
     rows.push({
-      mesh: name, group: master.group, folder: dir, mode: validation.mode, tangentSpace: input.notes.tangentSpace, normalMap: normal.note, copies: master.nodes.length,
+      mesh: name, group: master.group, folder: dir, mode: validation.mode, tangentSpace: input.notes.tangentSpace, normalMap: normalNote, copies: master.nodes.length,
       trianglesBefore: before, trianglesAfter: after, drawnTrianglesBefore: before * master.nodes.length, drawnTrianglesAfter: after * master.nodes.length,
       geometryBytesBefore: bytesBefore[name] ?? 0, geometryBytesAfter: 0, textures,
       validation: { mode: validation.mode, errors: validation.errors, warnings: validation.warnings, checks: validation.checks },
     })
-    log(`${name}: ${before} -> ${after} triangles x ${master.nodes.length} cop${master.nodes.length === 1 ? 'y' : 'ies'} (${validation.mode}, normal map ${normal.note})`)
+    log(`${name}: ${before} -> ${after} triangles x ${master.nodes.length} cop${master.nodes.length === 1 ? 'y' : 'ies'} (${validation.mode}, normal map ${normalNote})`)
+  }
+  if (options.dropSwatches) {
+    for (const mesh of document.getRoot().listMeshes().filter((m) => m.getName() === 'master_material')) {
+      for (const p of mesh.listPrimitives()) {
+        if (p.getMaterial()) replacedMaterials.add(p.getMaterial()!)
+        mesh.removePrimitive(p)
+        p.dispose()
+      }
+      for (const node of document.getRoot().listNodes()) if (node.getMesh() === mesh) node.dispose()
+      mesh.dispose()
+    }
+  }
+  if (options.simplifyRest) {
+    await simplifierReady()
+    const authored = new Set(accepted.map((a) => a.master.mesh))
+    for (const mesh of document.getRoot().listMeshes()) {
+      if (authored.has(mesh)) continue
+      for (const prim of mesh.listPrimitives()) applyToPrimitive(prim, simplifyRefit(toBuildPrimitive(prim), options.simplifyRest))
+    }
   }
   // Drop Intel's materials (and their textures) that only the replaced parts read: nothing else changes.
   for (const material of replacedMaterials) {
@@ -603,7 +651,7 @@ export async function importAuthored(options: ImportOptions): Promise<{ ok: bool
   const written = await writeMeshopt(document, variantDir, imageUris)
   const after = bytesByMesh(written.json)
   for (const r of rows) r.geometryBytesAfter = after[r.mesh] ?? 0
-  const textured = await writeTexturedSet(written.gltf, variantDir)
+  const textured = await writeTexturedSet(written.gltf, variantDir, options.textures)
   for (const r of rows) {
     for (const [role, t] of Object.entries(r.textures)) t.avifBytes = textured.bakedAvif[`${r.mesh}__${role}`] ?? 0
   }
@@ -614,6 +662,9 @@ export async function importAuthored(options: ImportOptions): Promise<{ ok: bool
     from: options.from.startsWith(PACKAGE_ROOT) ? relative(PACKAGE_ROOT, options.from) : options.from,
     description: `${LITE_BASE_VARIANT} with ${rows.length} master(s) replaced by hand-made low-poly masters from ${basename(options.from)}/`,
     date: new Date().toISOString().slice(0, 10),
+    textureSet: options.textures ?? 'avif-mixed',
+    ...(options.simplifyRest ? { simplifyRestMetres: options.simplifyRest } : {}),
+    ...(options.dropSwatches ? { swatchesDropped: true } : {}),
     storedTriangles: counts.storedTriangles,
     drawnTriangles: counts.drawnTriangles,
     meshoptBinBytes: written.binBytes,
@@ -654,7 +705,7 @@ async function main(): Promise<void> {
   const started = Date.now()
   const borderTolerance = option('border-tolerance') ? Number(option('border-tolerance')) : DEFAULT_VALIDATION.borderTolerance
   const result = await importAuthored({
-    from: resolve(option('from') ?? AUTHORED_DIR), name, only: option('only')?.split(',').filter(Boolean), check: args.includes('--check'), skipInvalid: args.includes('--skip-invalid'),
+    from: resolve(option('from') ?? AUTHORED_DIR), name, only: option('only')?.split(',').filter(Boolean), check: args.includes('--check'), textures: option('textures'), simplifyRest: option('simplify-rest') ? Number(option('simplify-rest')) : undefined, dropSwatches: args.includes('--drop-swatches'), skipInvalid: args.includes('--skip-invalid'),
     validation: { ...DEFAULT_VALIDATION, borderTolerance },
     log: (line) => console.log(`[${((Date.now() - started) / 1000).toFixed(1)} s] ${line}`),
   })

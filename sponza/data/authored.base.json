@@ -128,6 +128,1346 @@
     }
    ],
    "skipped": []
+  },
+  "ultra-2mm": {
+   "variant": "ultra-2mm",
+   "from": "authored",
+   "description": "snap-q8-nouv2-notan with 4 master(s) replaced by hand-made low-poly masters from authored/",
+   "date": "2026-12-15",
+   "textureSet": "avif-tiny",
+   "simplifyRestMetres": 0.002,
+   "swatchesDropped": true,
+   "storedTriangles": 862677,
+   "drawnTriangles": 1184367,
+   "meshoptBinBytes": 8215028,
+   "meshoptGltfBytes": 343867,
+   "meshoptBinSha256Prefix": "b891053beea1234d",
+   "textureBytes": 7585344,
+   "textureBytesByKind": {
+    "normal": 5133055,
+    "colour": 1912265,
+    "metalRoughness": 540024
+   },
+   "totalBytes": 16147065,
+   "semanticBytes": {
+    "INDICES": 995552,
+    "POSITION": 3631240,
+    "NORMAL": 1443608,
+    "TEXCOORD_0": 2143643
+   },
+   "validator": {
+    "meshopt": {
+     "errors": 0,
+     "warnings": 182,
+     "infos": 22,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x1",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x182",
+      "UNUSED_OBJECT x14",
+      "NODE_EMPTY x7"
+     ]
+    },
+    "textured": {
+     "errors": 0,
+     "warnings": 326,
+     "infos": 95,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x2",
+      "VALUE_NOT_IN_LIST x72",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x182",
+      "UNUSED_OBJECT x86",
+      "NODE_EMPTY x7",
+      "IMAGE_UNRECOGNIZED_FORMAT x72"
+     ]
+    }
+   },
+   "parts": [
+    {
+     "mesh": "column_2ndfloor_20",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_20",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "converted from object space (gltf axes): 636457 texels, 109482 padded, 0 without a UV frame",
+     "copies": 1,
+     "trianglesBefore": 50385,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 50385,
+     "drawnTrianglesAfter": 4500,
+     "geometryBytesBefore": 300008,
+     "geometryBytesAfter": 31567,
+     "textures": {
+      "normal": {
+       "png": "dist\\budget\\ultra-2mm\\meshopt\\authored\\column_2ndfloor_20__normal.png",
+       "pngBytes": 1842647,
+       "avifBytes": 250300,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50385,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760751288773656
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.1254330120769186,
+         "p95Texels": 2.5435151144133865,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 313,
+        "lowEdges": 138,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 2.5328036146405096e-7,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0008889361270517364
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_09__p1",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_09__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 18000,
+     "geometryBytesBefore": 301040,
+     "geometryBytesAfter": 31564,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.05676075602832063
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13261811193110823,
+         "p95Texels": 8.770347890658446,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 136,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0027846565573875037
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_13__p1",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_13__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 18000,
+     "geometryBytesBefore": 300107,
+     "geometryBytesAfter": 31566,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13243883151866379,
+         "p95Texels": 8.140940307955912,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 135,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0028090177335992985
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_14",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_14",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 1,
+     "trianglesBefore": 50735,
+     "trianglesAfter": 4860,
+     "drawnTrianglesBefore": 50735,
+     "drawnTrianglesAfter": 4860,
+     "geometryBytesBefore": 303599,
+     "geometryBytesAfter": 34152,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50735,
+        "low": 4860
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13268282319397354,
+         "p95Texels": 11.954807499126986,
+         "notFound": 0
+        },
+        "stones_01_tile": {
+         "vertices": 209,
+         "medianTexels": 0,
+         "p95Texels": 591.0003051757812,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 353,
+        "lowEdges": 168,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0025351667894548853
+       }
+      }
+     }
+    }
+   ],
+   "skipped": []
+  },
+  "ultra-4mm": {
+   "variant": "ultra-4mm",
+   "from": "authored",
+   "description": "snap-q8-nouv2-notan with 4 master(s) replaced by hand-made low-poly masters from authored/",
+   "date": "2026-12-15",
+   "textureSet": "avif-tiny",
+   "simplifyRestMetres": 0.004,
+   "swatchesDropped": true,
+   "storedTriangles": 528511,
+   "drawnTriangles": 717487,
+   "meshoptBinBytes": 5429424,
+   "meshoptGltfBytes": 343464,
+   "meshoptBinSha256Prefix": "97bafde2cbdfed2d",
+   "textureBytes": 7585344,
+   "textureBytesByKind": {
+    "normal": 5133055,
+    "colour": 1912265,
+    "metalRoughness": 540024
+   },
+   "totalBytes": 13361058,
+   "semanticBytes": {
+    "INDICES": 605750,
+    "POSITION": 2430704,
+    "NORMAL": 940834,
+    "TEXCOORD_0": 1451229
+   },
+   "validator": {
+    "meshopt": {
+     "errors": 0,
+     "warnings": 182,
+     "infos": 22,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x1",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x182",
+      "UNUSED_OBJECT x14",
+      "NODE_EMPTY x7"
+     ]
+    },
+    "textured": {
+     "errors": 0,
+     "warnings": 326,
+     "infos": 95,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x2",
+      "VALUE_NOT_IN_LIST x72",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x182",
+      "UNUSED_OBJECT x86",
+      "NODE_EMPTY x7",
+      "IMAGE_UNRECOGNIZED_FORMAT x72"
+     ]
+    }
+   },
+   "parts": [
+    {
+     "mesh": "column_2ndfloor_20",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_20",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "converted from object space (gltf axes): 636457 texels, 109482 padded, 0 without a UV frame",
+     "copies": 1,
+     "trianglesBefore": 50385,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 50385,
+     "drawnTrianglesAfter": 4500,
+     "geometryBytesBefore": 300008,
+     "geometryBytesAfter": 31532,
+     "textures": {
+      "normal": {
+       "png": "dist\\budget\\ultra-4mm\\meshopt\\authored\\column_2ndfloor_20__normal.png",
+       "pngBytes": 1842647,
+       "avifBytes": 250300,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50385,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760751288773656
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.1254330120769186,
+         "p95Texels": 2.5435151144133865,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 313,
+        "lowEdges": 138,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 2.5328036146405096e-7,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0008889361270517364
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_09__p1",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_09__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 18000,
+     "geometryBytesBefore": 301040,
+     "geometryBytesAfter": 31529,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.05676075602832063
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13261811193110823,
+         "p95Texels": 8.770347890658446,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 136,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0027846565573875037
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_13__p1",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_13__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 18000,
+     "geometryBytesBefore": 300107,
+     "geometryBytesAfter": 31531,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13243883151866379,
+         "p95Texels": 8.140940307955912,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 135,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0028090177335992985
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_14",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_14",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 1,
+     "trianglesBefore": 50735,
+     "trianglesAfter": 4860,
+     "drawnTrianglesBefore": 50735,
+     "drawnTrianglesAfter": 4860,
+     "geometryBytesBefore": 303599,
+     "geometryBytesAfter": 34113,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50735,
+        "low": 4860
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13268282319397354,
+         "p95Texels": 11.954807499126986,
+         "notFound": 0
+        },
+        "stones_01_tile": {
+         "vertices": 209,
+         "medianTexels": 0,
+         "p95Texels": 591.0003051757812,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 353,
+        "lowEdges": 168,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0025351667894548853
+       }
+      }
+     }
+    }
+   ],
+   "skipped": []
+  },
+  "ultra-8mm": {
+   "variant": "ultra-8mm",
+   "from": "authored",
+   "description": "snap-q8-nouv2-notan with 4 master(s) replaced by hand-made low-poly masters from authored/",
+   "date": "2026-12-15",
+   "textureSet": "avif-tiny",
+   "simplifyRestMetres": 0.008,
+   "swatchesDropped": true,
+   "storedTriangles": 314659,
+   "drawnTriangles": 435173,
+   "meshoptBinBytes": 3515104,
+   "meshoptGltfBytes": 343051,
+   "meshoptBinSha256Prefix": "deea66a4bbe2dc4d",
+   "textureBytes": 7585344,
+   "textureBytesByKind": {
+    "normal": 5133055,
+    "colour": 1912265,
+    "metalRoughness": 540024
+   },
+   "totalBytes": 11446325,
+   "semanticBytes": {
+    "INDICES": 358488,
+    "POSITION": 1610528,
+    "NORMAL": 604965,
+    "TEXCOORD_0": 940227
+   },
+   "validator": {
+    "meshopt": {
+     "errors": 0,
+     "warnings": 182,
+     "infos": 22,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x1",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x182",
+      "UNUSED_OBJECT x14",
+      "NODE_EMPTY x7"
+     ]
+    },
+    "textured": {
+     "errors": 0,
+     "warnings": 326,
+     "infos": 95,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x2",
+      "VALUE_NOT_IN_LIST x72",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x182",
+      "UNUSED_OBJECT x86",
+      "NODE_EMPTY x7",
+      "IMAGE_UNRECOGNIZED_FORMAT x72"
+     ]
+    }
+   },
+   "parts": [
+    {
+     "mesh": "column_2ndfloor_20",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_20",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "converted from object space (gltf axes): 636457 texels, 109482 padded, 0 without a UV frame",
+     "copies": 1,
+     "trianglesBefore": 50385,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 50385,
+     "drawnTrianglesAfter": 4500,
+     "geometryBytesBefore": 300008,
+     "geometryBytesAfter": 31501,
+     "textures": {
+      "normal": {
+       "png": "dist\\budget\\ultra-8mm\\meshopt\\authored\\column_2ndfloor_20__normal.png",
+       "pngBytes": 1842647,
+       "avifBytes": 250300,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50385,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760751288773656
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.1254330120769186,
+         "p95Texels": 2.5435151144133865,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 313,
+        "lowEdges": 138,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 2.5328036146405096e-7,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0008889361270517364
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_09__p1",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_09__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 18000,
+     "geometryBytesBefore": 301040,
+     "geometryBytesAfter": 31498,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.05676075602832063
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13261811193110823,
+         "p95Texels": 8.770347890658446,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 136,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0027846565573875037
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_13__p1",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_13__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 18000,
+     "geometryBytesBefore": 300107,
+     "geometryBytesAfter": 31500,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13243883151866379,
+         "p95Texels": 8.140940307955912,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 135,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0028090177335992985
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_14",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_14",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 1,
+     "trianglesBefore": 50735,
+     "trianglesAfter": 4860,
+     "drawnTrianglesBefore": 50735,
+     "drawnTrianglesAfter": 4860,
+     "geometryBytesBefore": 303599,
+     "geometryBytesAfter": 34080,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50735,
+        "low": 4860
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13268282319397354,
+         "p95Texels": 11.954807499126986,
+         "notFound": 0
+        },
+        "stones_01_tile": {
+         "vertices": 209,
+         "medianTexels": 0,
+         "p95Texels": 591.0003051757812,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 353,
+        "lowEdges": 168,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0025351667894548853
+       }
+      }
+     }
+    }
+   ],
+   "skipped": []
+  },
+  "ultra-3mm": {
+   "variant": "ultra-3mm",
+   "from": "authored",
+   "description": "snap-q8-nouv2-notan with 4 master(s) replaced by hand-made low-poly masters from authored/",
+   "date": "2026-12-15",
+   "textureSet": "avif-tiny",
+   "simplifyRestMetres": 0.003,
+   "swatchesDropped": true,
+   "storedTriangles": 651683,
+   "drawnTriangles": 889039,
+   "meshoptBinBytes": 6470072,
+   "meshoptGltfBytes": 343542,
+   "meshoptBinSha256Prefix": "637ad910583f4294",
+   "textureBytes": 7585344,
+   "textureBytesByKind": {
+    "normal": 5133055,
+    "colour": 1912265,
+    "metalRoughness": 540024
+   },
+   "totalBytes": 14401784,
+   "semanticBytes": {
+    "INDICES": 749989,
+    "POSITION": 2880703,
+    "NORMAL": 1128794,
+    "TEXCOORD_0": 1709684
+   },
+   "validator": {
+    "meshopt": {
+     "errors": 0,
+     "warnings": 182,
+     "infos": 22,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x1",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x182",
+      "UNUSED_OBJECT x14",
+      "NODE_EMPTY x7"
+     ]
+    },
+    "textured": {
+     "errors": 0,
+     "warnings": 326,
+     "infos": 95,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x2",
+      "VALUE_NOT_IN_LIST x72",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x182",
+      "UNUSED_OBJECT x86",
+      "NODE_EMPTY x7",
+      "IMAGE_UNRECOGNIZED_FORMAT x72"
+     ]
+    }
+   },
+   "parts": [
+    {
+     "mesh": "column_2ndfloor_20",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_20",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "converted from object space (gltf axes): 636457 texels, 109482 padded, 0 without a UV frame",
+     "copies": 1,
+     "trianglesBefore": 50385,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 50385,
+     "drawnTrianglesAfter": 4500,
+     "geometryBytesBefore": 300008,
+     "geometryBytesAfter": 31553,
+     "textures": {
+      "normal": {
+       "png": "dist\\budget\\ultra-3mm\\meshopt\\authored\\column_2ndfloor_20__normal.png",
+       "pngBytes": 1842647,
+       "avifBytes": 250300,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50385,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760751288773656
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.1254330120769186,
+         "p95Texels": 2.5435151144133865,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 313,
+        "lowEdges": 138,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 2.5328036146405096e-7,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0008889361270517364
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_09__p1",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_09__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 18000,
+     "geometryBytesBefore": 301040,
+     "geometryBytesAfter": 31550,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.05676075602832063
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13261811193110823,
+         "p95Texels": 8.770347890658446,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 136,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0027846565573875037
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_13__p1",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_13__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 4500,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 18000,
+     "geometryBytesBefore": 300107,
+     "geometryBytesAfter": 31552,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 4500
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13243883151866379,
+         "p95Texels": 8.140940307955912,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 135,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0028090177335992985
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_14",
+     "group": "column_2ndfloor",
+     "folder": "C:\\Users\\denni\\Documents\\GitHub\\pmndrs\\rendering\\sponza\\authored\\column_2ndfloor_14",
+     "mode": "intel-maps",
+     "tangentSpace": "object",
+     "normalMap": "shared with column_2ndfloor_20",
+     "copies": 1,
+     "trianglesBefore": 50735,
+     "trianglesAfter": 4860,
+     "drawnTrianglesBefore": 50735,
+     "drawnTrianglesAfter": 4860,
+     "geometryBytesBefore": 303599,
+     "geometryBytesAfter": 34136,
+     "textures": {},
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50735,
+        "low": 4860
+       },
+       "boundingBox": {
+        "worstMetres": 0.0007717609405517578,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.009858948178589344,
+         "maxU": 0.9958938360214233,
+         "minV": 0.002073884243145585,
+         "maxV": 0.9975898861885071
+        },
+        "overlapFraction": 0.0011234066087732557,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6069726943969727
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 2417,
+         "medianTexels": 0.13268282319397354,
+         "p95Texels": 11.954807499126986,
+         "notFound": 0
+        },
+        "stones_01_tile": {
+         "vertices": 209,
+         "medianTexels": 0,
+         "p95Texels": 591.0003051757812,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 353,
+        "lowEdges": 168,
+        "toleranceMetres": 0.003,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0.0025351667894548853
+       }
+      }
+     }
+    }
+   ],
+   "skipped": []
   }
  }
 }

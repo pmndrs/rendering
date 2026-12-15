@@ -50,16 +50,18 @@ for (const variant of ['lite-bake-test', 'lite-nobake-test', 'lite-bake-test-4mm
 }
 // Hand-made low-poly masters (`node src/bake/import.ts base [--name <variant>]`): `lite-authored` by default, plus every
 // other name the importer recorded in data/authored.base.json. The files exist only after an import has run.
-for (const variant of new Set(['lite-authored', ...authoredVariantNames()])) {
-  SOURCE_FILES[`budget-${variant}`] = `dist/budget/${variant}/avif-mixed/sponza-base.gltf`;
+for (const [variant, set] of new Map([['lite-authored', 'avif-mixed'], ...authoredVariants()])) {
+  SOURCE_FILES[`budget-${variant}`] = `dist/budget/${variant}/${set}/sponza-base.gltf`;
   SOURCE_FILES[`budget-${variant}-png`] = `dist/budget/${variant}/meshopt/sponza-base.gltf`;
 }
 
-function authoredVariantNames(): string[] {
+/** Imported variants and the texture set each was written with. */
+function authoredVariants(): Array<[string, string]> {
   const file = join(SPONZA_ROOT, 'data/authored.base.json');
   if (!existsSync(file)) return [];
   try {
-    return Object.keys((JSON.parse(readFileSync(file, 'utf8')) as { variants?: Record<string, unknown> }).variants ?? {});
+    const { variants } = JSON.parse(readFileSync(file, 'utf8')) as { variants?: Record<string, { textureSet?: string }> };
+    return Object.entries(variants ?? {}).map(([name, v]) => [name, v.textureSet ?? 'avif-mixed']);
   } catch {
     return [];
   }
