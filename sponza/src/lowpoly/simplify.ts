@@ -122,9 +122,9 @@ export async function makeLow(high: LowMesh, options: LowOptions): Promise<{ low
     const key = (p: ArrayLike<number>, i: number) => `${p[i * 3]},${p[i * 3 + 1]},${p[i * 3 + 2]}`
     distancesToSegments(border.vertices, lowBorder.segments, 1).forEach((d, i) => { if (d > tolerance) pin.add(key(border.vertices, i)) })
     const stray = distancesToSegments(lowBorder.vertices, border.segments, 1).some((d) => d > tolerance)
-    if ((!pin.size && !stray) || round === 12) return { low: { ...c, normals: smoothNormals(c.positions, c.indices) }, error, pinned: lock.reduce((sum, v) => sum + v, 0) }
-    // Every third pin is enough per round; the neighbours usually follow.
-    const chosen = new Set([...pin].filter((_, i) => i % 3 === 0))
+    if ((!pin.size && !stray) || round === 24) return { low: { ...c, normals: smoothNormals(c.positions, c.indices) }, error, pinned: lock.reduce((sum, v) => sum + v, 0) }
+    // Every third pin is enough per round (the neighbours usually follow); the last rounds pin every one.
+    const chosen = new Set([...pin].filter((_, i) => round > 8 || i % 3 === 0))
     for (let v = 0; v < n; v++) if (chosen.has(key(welded.positions, v))) lock[v] = 1
   }
 }

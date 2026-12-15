@@ -24,14 +24,19 @@ def say(text):
 try:
     mset.newScene()
     baker = mset.BakerObject()
-    group = baker.addGroup("part")
-    targets = {child.name.lower(): child for child in group.getChildren()}
-    say("targets %s" % sorted(targets))
-    high, low = targets["high"], targets["low"]
-    for path, target in ((job["high"], high), (job["low"], low)):
-        model = mset.importModel(path)
-        model.parent = target
-        say("%s in %s" % (os.path.basename(path), target.name))
+    # One group per part: rays never hit another group's meshes.
+    highs = []
+    for at, part in enumerate(job.get("parts") or [{"high": job["high"], "low": job["low"]}]):
+        group = baker.addGroup("part%d" % at)
+        targets = {child.name.lower(): child for child in group.getChildren()}
+        high, low = targets["high"], targets["low"]
+        for path, target in ((part["high"], high), (part["low"], low)):
+            model = mset.importModel(path)
+            model.parent = target
+        low.minOffset = job["minOffset"]
+        low.maxOffset = job["maxOffset"]
+        highs.append(high)
+    say("%d part(s)" % len(highs))
     if job.get("normalMap"):
         # The detail of Intel's own normal map goes into the bake with the geometry.
         texture = mset.Texture(job["normalMap"])
@@ -40,9 +45,8 @@ try:
         material.setSubroutine("surface", "Normals")
         material.surface.setField("Normal Map", texture)
         material.surface.setField("Flip Y", job["flipGreen"])
-        material.assign(high, True)
-    low.minOffset = job["minOffset"]
-    low.maxOffset = job["maxOffset"]
+        for high in highs:
+            material.assign(high, True)
     baker.outputPath = job["output"]
     baker.outputBits = 8
     baker.outputSamples = job["samples"]

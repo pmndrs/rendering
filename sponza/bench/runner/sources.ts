@@ -55,6 +55,9 @@ for (const [variant, set] of new Map([['lite-authored', 'avif-mixed'], ...author
   SOURCE_FILES[`budget-${variant}-png`] = `dist/budget/${variant}/meshopt/sponza-base.gltf`;
 }
 
+// The curtain add-on on its own (`node src/lowpoly/curtains.ts --source <pkg_a_curtains_1k>`), placed as in Sponza.
+SOURCE_FILES['addon-curtains'] = 'dist/addons/curtains/curtains.gltf';
+
 /** Imported variants and the texture set each was written with. */
 function authoredVariants(): Array<[string, string]> {
   const file = join(SPONZA_ROOT, 'data/authored.base.json');

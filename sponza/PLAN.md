@@ -180,8 +180,13 @@ Goal: the smallest file a person cannot easily tell from Standard. Same Standard
 | `ultra-2mm` | 16.2 MB | 862,677 |
 | `ultra-3mm` | 14.4 MB | 651,683 |
 | `ultra-4mm` | 13.4 MB | 528,511 |
+| `ultra-light` (`ultra-4mm` plus the baked lion fountain) | 13.2 MB | 513,379 |
 
-Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), the add-ons, per-texture quality. `authored/` is not in git, so the baked capital exists only on the Windows machine.
+Lion fountain: `lionhead` has its own map, so the bake replaces it in place: 84,602 -> 8,000 triangles (`cli.ts lionhead --triangles 8000`, `bake.ts lionhead --offset 0.04`; export it first with `export.ts base --group lionhead`). 12,000 looked the same.
+
+Curtains (`node src/lowpoly/curtains.ts --source <pkg_a_curtains_1k>`, `dist/addons/curtains`): 1,997,366 -> 280,254 stored triangles, 3.0 MB in all, from 73 MB of geometry plus 12 MB of 1K textures. The 40 cloth sheets are 17 different ones drawn as copies. Baking the folds was tried and lost: one map has to hold folds and weave for every sheet, and at 3.3 MB (2048) and 5.2 MB (3072) it was blurrier than 3.0 MB of plain triangles with Intel's shared weave map (mean SSIM at 3072: 0.80 against 0.86).
+
+Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), ivy, trees and candles, per-texture quality. `authored/` is not in git, so the baked capital and lion exist only on the Windows machine.
 
 ## Open questions
 

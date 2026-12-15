@@ -687,10 +687,13 @@ export async function importAuthored(options: ImportOptions): Promise<{ ok: bool
   return { ok: !failed.length && validator.meshopt.errors === 0 && validator.textured.errors === 0, folders, written: textured.gltf }
 }
 
+/** An even scale only changes lengths, and the frame divides by its own length (frame.ts); a mirror or an uneven scale turns it. */
 function checkRigid(node: Node, mesh: string): void {
   const m = node.getWorldMatrix()
   const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5])
-  if (Math.abs(det - 1) > 1e-3) throw new Error(`${node.getName()} scales or mirrors ${mesh} (det ${det.toFixed(4)}); the per-triangle normal-map frame does not hold there.`)
+  const lengths = [0, 4, 8].map((c) => Math.hypot(m[c], m[c + 1], m[c + 2]))
+  const even = Math.max(...lengths) / Math.min(...lengths) < 1.001 && Math.abs(det / (lengths[0] * lengths[1] * lengths[2]) - 1) < 1e-3
+  if (!even) throw new Error(`${node.getName()} mirrors ${mesh} or scales it unevenly (det ${det.toFixed(4)}); the per-triangle normal-map frame does not hold there.`)
 }
 
 async function main(): Promise<void> {
