@@ -123,6 +123,50 @@ Textures are now the larger half. Not rendered, sums of single-file encodes: nor
 - Test on five second-floor capital masters (16 instances), each given its own baked copy of the map, simplified at 1 cm: 38-50 thousand triangles each down to about 1,400. The bake brings back the carved shading (close views SSIM 0.90-0.93 against 0.87-0.92 without it); the outline of volutes and leaves goes polygonal and no bake fixes that. Net size is worse: geometry -1.4 MB, five new maps +3.0 MB. One baked map per shared master, or one atlas, would be needed for it to pay.
 - Our own CPU baker (`src/bake`) uses the per-triangle UV frame (no TANGENT). Viewer rows: `budget-lite-nobake-test`, `budget-lite-bake-test`.
 
+## Hand-off: Windows machine and Marmoset (written 2026-12-15, not yet run on Windows)
+
+Goal of the hand work: for the parts that hold most of the triangles, make a low-poly master with its own UV layout and bake Intel's full detail into a new normal map. The script side then swaps those masters in and measures the result. Nothing here changes Standard.
+
+**1. Get the repo building (works on the Mac; untested on Windows)**
+
+- `git pull`, then `pnpm install` at the repo root. Node 22.
+- Intel's source is not in git. `node src/source/cli.ts verify base` (run in `sponza/`) says where it expects the package (`sponza/.cache/source/base`, or `$SPONZA_SOURCE_DIR/base`) and prints the `curl` command to fetch it (4.0 GB; Intel's host rejects Node's fetch, and may want a browser).
+- **Gap:** the builds read `base-1k`, a copy of the base glTF that points at 1024 px textures. It was made by hand on the Mac and no script creates it. Until one exists, copy `sponza/.cache/source/base-1k` from the Mac.
+- Build order, each from `sponza/`: `node src/build/standard.ts base`, `node src/build/standard.ts base --snap`, `node src/textures/cli.ts base --format avif-mixed`, `node src/budget/cli.ts base`, `node src/bake/cli.ts base --uv-check`. Then `pnpm viewer` and open the printed URL in Chrome.
+- The repo uses symlinks for the `textures` folders; on Windows that needs Developer Mode or an elevated shell. Untested.
+
+**2. What to work on, in this order** (triangles drawn, from `data/bake.base.json`, which lists every part with its UV verdict and the reason)
+
+| Group | Triangles | UV state | Hand work |
+|---|---|---|---|
+| Second-floor columns (`column_2ndfloor`) | 984,494 | capitals: clean UVs but a shared map (5 masters), 2 masters stacked; shafts tile | low-poly capital and shaft masters; one new unwrap and one baked map per master |
+| Roof and floor (`roof_floor`) | 492,745 | tiling, 81-99% overlap | the tiles are geometry: retopologise to flat or lightly shaped planes, bake the tiles into a tiling normal map |
+| Second-floor door ornaments (`ornament_door_2ndfloor`) | 487,112 | mostly needs new UVs | low-poly masters, new unwrap, bake |
+| Door ornaments (`ornament_doors`) | 320,756 | mostly needs new UVs | same |
+| Arch stones (`arch_stones`) | 218,443 | tiling | lower priority: mostly flat, simplify only |
+
+Work on masters, not copies: the snap build (`data/snap.base.json`, `data/snap.decisions.base.json`) already says which mesh is the master of which copies.
+
+**3. Per master, in Marmoset (or Blender for the low-poly and unwrap)**
+
+- High mesh: Intel's master with its material (base colour, normal, metal-roughness at the source size, not 1K).
+- Low mesh: keep the silhouette. The script test showed the outline is what breaks first (straight segments on the capitals' scrolls and leaves at about 1,400 triangles); aim for the lowest count where the outline still reads at 1 m. Keep the open borders where the part meets its neighbours exactly in place, or gaps open.
+- UVs: one layout inside 0 to 1, no overlaps, 8 px or more of padding at 1024.
+- Bake to the low mesh: tangent-space normal map that includes Intel's normal-map detail (bake the high mesh with its normal map applied), plus base colour and metal-roughness re-projected into the new layout. Size 1024 unless the part clearly needs more.
+- **Tangent convention:** our web files carry no TANGENT. three.js derives the frame per pixel from the UVs and the path tracer per triangle from positions and UVs. MikkTSpace bakes will be slightly off on curved low-poly surfaces. Either bake in Marmoset with per-pixel (derivative) tangents if the preset allows it, or bake an object-space normal map and let our script convert it to the UV-derived frame (`src/bake/frame.ts` has the convention; the converter is not written). glTF normal maps are +Y (OpenGL).
+- Keep the Toolbag scene; the plan stores authored files in a release, not in git.
+
+**4. What comes back** (proposed layout, the importer is not written yet)
+
+`sponza/authored/<master mesh name>/low.glb` (low mesh with the new UVs, same position and scale as Intel's master), `normal.png`, `basecolor.png`, `metalrough.png`, and a `notes.json` with the tool, bake settings and tangent convention used. One folder per master.
+
+**5. Script tools still to build before the hand loop is smooth**
+
+- An exporter: one file per master with Intel's full mesh and full-size textures, ready to open in Marmoset or Blender (today the masters only exist inside the scene glTF).
+- An importer: reads `authored/`, swaps each master and its copies, writes a viewer variant and runs the benches against Standard.
+- A script that makes `base-1k` from `base`.
+- The object-space to UV-frame normal converter, if Marmoset cannot bake derivative tangents.
+
 ## Open questions
 
 1. Intel's extra licence line ("personal and educational use, limited commercial use for marketing and print"): decided 2026-12-14 (Dennis): treat the package as CC BY 4.0 and credit Intel; no email to Intel. We still quote their extra line verbatim in the README so users can judge it.
