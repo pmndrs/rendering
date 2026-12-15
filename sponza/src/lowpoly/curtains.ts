@@ -18,19 +18,17 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Document, type Material, type Node, type Texture } from '@gltf-transform/core'
-import { EXTMeshoptCompression } from '@gltf-transform/extensions'
-import { reorder } from '@gltf-transform/functions'
-import { MeshoptEncoder } from 'meshoptimizer'
 import sharp from 'sharp'
 import { objectToTangentSpace } from '../bake/object-space.ts'
 import type { BuildPrimitive } from '../build/types.ts'
 import { createIo, readWithoutImages } from '../build/write-meshopt.ts'
 import { fitSimilarity } from '../instances/math.ts'
 import { simplifierReady } from '../optimize/simplify.ts'
-import { DEFAULT_WRITE, quantizeDocument } from '../optimize/write.ts'
 import { PACKAGE_ROOT } from '../source/sources.ts'
+import { areaOf, extract, pieces } from './pieces.ts'
 import { simplifyRefit } from './rest.ts'
 import { makeLow, type LowMesh } from './simplify.ts'
+import { writeAddon } from './write-addon.ts'
 
 const TOOLBAG = process.env.TOOLBAG_PATH ?? 'C:/Program Files/Marmoset/Toolbag 4/toolbag.exe'
 /** Sheets smaller than this stay with the rings and cords, square metres. */
@@ -54,34 +52,11 @@ await simplifierReady()
 
 interface Sheet { mesh: LowMesh; material: string; area: number; low?: LowMesh; uv1?: Float32Array; error?: number; copies: Array<{ node: Node; matrix: number[] }> }
 
-/** Splits into pieces joined by position (a cloth sheet, a ring, a cord). Returns a piece id per triangle. */
-function pieces(positions: ArrayLike<number>, indices: ArrayLike<number>): Int32Array {
-  const ids = new Map<string, number>(), parent: number[] = []
-  const of = Array.from({ length: positions.length / 3 }, (_, v) => {
-    const key = `${positions[v * 3]},${positions[v * 3 + 1]},${positions[v * 3 + 2]}`
-    if (!ids.has(key)) { ids.set(key, parent.length); parent.push(parent.length) }
-    return ids.get(key)!
-  })
-  const find = (x: number) => { while (parent[x] !== x) x = parent[x] = parent[parent[x]]; return x }
-  for (let t = 0; t < indices.length; t += 3) for (const k of [1, 2]) parent[find(of[indices[t]])] = find(of[indices[t + k]])
-  return Int32Array.from({ length: indices.length / 3 }, (_, t) => find(of[indices[t * 3]]))
-}
-
-function areaOf(p: ArrayLike<number>, indices: ArrayLike<number>, t: number): number {
-  const [a, b, c] = [indices[t * 3] * 3, indices[t * 3 + 1] * 3, indices[t * 3 + 2] * 3]
-  const u = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]], v = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]]
-  return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2
-}
-
-/** The given triangles as a mesh of their own, vertices in source order (copies then match index by index). */
-function extract(p: BuildPrimitive, triangles: number[]): LowMesh {
-  const used = [...new Set(triangles.flatMap((t) => [p.indices[t * 3], p.indices[t * 3 + 1], p.indices[t * 3 + 2]]))].sort((a, b) => a - b)
-  const to = new Map(used.map((v, i) => [v, i]))
-  const pick = (semantic: string, n: number) => Float32Array.from(used.flatMap((v) => Array.from({ length: n }, (_, k) => p.attributes[semantic].array[v * n + k])))
-  return {
-    positions: pick('POSITION', 3), normals: pick('NORMAL', 3), uvs: pick('TEXCOORD_0', 2),
-    indices: Uint32Array.from(triangles.flatMap((t) => [0, 1, 2].map((k) => to.get(p.indices[t * 3 + k])!))),
-  }
+/** Best rotation and shift of `a` onto `b`, as a column-major matrix. */
+function fitRigid(a: Float32Array, b: Float32Array): number[] {
+  const fit = fitSimilarity(a, b, false).find((f) => !f.mirrored)!
+  const r = fit.rotation, t = fit.translation
+  return [r[0], r[3], r[6], 0, r[1], r[4], r[7], 0, r[2], r[5], r[8], 0, t[0], t[1], t[2], 1]
 }
 
 /** The matrix that puts `a` onto `b`, or undefined when they are not the same sheet. */
@@ -95,13 +70,6 @@ function copyMatrix(a: LowMesh, b: LowMesh): number[] | undefined {
     if (d > COPY_TOLERANCE) return undefined
   }
   return fit
-}
-
-/** Best rotation and shift of `a` onto `b`, as a column-major matrix. */
-function fitRigid(a: Float32Array, b: Float32Array): number[] {
-  const fit = fitSimilarity(a, b, false).find((f) => !f.mirrored)!
-  const r = fit.rotation, t = fit.translation
-  return [r[0], r[3], r[6], 0, r[1], r[4], r[7], 0, r[2], r[5], r[8], 0, t[0], t[1], t[2], 1]
 }
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
@@ -304,18 +272,6 @@ for (const [list, cloth] of [[sheets, true], [scraps, false]] as const) {
     }
   }
 }
-await document.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }))
-quantizeDocument(document, { ...DEFAULT_WRITE, normalBits: 8 })
-document.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE })
-const { json, resources } = await io.writeJSON(document)
-// AVIF in glTF goes through EXT_texture_avif; the writer knows no bytes for these images, so it is written here.
-json.images = uris.map((uri) => ({ uri, mimeType: 'image/avif' }))
-json.textures = (json.textures ?? []).map((t) => ({ ...(t.sampler === undefined ? {} : { sampler: t.sampler }), extensions: { EXT_texture_avif: { source: t.source ?? (t.extensions as { EXT_texture_avif: { source: number } }).EXT_texture_avif.source } } }))
-json.extensionsUsed = [...new Set([...(json.extensionsUsed ?? []), 'EXT_texture_avif'])]
-json.extensionsRequired = [...new Set([...(json.extensionsRequired ?? []), 'EXT_texture_avif'])]
-const text = JSON.stringify(json)
-writeFileSync(join(outDir, `${name}.gltf`), text)
-let geometryBytes = 0
-for (const [uri, data] of Object.entries(resources)) if (uri.endsWith('.bin')) { writeFileSync(join(outDir, uri), data); geometryBytes += data.byteLength }
+const { geometryBytes, jsonBytes } = await writeAddon(document, uris, join(outDir, `${name}.gltf`))
 const mb = (bytes: number) => (bytes / 1e6).toFixed(2)
-console.log(`${trianglesBefore} -> ${stored} stored / ${drawn} drawn triangles; geometry ${mb(geometryBytes)} + textures ${mb(textureBytes)} + json ${mb(text.length)} = ${mb(geometryBytes + textureBytes + text.length)} MB -> ${outDir}`)
+console.log(`${trianglesBefore} -> ${stored} stored / ${drawn} drawn triangles; geometry ${mb(geometryBytes)} + textures ${mb(textureBytes)} + json ${mb(jsonBytes)} = ${mb(geometryBytes + textureBytes + jsonBytes)} MB -> ${outDir}`)

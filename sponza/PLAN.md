@@ -20,7 +20,7 @@ Measured from Intel's files (`sponza/src/inspect`, 2026-12-11):
 - Foliage is where instancing pays: 96.8% of the ivy's 5.07 M triangles are repeats of 217 shapes (mostly two leaf clusters, about 2,570 times each at different sizes), and 67% of the trees' 2.02 M triangles repeat. Lower bounds.
 - **Fault in Intel's file:** on the 29 nodes that carry a rotation, the stored tangents already have that rotation applied, so a renderer turns them twice and normal maps are lit wrongly there. Checked two ways (against the copies' prototypes, and against tangents rebuilt from the UVs: agreement 0.51 as stored, 0.94 with the rotation undone, 0.98 on unrotated nodes). Every tier fixes this and lists it in the changes.
 - The base's second UV set is a per-mesh 0 to 1 layout that no material reads: a bake or lightmap channel. Keep it in Reference, optional in Standard, drop it in Lite. Whether it is free of overlaps is unchecked.
-- Vertex colours are constant white in the base, curtains and trees (drop them); the ivy's vary (keep).
+- Vertex colours are constant in every package: white in the base, curtains, trees and ivy leaves (drop them), one brown on the ivy's vines (move it into the material).
 - All 24 lights in the base have intensity 0. We keep Intel's positions and colours and add our own documented default brightness.
 - Near-copies, if snapped to one master by hand: 1,258,848 more triangles, so 40.2% of the base instanced instead of 6.6% (geometry about 140 MB to 84 MB before compression). 563,265 of them already match in position and differ only in normals or tangents; 55,859 are off by under 1 mm; 683,913 have a few hundred moved vertices each (the second-floor columns). This is for Lite and the hand finish only: Standard keeps Intel's geometry.
 - The second UV set is per copy. The 21 whole-mesh copies share it, but 60 of the 65 single-part copies (46,053 triangles) and the near-copies have their own layout. Instancing those means dropping the second set or redoing it per instance.
@@ -186,7 +186,11 @@ Lion fountain: `lionhead` has its own map, so the bake replaces it in place: 84,
 
 Curtains (`node src/lowpoly/curtains.ts --source <pkg_a_curtains_1k>`, `dist/addons/curtains`): 1,997,366 -> 280,254 stored triangles, 3.0 MB in all, from 73 MB of geometry plus 12 MB of 1K textures. The 40 cloth sheets are 17 different ones drawn as copies. Baking the folds was tried and lost: one map has to hold folds and weave for every sheet, and at 3.3 MB (2048) and 5.2 MB (3072) it was blurrier than 3.0 MB of plain triangles with Intel's shared weave map (mean SSIM at 3072: 0.80 against 0.86).
 
-Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), ivy, trees and candles, per-texture quality. `authored/` is not in git, so the baked capital and lion exist only on the Windows machine.
+Ivy (`node src/lowpoly/ivy.ts --source <pkg_b_ivy_1k> --textures <pkg_b_ivy>`, `dist/addons/ivy`): 5,065,558 -> 56,055 stored / 464,573 drawn triangles, 0.92 MB in all, from 270 MB of geometry. The 2,571 leaves are one leaf at different places, turns and sizes (within 0.005 mm), so they are GPU instances (`EXT_mesh_gpu_instancing`, required: a loader without it shows no ivy). One face of the 0.2 mm thick leaf is kept, 1,736 -> 77 triangles, with only its own square of Intel's texture (19 KB for all three maps). Nearly all the bytes are the vines, which do not repeat; at 4 mm error the thinnest break up, 3 mm is used. No bake was needed.
+
+Together: `budget-ultra-light+addon-curtains+addon-ivy` is 17.2 MB. Known source ids joined by `+` load as one scene in the compare bench and the viewer (`pnpm viewer` lists this one once its files exist).
+
+Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), trees and candles, per-texture quality. `authored/` is not in git, so the baked capital and lion exist only on the Windows machine.
 
 ## Open questions
 

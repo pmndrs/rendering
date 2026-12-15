@@ -6,8 +6,8 @@ import type { BuildPrimitive } from '../build/types.ts'
 import { cleanPrimitive, removeUnused } from '../optimize/clean.ts'
 import { SIMPLIFY_WEIGHTS } from '../optimize/simplify.ts'
 
-/** Borders stay locked, so neighbouring parts still meet. Call `simplifierReady()` first. */
-export function simplifyRefit(input: BuildPrimitive, error: number, weights = SIMPLIFY_WEIGHTS): BuildPrimitive {
+/** Borders stay locked unless told otherwise, so neighbouring parts still meet. Call `simplifierReady()` first. */
+export function simplifyRefit(input: BuildPrimitive, error: number, weights = SIMPLIFY_WEIGHTS, lockBorder = true): BuildPrimitive {
   const p = cleanPrimitive(input, { dropSamePositions: false }).primitive
   const positions = Float32Array.from(p.attributes.POSITION.array)
   const N = p.attributes.NORMAL.array, U = p.attributes.TEXCOORD_0?.array
@@ -20,7 +20,7 @@ export function simplifyRefit(input: BuildPrimitive, error: number, weights = SI
   const indices = Uint32Array.from(p.indices)
   const [length] = MeshoptSimplifier.simplifyWithUpdate(
     indices, positions, 3, fitted, 5, [weights.normal, weights.normal, weights.normal, weights.uv, weights.uv],
-    null, 0, error, ['ErrorAbsolute', 'LockBorder'],
+    null, 0, error, lockBorder ? ['ErrorAbsolute', 'LockBorder'] : ['ErrorAbsolute'],
   )
   if (!length) return p // simplified to nothing: an empty primitive is not valid glTF
   const normals = new Float32Array(count * 3), uvs = new Float32Array(count * 2)

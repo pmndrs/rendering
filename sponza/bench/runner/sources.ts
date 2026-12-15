@@ -57,6 +57,8 @@ for (const [variant, set] of new Map([['lite-authored', 'avif-mixed'], ...author
 
 // The curtain add-on on its own (`node src/lowpoly/curtains.ts --source <pkg_a_curtains_1k>`), placed as in Sponza.
 SOURCE_FILES['addon-curtains'] = 'dist/addons/curtains/curtains.gltf';
+// The ivy, likewise (`node src/lowpoly/ivy.ts --source <pkg_b_ivy_1k> --textures <pkg_b_ivy>`).
+SOURCE_FILES['addon-ivy'] = 'dist/addons/ivy/ivy.gltf';
 
 /** Imported variants and the texture set each was written with. */
 function authoredVariants(): Array<[string, string]> {
@@ -84,13 +86,19 @@ export function fileFromFsUrl(url: string): string {
 export interface ResolvedSource {
   /** What the user typed. */
   id: string;
-  /** URL for the page (`/@fs/<real path>` for local files). */
+  /** URL for the page (`/@fs/<real path>` for local files); several, joined by `|`, for a combined source. */
   url: string;
   /** Real directories the Vite server must be allowed to read for this source. */
   allowDirs: string[];
 }
 
+/** `id` is a known id, a path or a URL; known ids joined by `+` (a base and its add-ons) load as one scene. */
 export function resolveSource(id: string): ResolvedSource {
+  const parts = id.split('+');
+  if (parts.length > 1 && parts.every((part) => SOURCE_FILES[part])) {
+    const sources = parts.map(resolveSource);
+    return { id, url: sources.map((s) => s.url).join('|'), allowDirs: sources.flatMap((s) => s.allowDirs) };
+  }
   if (/^https?:\/\//.test(id)) return { id, url: id, allowDirs: [] };
   const relative = SOURCE_FILES[id];
   const file = relative ? join(SPONZA_ROOT, relative) : resolve(id);

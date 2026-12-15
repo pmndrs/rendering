@@ -27,6 +27,8 @@ const DEFAULT_VARIANTS = [
   'budget-lite-bake-test',
   // Hand-made low-poly masters (node src/bake/import.ts base): listed only once an import has written it.
   ...(existsSync(join(SPONZA_ROOT, 'dist/budget/lite-authored/avif-mixed/sponza-base.gltf')) ? ['budget-lite-authored'] : []),
+  // The ultra-light base with its add-ons, once all three are built.
+  ...(['budget/ultra-light/avif-tiny/sponza-base', 'addons/curtains/curtains', 'addons/ivy/ivy'].every((f) => existsSync(join(SPONZA_ROOT, `dist/${f}.gltf`))) ? ['budget-ultra-light+addon-curtains+addon-ivy'] : []),
 ];
 
 function argument(name: string): string | undefined {
@@ -67,8 +69,9 @@ const server = await startBenchServer({
           const source = resolveSource(id);
           // Any id may be asked for from the URL, so its folders are allowed now rather than at start-up.
           vite.config.server.fs.allow.push(...source.allowDirs);
-          const real = realpathSync(fileFromFsUrl(source.url));
-          return { id, url: source.url, ...gltfSizes(real) };
+          const sizes = source.url.split('|').map((url) => gltfSizes(realpathSync(fileFromFsUrl(url))));
+          const sum = (key: 'geometryBytes' | 'textureBytes') => sizes.reduce((total, size) => total + size[key], 0);
+          return { id, url: source.url, geometryBytes: sum('geometryBytes'), textureBytes: sum('textureBytes') };
         } catch (error) {
           return { id, error: error instanceof Error ? error.message : String(error) };
         }
@@ -79,7 +82,7 @@ const server = await startBenchServer({
   },
 });
 
-const query = argument('variants') ? `?variants=${argument('variants')}` : '';
+const query = argument('variants') ? `?variants=${encodeURIComponent(argument('variants')!)}` : '';
 console.log(`Variant viewer: ${server.url}/variants/index.html${query}`);
 console.log('Open it in Chrome. Press Ctrl+C here to stop. No GPU lock is taken.');
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
