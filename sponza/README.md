@@ -103,7 +103,13 @@ Ultra-light also uses the hand-made parts in `authored/`. To change one, make an
 | Standard | `dist/budget/std/avif-mixed/` |
 | Add-ons | `dist/addons/<name>/` |
 
-In the base versions some files are links to other folders in `dist/`. Copy the real files when you publish or move them; npm leaves links out.
+These folders share files with each other, so don't copy them by hand. Make the package instead.
+
+### The npm package
+
+`node src/package/build.ts --version 0.1.0` collects both versions and the add-ons into `dist/package/`: real files, one folder per model, a `manifest.json` and Intel's licence. It checks every model with the glTF validator and publishes nothing. The package is 98.5 MB, and its own README is [src/package/README.md](src/package/README.md).
+
+To release it, look over `dist/package/`, then run `npm publish --access public` there.
 
 ## Licence and credits
 
