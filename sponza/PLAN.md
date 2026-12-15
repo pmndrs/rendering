@@ -123,7 +123,7 @@ Textures are now the larger half. Not rendered, sums of single-file encodes: nor
 - Test on five second-floor capital masters (16 instances), each given its own baked copy of the map, simplified at 1 cm: 38-50 thousand triangles each down to about 1,400. The bake brings back the carved shading (close views SSIM 0.90-0.93 against 0.87-0.92 without it); the outline of volutes and leaves goes polygonal and no bake fixes that. Net size is worse: geometry -1.4 MB, five new maps +3.0 MB. One baked map per shared master, or one atlas, would be needed for it to pay.
 - Our own CPU baker (`src/bake`) uses the per-triangle UV frame (no TANGENT). Viewer rows: `budget-lite-nobake-test`, `budget-lite-bake-test`.
 
-## Hand-off: Windows machine and Marmoset (written 2026-12-15, not yet run on Windows)
+## Hand-off: Windows machine and Marmoset (written 2026-12-15, run on Windows 2026-12-16: results below)
 
 Goal of the hand work: for the parts that hold most of the triangles, make a low-poly master with its own UV layout and bake Intel's full detail into a new normal map. The script side then swaps those masters in and measures the result. Nothing here changes Standard.
 
@@ -132,7 +132,7 @@ Goal of the hand work: for the parts that hold most of the triangles, make a low
 - `git pull`, then `pnpm install` at the repo root. Node 22.
 - Intel's source is not in git. `node src/source/cli.ts verify base` (run in `sponza/`) says where it expects the package (`sponza/.cache/source/base`, or `$SPONZA_SOURCE_DIR/base`) and prints the `curl` command to fetch it (4.0 GB; Intel's host rejects Node's fetch, and may want a browser).
 - The builds read `base-1k`, a copy of the base glTF that points at 1024 px textures. `node src/source/make-1k.ts` creates it from `base` (pixels and glTF identical to the Mac's copy; the PNG file bytes match only when Python's zlib is used, which the script picks when `python3` / `python` / `py` runs).
-- Build order, each from `sponza/`: `node src/build/standard.ts base`, `node src/build/standard.ts base --snap`, `node src/textures/cli.ts base --format avif-mixed`, `node src/budget/cli.ts base`, `node src/bake/cli.ts base --uv-check`. Then `pnpm viewer` and open the printed URL in Chrome.
+- Build order, each from `sponza/`: `node src/build/standard.ts base`, `node src/build/standard.ts base --snap`, `node src/textures/cli.ts base --format avif-mixed`, `node src/textures/cli.ts base --format avif-mixed-lite`, `node src/budget/cli.ts base`, `node src/bake/cli.ts base --uv-check`. Then `pnpm viewer` and open the printed URL in Chrome.
 - The `textures` folders are links. On Windows the build falls back to a directory junction when a symlink is refused (`src/build/link.ts`). Not yet run on Windows.
 
 **2. What to work on, in this order** (triangles drawn, from `data/bake.base.json`, which lists every part with its UV verdict and the reason)
@@ -164,6 +164,24 @@ Work on masters, not copies: the snap build (`data/snap.base.json`, `data/snap.d
   - optional, both or neither: `basecolor.png` and `metalrough.png`. With both, the part gets one new material and the UVs must be inside 0 to 1 with no overlap. With neither, the low mesh must keep Intel's material names and UV layout.
 - Check, then build: `node src/bake/import.ts base --check`, then `node src/bake/import.ts base [--name lite-authored]`. It checks scale and position, UVs, image sizes and that open borders stayed within 1 mm, with plain error messages; then it swaps the master and its copies into `snap-q8-nouv2-notan`, writes `dist/budget/<name>/`, records the parts in `data/authored.base.json`, and the viewer lists `budget-<name>`.
 - Round trip on the Mac (5 capitals): the imported build's geometry file is byte-identical to the scripted bake test's, and 35 of 36 views match pixel for pixel (18 pixels differ in one close view at the capital-shaft joint, cause not confirmed). `data/authored.base.json` currently holds that self-test, not hand work.
+
+## Ultra-light build (2026-12-16, Windows, branch `sponza/ultralight-windows`)
+
+Goal: the smallest file a person cannot easily tell from Standard. Same Standard hash on Windows (`e9df77a9ec14af0d`).
+
+- Capitals: `src/lowpoly/cli.ts` makes a 4,500-triangle mesh that keeps Intel's UVs, `bake.ts` bakes it headless in Toolbag 4 (object space; OBJ input, build 4062 reads no glTF), `fit.ts` reuses it for the other three `column_head_2ndfloor_02` masters, which are the same sculpt turned by 90 degrees. One baked map serves all four.
+- Everything else: `src/lowpoly/rest.ts`, borders locked, normals and UVs refitted. Without the refit, 4 mm left a false dark streak on flat stone. At 8 mm (measured without the refit) the lantern chains broke.
+- Textures: `avif-tiny` (7.6 MB). `avif-micro` (4.3 MB) visibly blurs close up; `avif-light` is 12.7 MB.
+- Build: `node src/bake/import.ts base --border-tolerance 0.003 --textures avif-tiny --simplify-rest 0.004 --drop-swatches --name ultra-4mm`.
+
+| build | total | stored triangles |
+|---|---|---|
+| `lite-authored` (one baked capital, avif-mixed) | 51.6 MB | 2,319,942 |
+| `ultra-2mm` | 16.2 MB | 862,677 |
+| `ultra-3mm` | 14.4 MB | 651,683 |
+| `ultra-4mm` | 13.4 MB | 528,511 |
+
+Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), the add-ons, per-texture quality. `authored/` is not in git, so the baked capital exists only on the Windows machine.
 
 ## Open questions
 
