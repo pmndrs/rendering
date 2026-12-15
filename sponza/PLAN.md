@@ -65,12 +65,12 @@ Three tiers of the base scene, each with the same add-ons as separate files.
 2. **Measure.** The comparison bench renders each version against the original from fixed cameras and reports the difference per view and, where possible, per mesh.
 3. **Hand tools where scripts fall short.** Marmoset Toolbag (bakes), Houdini Indie (instancing, foliage, level of detail), Blender (modelling, UVs). Only for the meshes the bench flags.
 4. **Hand decisions are data.** Which meshes are instances, which texture gets which size, which meshes were rebuilt by hand: all in `sponza/data/`, applied by the script.
-5. **Two kinds of rebuildable.** Standard and Reference rebuild from Intel's download alone. Lite rebuilds from Intel's download plus our authored files (low-poly meshes, `.hip`, Toolbag scenes), kept in a release or Git LFS, not in plain git.
+5. **Two kinds of rebuildable.** Standard and Reference rebuild from Intel's download alone. Lite rebuilds from Intel's download plus our authored files (low-poly meshes, `.hip`, Toolbag scenes), kept in git (`sponza/authored/`, small so far; Git LFS if it grows to dozens of parts).
 
 ### Rules
 
 - Geometry in Standard and Reference is compressed, never moved. No mesh merging until tangents are checked after the merge (gltf-transform 4.5.1 broke them once, pmndrs/gi#192).
-- No model or texture files in git. Sources and build output live in `sponza/.cache/` (ignored).
+- No built or downloaded model or texture files in git; only our own hand-made ones (`sponza/authored/`). Sources and build output live in `sponza/.cache/` (ignored).
 - A size or quality target changes only with a note in this file saying why.
 - Numbers go in `sponza/bench/results/*.csv`, not in new report files.
 
@@ -154,7 +154,7 @@ Work on masters, not copies: the snap build (`data/snap.base.json`, `data/snap.d
 - UVs: one layout inside 0 to 1, no overlaps, 8 px or more of padding at 1024.
 - Bake to the low mesh: tangent-space normal map that includes Intel's normal-map detail (bake the high mesh with its normal map applied), plus base colour and metal-roughness re-projected into the new layout. Size 1024 unless the part clearly needs more.
 - **Tangent convention:** our web files carry no TANGENT. three.js derives the frame per pixel from the UVs and the path tracer per triangle from positions and UVs. MikkTSpace bakes will be slightly off on curved low-poly surfaces. Either bake in Marmoset with per-pixel (derivative) tangents if the preset allows it, or bake an object-space normal map and let our script convert it to the UV-derived frame (`src/bake/frame.ts` has the convention; the converter is not written). glTF normal maps are +Y (OpenGL).
-- Keep the Toolbag scene; the plan stores authored files in a release, not in git.
+- Commit `authored/`. Toolbag scenes stay out of git: `src/lowpoly/bake.ts` writes them again.
 
 **4. The loop** (built 2026-12-15; proven on the Mac with the scripted bake standing in for hand work, never run with a real Marmoset folder or on Windows)
 
@@ -198,7 +198,7 @@ Long copy lists are packed (`packCopies` in `write-addon.ts`): places rounded to
 
 Together: `budget-ultra-light+addon-curtains+addon-ivy+addon-trees+addon-candles` is 19.6 MB. Known source ids joined by `+` load as one scene in the compare bench and the viewer (`pnpm viewer` lists this one, with and without candles, once its files exist).
 
-Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), per-texture quality. `authored/` is not in git, so the baked capital and lion exist only on the Windows machine.
+Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), per-texture quality.
 
 ## Open questions
 

@@ -2,7 +2,7 @@
 
 Intel's 2022 Sponza, rebuilt small enough to load in a browser. Intel's building is 2 GB of textures and 3.7 million triangles; ours starts at **13 MB**.
 
-> **Not published yet.** This folder holds the scripts that build the files. The files themselves are not in git; see [Hosting](#hosting).
+> **Not published yet.** This folder holds the scripts that build the files. The finished models are not in git; see [Hosting](#hosting).
 
 ## Which version to use
 
@@ -65,11 +65,11 @@ Everything we ship fits on GitHub and npm. No Cloudflare needed.
 | What | Where | Why |
 |---|---|---|
 | Ultra-light, Standard, add-ons | npm (`@pmndrs/sponza`), loaded through jsDelivr | Free, cached worldwide, and browsers may load it from any site. jsDelivr's default limit is 150 MB per package |
-| The `authored/` hand-made meshes and bakes | GitHub release | Needed to rebuild Ultra-light, not to use it |
+| The `authored/` hand-made meshes and bakes | This repo | Needed to rebuild Ultra-light, not to use it. About 4.5 MB in git |
 | Intel's original | Intel's own download | 2.2 GB for the building alone |
 
 - **Don't load from GitHub release links in a page.** They send no cross-origin header, so browsers block them. They work for scripts.
-- **Don't commit the files.** They would fit (the largest is 46 MB; GitHub's limit is 100 MB), but every rebuild would stay in the history for good.
+- **Don't commit the built files.** They would fit (the largest is 46 MB; GitHub's limit is 100 MB), but every rebuild would stay in the history for good.
 - **Cloudflare (R2) is worth it only** for files of hundreds of MB in a browser, such as a 2K or 4K reference scene.
 
 ## Looking at them
@@ -95,7 +95,7 @@ You need Node 24, `pnpm install` at the repo root, and Intel's packages. `node s
 | Tree | `node src/lowpoly/trees.ts --source <pkg_c_trees_1k> --textures <pkg_c_trees>` |
 | Candles | `node --max-old-space-size=12000 src/lowpoly/candles.ts --source <pkg_d_10k_candles>` |
 
-Ultra-light also needs the `authored/` folder, which is not in git yet. Without it, the parts have to be baked again in Marmoset Toolbag 4 (`src/lowpoly/cli.ts`, `bake.ts`, `fit.ts`).
+Ultra-light also uses the hand-made parts in `authored/`. To change one, make and bake it again with `src/lowpoly/cli.ts`, `bake.ts` (needs Marmoset Toolbag 4) and `fit.ts`.
 
 | Version | Output |
 |---|---|

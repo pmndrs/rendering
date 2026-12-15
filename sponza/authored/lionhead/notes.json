@@ -1,0 +1,11 @@
+{
+ "tangentSpace": "object",
+ "objectSpaceAxes": "gltf",
+ "tool": "Marmoset Toolbag 4",
+ "bakeSettings": {
+  "size": 1024,
+  "samples": 16,
+  "padding": 16,
+  "cageOffsetMetres": 0.04
+ }
+}

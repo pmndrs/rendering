@@ -4,5 +4,3 @@ dist/
 .claude/worktrees/
 .DS_Store
 *.log
-# Hand-off work (low-poly masters, baked maps): kept out of git for now, see sponza/PLAN.md
-sponza/authored/
