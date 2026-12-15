@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readlinkSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -70,5 +70,13 @@ describe('linkDirectory', () => {
     linkDirectory(link, target)
     expect(slashes(readlinkSync(link))).toBe('../target')
     expect(existsSync(join(link, 'a.txt'))).toBe(true)
+  })
+
+  it('links a file, not only a directory', () => {
+    const target = join(tmp, 'geometry.bin')
+    writeFileSync(target, 'bytes')
+    const link = join(tmp, 'linked.bin')
+    linkDirectory(link, target)
+    expect(readFileSync(link, 'utf8')).toBe('bytes')
   })
 })

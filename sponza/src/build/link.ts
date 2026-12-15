@@ -7,8 +7,8 @@
 // Windows: a symlink needs Developer Mode or an elevated shell; without either, `symlinkSync` throws
 // EPERM. Then we make a directory junction instead. A junction needs no rights, but it can only hold an
 // ABSOLUTE path, so the output folder no longer survives being moved (re-run the build after a move).
-// Not tested on a Windows machine: the branch is unit-tested with an injected platform and symlink call.
-import { lstatSync, rmSync, symlinkSync } from 'node:fs'
+// Run on Windows 11 with Developer Mode on: plain symlinks are made. The junction branch is only unit-tested.
+import { linkSync, lstatSync, rmSync, statSync, symlinkSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 export type SymlinkCall = (target: string, path: string, type?: 'dir' | 'file' | 'junction') => void
@@ -23,7 +23,7 @@ export interface LinkOptions {
 }
 
 export interface LinkResult {
-  kind: 'symlink' | 'junction'
+  kind: 'symlink' | 'junction' | 'hardlink'
   /** The text stored in the link: relative for a symlink, absolute for a junction. */
   target: string
 }
@@ -38,7 +38,15 @@ function removeExistingLink(link: string): void {
   }
 }
 
-/** Makes `link` point at the directory `target`, replacing any earlier link there. */
+/** True when `target` is an existing file (a missing target counts as a directory, the usual case). */
+function isFile(target: string): boolean {
+  return statSync(target, { throwIfNoEntry: false })?.isFile() ?? false
+}
+
+/**
+ * Makes `link` point at the directory `target`, replacing any earlier link there. A file target (a
+ * shared .bin) works too: Windows needs to be told, and falls back to a hard link when symlinks are refused.
+ */
 export function linkDirectory(link: string, target: string, options: LinkOptions = {}): LinkResult {
   const platform = options.platform ?? process.platform
   const symlink = options.symlink ?? ((t, p, type) => symlinkSync(t, p, type))
@@ -49,13 +57,18 @@ export function linkDirectory(link: string, target: string, options: LinkOptions
     symlink(relativeTarget, link)
     return { kind: 'symlink', target: relativeTarget }
   }
+  const file = isFile(target)
   try {
-    symlink(relativeTarget, link, 'dir')
+    symlink(relativeTarget, link, file ? 'file' : 'dir')
     return { kind: 'symlink', target: relativeTarget }
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code
     if (code !== 'EPERM' && code !== 'EACCES') throw error
     const absolute = resolve(target)
+    if (file) {
+      linkSync(absolute, link)
+      return { kind: 'hardlink', target: absolute }
+    }
     try {
       symlink(absolute, link, 'junction')
     } catch (junctionError) {

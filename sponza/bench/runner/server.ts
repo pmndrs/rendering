@@ -4,7 +4,7 @@
  * megabytes of pixels never travel through the page's result object.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import sharp from 'sharp';
@@ -62,7 +62,7 @@ export async function startBenchServer(options: {
           vite.middlewares.use('/__upload-f32', (req, res) => {
             const url = new URL(req.url ?? '', 'http://localhost');
             const target = resolve(options.uploadRoot, decodeURIComponent(url.pathname).replace(/^\//, ''));
-            if (!target.startsWith(resolve(options.uploadRoot) + '/') || !target.endsWith('.f32')) {
+            if (!target.startsWith(resolve(options.uploadRoot) + sep) || !target.endsWith('.f32')) {
               res.statusCode = 400;
               res.end('bad path');
               return;
@@ -80,7 +80,7 @@ export async function startBenchServer(options: {
             const url = new URL(req.url ?? '', 'http://localhost');
             const rel = decodeURIComponent(url.pathname).replace(/^\//, '');
             const target = resolve(options.uploadRoot, rel);
-            if (!target.startsWith(resolve(options.uploadRoot) + '/') || !target.endsWith('.png')) {
+            if (!target.startsWith(resolve(options.uploadRoot) + sep) || !target.endsWith('.png')) {
               res.statusCode = 400;
               res.end('bad path');
               return;

@@ -12,7 +12,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { gltfSizes } from './viewer-sizes.ts';
 import { startBenchServer } from './runner/server.ts';
-import { CACHE_BENCH, SPONZA_ROOT, resolveSource } from './runner/sources.ts';
+import { CACHE_BENCH, SPONZA_ROOT, fileFromFsUrl, resolveSource } from './runner/sources.ts';
 import { parseCamerasJson } from './pages/common/cameras.ts';
 
 const DEFAULT_VARIANTS = [
@@ -67,7 +67,7 @@ const server = await startBenchServer({
           const source = resolveSource(id);
           // Any id may be asked for from the URL, so its folders are allowed now rather than at start-up.
           vite.config.server.fs.allow.push(...source.allowDirs);
-          const real = realpathSync(source.url.replace(/^\/@fs/, ''));
+          const real = realpathSync(fileFromFsUrl(source.url));
           return { id, url: source.url, ...gltfSizes(real) };
         } catch (error) {
           return { id, error: error instanceof Error ? error.message : String(error) };

@@ -8,7 +8,7 @@ import { alphaIsOpaque, type RawImage } from './metrics.ts'
 export type CodecSpec =
   | { codec: 'png'; /** false = the file exactly as Intel shipped it. */ optimize: boolean }
   | { codec: 'webp'; quality?: number; lossless?: boolean; nearLossless?: number; effort?: number }
-  | { codec: 'avif'; quality: number; chroma: '4:4:4' | '4:2:0'; effort?: number; lossless?: boolean }
+  | { codec: 'avif'; quality: number; chroma: '4:4:4' | '4:2:0'; effort?: number; lossless?: boolean; /** Square output size; default the source size. */ size?: number }
   | ({ codec: 'ktx2' } & Ktx2Options)
 
 export interface Encoded {
@@ -26,6 +26,32 @@ export async function readRgba(path: string): Promise<RawImage> {
   return { width: info.width, height: info.height, data: new Uint8Array(data) }
 }
 
+/** Shrinks a square texture. Normals are renormalised, since filtering shortens them. */
+export async function shrink(image: RawImage, size: number, kind: TextureKind): Promise<RawImage> {
+  if (image.width <= size) return image
+  const { data } = await sharp(image.data, { raw: { width: image.width, height: image.height, channels: 4 } })
+    .resize(size, size, { kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true })
+  const out = new Uint8Array(data)
+  if (kind === 'normal') {
+    for (let i = 0; i < out.length; i += 4) {
+      const x = out[i] / 127.5 - 1, y = out[i + 1] / 127.5 - 1, z = out[i + 2] / 127.5 - 1
+      const l = Math.hypot(x, y, z) || 1
+      out[i] = Math.round((x / l + 1) * 127.5)
+      out[i + 1] = Math.round((y / l + 1) * 127.5)
+      out[i + 2] = Math.round((z / l + 1) * 127.5)
+    }
+  }
+  return { width: size, height: size, data: out }
+}
+
+/** Back to the source size, to measure a smaller texture against it. */
+export async function enlarge(image: RawImage, width: number, height: number): Promise<RawImage> {
+  if (image.width === width && image.height === height) return image
+  const { data } = await sharp(image.data, { raw: { width: image.width, height: image.height, channels: 4 } })
+    .resize(width, height, { kernel: 'linear' }).raw().toBuffer({ resolveWithObject: true })
+  return { width, height, data: new Uint8Array(data) }
+}
+
 export async function decodeRgba(bytes: Uint8Array, spec: CodecSpec): Promise<RawImage> {
   if (spec.codec === 'ktx2') return decodeKtx2(bytes)
   const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -40,7 +66,8 @@ function ktx2Role(kind: TextureKind): Ktx2Role {
 export async function encodeTexture(path: string, kind: TextureKind, spec: CodecSpec): Promise<Encoded> {
   const started = performance.now()
   const source = readFileSync(path)
-  const rgba = await readRgba(path)
+  const full = await readRgba(path)
+  const rgba = spec.codec === 'avif' && spec.size ? await shrink(full, spec.size, kind) : full
   const keepAlpha = kind === 'colorAlpha' || !alphaIsOpaque(rgba)
   const raw = { raw: { width: rgba.width, height: rgba.height, channels: 4 as const } }
   const pipeline = () => {

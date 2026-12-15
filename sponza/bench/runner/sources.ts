@@ -65,6 +65,17 @@ function authoredVariantNames(): string[] {
   }
 }
 
+/** Vite's URL for a real path: `/@fs/Users/...` on macOS, `/@fs/C:/...` on Windows. */
+export function fsUrl(file: string): string {
+  const path = file.replaceAll('\\', '/');
+  return `/@fs${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+/** The inverse of fsUrl. */
+export function fileFromFsUrl(url: string): string {
+  return url.replace(/^\/@fs/, '').replace(/^\/([A-Za-z]:\/)/, '$1');
+}
+
 export interface ResolvedSource {
   /** What the user typed. */
   id: string;
@@ -86,11 +97,11 @@ export function resolveSource(id: string): ResolvedSource {
   // A `textures` link beside the glTF (the Standard builds) points outside both: allow where it really is.
   const textures = join(dir, 'textures');
   if (existsSync(textures)) allowDirs.push(realpathSync(textures));
-  return { id, url: `/@fs${real}`, allowDirs };
+  return { id, url: fsUrl(real), allowDirs };
 }
 
 /** The six Intel cameras, once the other agent has written them; the page falls back to the glTF if absent. */
 export function defaultCamerasUrl(): { url: string; allowDirs: string[] } | null {
   const file = join(SPONZA_ROOT, 'data/cameras.json');
-  return existsSync(file) ? { url: `/@fs${realpathSync(file)}`, allowDirs: [] } : null;
+  return existsSync(file) ? { url: fsUrl(realpathSync(file)), allowDirs: [] } : null;
 }

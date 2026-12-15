@@ -1,0 +1,2 @@
+# The tools compare and append to text files by exact bytes; keep LF on Windows too.
+* text=auto eol=lf
