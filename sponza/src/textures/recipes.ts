@@ -18,8 +18,8 @@ function uniform(spec: CodecSpec): Record<TextureKind, CodecSpec> {
 function webp(quality: number): CodecSpec {
   return { codec: 'webp', quality }
 }
-function avif(quality: number, chroma: '4:4:4' | '4:2:0' = '4:2:0'): CodecSpec {
-  return { codec: 'avif', quality, chroma }
+function avif(quality: number, chroma: '4:4:4' | '4:2:0' = '4:2:0', size?: number): CodecSpec {
+  return { codec: 'avif', quality, chroma, ...(size ? { size } : {}) }
 }
 const etc1s = (qualityLevel: number): CodecSpec => ({ codec: 'ktx2', mode: 'etc1s', qualityLevel })
 const uastc: CodecSpec = { codec: 'ktx2', mode: 'uastc', uastcLevel: 2, zstd: true }
@@ -53,6 +53,22 @@ export const RECIPES: Recipe[] = [
     name: 'avif-mixed-lite',
     description: 'AVIF, smaller than avif-mixed: colour 50 (4:2:0); normals 75 and metallic-roughness 70, both 4:4:4.',
     kinds: { color: avif(50), colorAlpha: avif(50), normal: avif(75, '4:4:4'), data: avif(70, '4:4:4') },
+  },
+  // Lite candidates: judged by eye against the source, not by angle error (normals hold most of the bytes).
+  {
+    name: 'avif-light',
+    description: 'AVIF: colour 55 (4:2:0); normals 60 (4:4:4); metallic-roughness 60 (4:2:0) at 512.',
+    kinds: { color: avif(55), colorAlpha: avif(60), normal: avif(60, '4:4:4'), data: avif(60, '4:2:0', 512) },
+  },
+  {
+    name: 'avif-tiny',
+    description: 'AVIF: colour 50 (4:2:0); normals 50 (4:4:4); metallic-roughness 50 (4:2:0) at 512.',
+    kinds: { color: avif(50), colorAlpha: avif(60), normal: avif(50, '4:4:4'), data: avif(50, '4:2:0', 512) },
+  },
+  {
+    name: 'avif-micro',
+    description: 'AVIF: colour 45 (4:2:0); normals 70 (4:4:4) at 512; metallic-roughness 50 (4:2:0) at 512.',
+    kinds: { color: avif(45), colorAlpha: avif(60), normal: avif(70, '4:4:4', 512), data: avif(50, '4:2:0', 512) },
   },
   { name: 'ktx2-etc1s-q128', description: 'KTX2 ETC1S quality 128, every kind, mipmaps.', kinds: uniform(etc1s(128)) },
   { name: 'ktx2-etc1s-q200', description: 'KTX2 ETC1S quality 200, every kind, mipmaps.', kinds: uniform(etc1s(200)) },

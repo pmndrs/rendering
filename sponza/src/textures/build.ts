@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { linkDirectory } from '../build/link.ts'
 import { PACKAGE_ROOT, locateSource } from '../source/sources.ts'
-import { decodeRgba, encodeTexture, readRgba, type CodecSpec } from './codecs.ts'
+import { decodeRgba, encodeTexture, enlarge, readRgba, type CodecSpec } from './codecs.ts'
 import { rewriteImages, type ImageFile } from './gltf.ts'
 import { classifyImages, type GltfJson, type TextureKind } from './kinds.ts'
 import { ktx2Meta } from './ktx2.ts'
@@ -130,7 +130,7 @@ export async function buildVariant(recipe: Recipe, options: BuildOptions = {}): 
     if (cached && existsSync(path)) {
       if (options.remeasure) {
         const reference = await readRgba(sourcePath)
-        const decoded = await decodeRgba(new Uint8Array(readFileSync(path)), spec)
+        const decoded = await enlarge(await decodeRgba(new Uint8Array(readFileSync(path)), spec), reference.width, reference.height)
         results.push({ ...cached, error: await measure(kind, reference, decoded) })
       } else results.push(cached)
       continue
@@ -138,14 +138,15 @@ export async function buildVariant(recipe: Recipe, options: BuildOptions = {}): 
     const encoded = await encodeTexture(sourcePath, kind, spec)
     writeFileSync(path, encoded.bytes)
     const reference = await readRgba(sourcePath)
-    const decoded = await decodeRgba(encoded.bytes, spec)
+    const small = await decodeRgba(encoded.bytes, spec)
+    const decoded = await enlarge(small, reference.width, reference.height)
     const meta = spec.codec === 'ktx2' ? ktx2Meta(encoded.bytes) : undefined
     const result: TextureResult = {
       image: index,
       name: stem,
       kind,
-      width: reference.width,
-      height: reference.height,
+      width: small.width,
+      height: small.height,
       file,
       bytes: encoded.bytes.length,
       encodeMs: Math.round(encoded.encodeMs),

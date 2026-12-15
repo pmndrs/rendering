@@ -62,7 +62,19 @@ export interface LoadedScene {
  * served by the runner), and WebP / AVIF through the browser's own image decoder. No Draco on purpose.
  * The file's own lights and cameras are dropped: the comparison has one fixed lighting setup.
  */
+/** `url` may be several joined by `|` (a base and its add-ons): the first one's scene then holds them all. */
 export async function loadScene(renderer: WebGPURenderer, url: string): Promise<LoadedScene> {
+  const [first, ...more] = url.split('|');
+  const loaded = await loadOne(renderer, first);
+  for (const next of more) {
+    const added = await loadOne(renderer, next);
+    loaded.root.add(added.root);
+    loaded.loadMs += added.loadMs;
+  }
+  return loaded;
+}
+
+async function loadOne(renderer: WebGPURenderer, url: string): Promise<LoadedScene> {
   const ktx2 = new KTX2Loader().setTranscoderPath('/__basis/').detectSupport(renderer);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx2);
   const started = performance.now();

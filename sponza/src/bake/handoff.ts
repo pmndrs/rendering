@@ -9,7 +9,8 @@ import type { Document, Mesh, Node } from '@gltf-transform/core'
 import { BAKE_GROUPS } from './uv-check.ts'
 
 /** The five big groups of the hand-off, in the order PLAN.md lists them (most triangles first). */
-export const HANDOFF_GROUPS = BAKE_GROUPS
+/** The bake groups, plus single parts worth a bake of their own. */
+export const HANDOFF_GROUPS = [...BAKE_GROUPS, 'lionhead'] as const
 
 export interface MasterRef {
   mesh: Mesh

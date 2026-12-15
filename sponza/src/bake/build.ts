@@ -206,8 +206,8 @@ export function ownImageKind(uri: string): TextureKind | null {
  * `<dir>/avif-mixed/sponza-base.gltf`: Intel's images swapped for the texture set's files, our own PNGs (`baked/`, `authored/`)
  * for their AVIF encodes in the same sub-folder, with the set's settings for their kind.
  */
-export async function writeTexturedSet(meshoptGltf: string, dir: string): Promise<{ gltf: string; textureBytes: number; textureBytesByKind: Record<string, number>; gltfBytes: number; bakedAvif: Record<string, number> }> {
-  const setDir = join(PACKAGE_ROOT, 'dist', 'textures', TEXTURE_SET)
+export async function writeTexturedSet(meshoptGltf: string, dir: string, set: string = TEXTURE_SET): Promise<{ gltf: string; textureBytes: number; textureBytesByKind: Record<string, number>; gltfBytes: number; bakedAvif: Record<string, number> }> {
+  const setDir = join(PACKAGE_ROOT, 'dist', 'textures', set)
   const setJson = JSON.parse(readFileSync(join(setDir, `${NAME}.gltf`), 'utf8')) as GltfJson
   const byStem = new Map<string, ImageFile>()
   for (const image of setJson.images ?? []) {
@@ -215,10 +215,10 @@ export async function writeTexturedSet(meshoptGltf: string, dir: string): Promis
     const extension = file.split('.').pop() as ImageFile['extension']
     byStem.set(file.slice(0, -(extension.length + 1)), { uri: image.uri!, mimeType: image.mimeType!, extension })
   }
-  const outDir = join(dir, TEXTURE_SET)
+  const outDir = join(dir, set)
   mkdirSync(join(outDir, 'baked'), { recursive: true })
   linkTo(join(outDir, 'textures'), join(setDir, 'textures'))
-  const kinds = getRecipe(TEXTURE_SET).kinds
+  const kinds = getRecipe(set).kinds
   const json = JSON.parse(readFileSync(meshoptGltf, 'utf8')) as TextureGltfJson
   const bakedAvif: Record<string, number> = {}
   const files: ImageFile[] = []
@@ -236,10 +236,10 @@ export async function writeTexturedSet(meshoptGltf: string, dir: string): Promis
       continue
     }
     const file = byStem.get(basename(uri, '.png'))
-    if (!file) throw new Error(`texture set ${TEXTURE_SET} has no file for ${uri}`)
+    if (!file) throw new Error(`texture set ${set} has no file for ${uri}`)
     files.push(file)
   }
-  const out = rewriteImages(json, files, { variant: TEXTURE_SET, budget: basename(dir) })
+  const out = rewriteImages(json, files, { variant: set, budget: basename(dir) })
   out.buffers = (out.buffers as { uri?: string }[]).map((b) => (b.uri ? { ...b, uri: `../meshopt/${b.uri}` } : b))
   const gltf = join(outDir, `${NAME}.gltf`)
   const text = JSON.stringify(out)

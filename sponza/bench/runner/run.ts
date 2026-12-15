@@ -8,12 +8,15 @@
  */
 import { existsSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { acquireGpuLock } from './lock.ts';
 import { startBenchServer } from './server.ts';
-import { CACHE_BENCH } from './sources.ts';
+import { CACHE_BENCH, fileFromFsUrl } from './sources.ts';
 
-const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = process.env.CHROME_PATH ?? (process.platform === 'win32'
+  ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+  : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 
 export interface RunPageOptions {
   page: string;
@@ -44,7 +47,8 @@ export async function runPage(options: RunPageOptions): Promise<RunPageResult> {
   // A page argument like gltf=/@fs/<path> names a file the server must be allowed to read (and its siblings).
   const argDirs = Object.values(options.args ?? {})
     .filter((value) => value.startsWith('/@fs/'))
-    .flatMap((value) => [dirname(value.slice(4)), dirname(dirname(value.slice(4)))]);
+    .map(fileFromFsUrl)
+    .flatMap((file) => [dirname(file), dirname(dirname(file))]);
   const server = await startBenchServer({ allowDirs: [...(options.allowDirs ?? []), ...argDirs], uploadRoot: CACHE_BENCH });
   const consoleErrors: string[] = [];
   let browser;
@@ -133,7 +137,7 @@ function parseCli(argv: string[]): { options: RunPageOptions } {
   return { options };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { options } = parseCli(process.argv.slice(2));
   runPage(options).then(
     (run) => {

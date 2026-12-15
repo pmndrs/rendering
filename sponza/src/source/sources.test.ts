@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { curlCommand, getSource, loadRegister, locateSource, sourceIds, verifyFiles, verifySource, type SourceEntry } from './sources.ts'
 
@@ -46,13 +46,13 @@ describe('register', () => {
 describe('locateSource', () => {
   it('uses SPONZA_SOURCE_DIR when set', () => {
     const located = locateSource('ivy', { SPONZA_SOURCE_DIR: '/somewhere/else' })
-    expect(located.dir).toBe('/somewhere/else/ivy')
-    expect(located.gltfPath).toBe('/somewhere/else/ivy/NewSponza_IvyGrowth_glTF.gltf')
+    expect(located.dir).toBe(resolve('/somewhere/else/ivy'))
+    expect(located.gltfPath).toBe(resolve('/somewhere/else/ivy/NewSponza_IvyGrowth_glTF.gltf'))
     expect(located.exists).toBe(false)
   })
 
   it('falls back to sponza/.cache/source/<id>', () => {
-    expect(locateSource('base', {}).dir.endsWith('/sponza/.cache/source/base')).toBe(true)
+    expect(locateSource('base', {}).dir.endsWith(join('sponza', '.cache', 'source', 'base'))).toBe(true)
   })
 })
 

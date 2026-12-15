@@ -5,9 +5,9 @@
  * so we remove it and try again.
  */
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
-const LOCK_DIR = process.env.RT_GPU_LOCK ?? '/tmp/rt-gpu.lock';
+const LOCK_DIR = process.env.RT_GPU_LOCK ?? '/tmp/rt-gpu.lock'; // C:\tmp\rt-gpu.lock on Windows
 /** A lock directory with no owner file for this long is stale: someone deleted the file by hand. */
 const OWNERLESS_STALE_MS = 30_000;
 
@@ -42,6 +42,7 @@ export async function acquireGpuLock(options: LockOptions): Promise<() => void> 
   const deadline = Date.now() + waitMs;
   const me = `${options.who} pid ${process.pid}`;
   let announced = false;
+  mkdirSync(dirname(LOCK_DIR), { recursive: true });
   for (;;) {
     try {
       mkdirSync(LOCK_DIR);

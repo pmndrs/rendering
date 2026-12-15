@@ -20,7 +20,7 @@ Measured from Intel's files (`sponza/src/inspect`, 2026-12-11):
 - Foliage is where instancing pays: 96.8% of the ivy's 5.07 M triangles are repeats of 217 shapes (mostly two leaf clusters, about 2,570 times each at different sizes), and 67% of the trees' 2.02 M triangles repeat. Lower bounds.
 - **Fault in Intel's file:** on the 29 nodes that carry a rotation, the stored tangents already have that rotation applied, so a renderer turns them twice and normal maps are lit wrongly there. Checked two ways (against the copies' prototypes, and against tangents rebuilt from the UVs: agreement 0.51 as stored, 0.94 with the rotation undone, 0.98 on unrotated nodes). Every tier fixes this and lists it in the changes.
 - The base's second UV set is a per-mesh 0 to 1 layout that no material reads: a bake or lightmap channel. Keep it in Reference, optional in Standard, drop it in Lite. Whether it is free of overlaps is unchecked.
-- Vertex colours are constant white in the base, curtains and trees (drop them); the ivy's vary (keep).
+- Vertex colours are constant in every package: white in the base, curtains, trees and ivy leaves (drop them), one brown on the ivy's vines (move it into the material).
 - All 24 lights in the base have intensity 0. We keep Intel's positions and colours and add our own documented default brightness.
 - Near-copies, if snapped to one master by hand: 1,258,848 more triangles, so 40.2% of the base instanced instead of 6.6% (geometry about 140 MB to 84 MB before compression). 563,265 of them already match in position and differ only in normals or tangents; 55,859 are off by under 1 mm; 683,913 have a few hundred moved vertices each (the second-floor columns). This is for Lite and the hand finish only: Standard keeps Intel's geometry.
 - The second UV set is per copy. The 21 whole-mesh copies share it, but 60 of the 65 single-part copies (46,053 triangles) and the near-copies have their own layout. Instancing those means dropping the second set or redoing it per instance.
@@ -65,12 +65,12 @@ Three tiers of the base scene, each with the same add-ons as separate files.
 2. **Measure.** The comparison bench renders each version against the original from fixed cameras and reports the difference per view and, where possible, per mesh.
 3. **Hand tools where scripts fall short.** Marmoset Toolbag (bakes), Houdini Indie (instancing, foliage, level of detail), Blender (modelling, UVs). Only for the meshes the bench flags.
 4. **Hand decisions are data.** Which meshes are instances, which texture gets which size, which meshes were rebuilt by hand: all in `sponza/data/`, applied by the script.
-5. **Two kinds of rebuildable.** Standard and Reference rebuild from Intel's download alone. Lite rebuilds from Intel's download plus our authored files (low-poly meshes, `.hip`, Toolbag scenes), kept in a release or Git LFS, not in plain git.
+5. **Two kinds of rebuildable.** Standard and Reference rebuild from Intel's download alone. Lite rebuilds from Intel's download plus our authored files (low-poly meshes, `.hip`, Toolbag scenes), kept in git (`sponza/authored/`, small so far; Git LFS if it grows to dozens of parts).
 
 ### Rules
 
 - Geometry in Standard and Reference is compressed, never moved. No mesh merging until tangents are checked after the merge (gltf-transform 4.5.1 broke them once, pmndrs/gi#192).
-- No model or texture files in git. Sources and build output live in `sponza/.cache/` (ignored).
+- No built or downloaded model or texture files in git; only our own hand-made ones (`sponza/authored/`). Sources and build output live in `sponza/.cache/` (ignored).
 - A size or quality target changes only with a note in this file saying why.
 - Numbers go in `sponza/bench/results/*.csv`, not in new report files.
 
@@ -123,7 +123,7 @@ Textures are now the larger half. Not rendered, sums of single-file encodes: nor
 - Test on five second-floor capital masters (16 instances), each given its own baked copy of the map, simplified at 1 cm: 38-50 thousand triangles each down to about 1,400. The bake brings back the carved shading (close views SSIM 0.90-0.93 against 0.87-0.92 without it); the outline of volutes and leaves goes polygonal and no bake fixes that. Net size is worse: geometry -1.4 MB, five new maps +3.0 MB. One baked map per shared master, or one atlas, would be needed for it to pay.
 - Our own CPU baker (`src/bake`) uses the per-triangle UV frame (no TANGENT). Viewer rows: `budget-lite-nobake-test`, `budget-lite-bake-test`.
 
-## Hand-off: Windows machine and Marmoset (written 2026-12-15, not yet run on Windows)
+## Hand-off: Windows machine and Marmoset (written 2026-12-15, run on Windows 2026-12-16: results below)
 
 Goal of the hand work: for the parts that hold most of the triangles, make a low-poly master with its own UV layout and bake Intel's full detail into a new normal map. The script side then swaps those masters in and measures the result. Nothing here changes Standard.
 
@@ -132,7 +132,7 @@ Goal of the hand work: for the parts that hold most of the triangles, make a low
 - `git pull`, then `pnpm install` at the repo root. Node 22.
 - Intel's source is not in git. `node src/source/cli.ts verify base` (run in `sponza/`) says where it expects the package (`sponza/.cache/source/base`, or `$SPONZA_SOURCE_DIR/base`) and prints the `curl` command to fetch it (4.0 GB; Intel's host rejects Node's fetch, and may want a browser).
 - The builds read `base-1k`, a copy of the base glTF that points at 1024 px textures. `node src/source/make-1k.ts` creates it from `base` (pixels and glTF identical to the Mac's copy; the PNG file bytes match only when Python's zlib is used, which the script picks when `python3` / `python` / `py` runs).
-- Build order, each from `sponza/`: `node src/build/standard.ts base`, `node src/build/standard.ts base --snap`, `node src/textures/cli.ts base --format avif-mixed`, `node src/budget/cli.ts base`, `node src/bake/cli.ts base --uv-check`. Then `pnpm viewer` and open the printed URL in Chrome.
+- Build order, each from `sponza/`: `node src/build/standard.ts base`, `node src/build/standard.ts base --snap`, `node src/textures/cli.ts base --format avif-mixed`, `node src/textures/cli.ts base --format avif-mixed-lite`, `node src/budget/cli.ts base`, `node src/bake/cli.ts base --uv-check`. Then `pnpm viewer` and open the printed URL in Chrome.
 - The `textures` folders are links. On Windows the build falls back to a directory junction when a symlink is refused (`src/build/link.ts`). Not yet run on Windows.
 
 **2. What to work on, in this order** (triangles drawn, from `data/bake.base.json`, which lists every part with its UV verdict and the reason)
@@ -154,7 +154,7 @@ Work on masters, not copies: the snap build (`data/snap.base.json`, `data/snap.d
 - UVs: one layout inside 0 to 1, no overlaps, 8 px or more of padding at 1024.
 - Bake to the low mesh: tangent-space normal map that includes Intel's normal-map detail (bake the high mesh with its normal map applied), plus base colour and metal-roughness re-projected into the new layout. Size 1024 unless the part clearly needs more.
 - **Tangent convention:** our web files carry no TANGENT. three.js derives the frame per pixel from the UVs and the path tracer per triangle from positions and UVs. MikkTSpace bakes will be slightly off on curved low-poly surfaces. Either bake in Marmoset with per-pixel (derivative) tangents if the preset allows it, or bake an object-space normal map and let our script convert it to the UV-derived frame (`src/bake/frame.ts` has the convention; the converter is not written). glTF normal maps are +Y (OpenGL).
-- Keep the Toolbag scene; the plan stores authored files in a release, not in git.
+- Commit `authored/`. Toolbag scenes stay out of git: `src/lowpoly/bake.ts` writes them again.
 
 **4. The loop** (built 2026-12-15; proven on the Mac with the scripted bake standing in for hand work, never run with a real Marmoset folder or on Windows)
 
@@ -164,6 +164,41 @@ Work on masters, not copies: the snap build (`data/snap.base.json`, `data/snap.d
   - optional, both or neither: `basecolor.png` and `metalrough.png`. With both, the part gets one new material and the UVs must be inside 0 to 1 with no overlap. With neither, the low mesh must keep Intel's material names and UV layout.
 - Check, then build: `node src/bake/import.ts base --check`, then `node src/bake/import.ts base [--name lite-authored]`. It checks scale and position, UVs, image sizes and that open borders stayed within 1 mm, with plain error messages; then it swaps the master and its copies into `snap-q8-nouv2-notan`, writes `dist/budget/<name>/`, records the parts in `data/authored.base.json`, and the viewer lists `budget-<name>`.
 - Round trip on the Mac (5 capitals): the imported build's geometry file is byte-identical to the scripted bake test's, and 35 of 36 views match pixel for pixel (18 pixels differ in one close view at the capital-shaft joint, cause not confirmed). `data/authored.base.json` currently holds that self-test, not hand work.
+
+## Ultra-light build (2026-12-16, Windows, branch `sponza/ultralight-windows`)
+
+Goal: the smallest file a person cannot easily tell from Standard. Same Standard hash on Windows (`e9df77a9ec14af0d`).
+
+- Capitals: `src/lowpoly/cli.ts` makes a 4,500-triangle mesh that keeps Intel's UVs, `bake.ts` bakes it headless in Toolbag 4 (object space; OBJ input, build 4062 reads no glTF), `fit.ts` reuses it for the other three `column_head_2ndfloor_02` masters, which are the same sculpt turned by 90 degrees. One baked map serves all four.
+- Everything else: `src/lowpoly/rest.ts`, borders locked, normals and UVs refitted. Without the refit, 4 mm left a false dark streak on flat stone. At 8 mm (measured without the refit) the lantern chains broke.
+- Textures: `avif-tiny` (7.6 MB). `avif-micro` (4.3 MB) visibly blurs close up; `avif-light` is 12.7 MB.
+- Build: `node src/bake/import.ts base --border-tolerance 0.003 --textures avif-tiny --simplify-rest 0.004 --drop-swatches --name ultra-4mm`.
+
+| build | total | stored triangles |
+|---|---|---|
+| `lite-authored` (one baked capital, avif-mixed) | 51.6 MB | 2,319,942 |
+| `ultra-2mm` | 16.2 MB | 862,677 |
+| `ultra-3mm` | 14.4 MB | 651,683 |
+| `ultra-4mm` | 13.4 MB | 528,511 |
+| `ultra-light` (`ultra-4mm` plus the baked lion fountain) | 13.2 MB | 513,379 |
+
+Lion fountain: `lionhead` has its own map, so the bake replaces it in place: 84,602 -> 8,000 triangles (`cli.ts lionhead --triangles 8000`, `bake.ts lionhead --offset 0.04`; export it first with `export.ts base --group lionhead`). 12,000 looked the same.
+
+Curtains (`node src/lowpoly/curtains.ts --source <pkg_a_curtains_1k>`, `dist/addons/curtains`): 1,997,366 -> 280,254 stored triangles, 3.1 MB in all, from 73 MB of geometry plus 12 MB of 1K textures. The 40 cloth sheets are 17 different ones drawn as copies. Baking the folds was tried and lost: one map has to hold folds and weave for every sheet, and at 3.3 MB (2048) and 5.2 MB (3072) it was blurrier than 3.0 MB of plain triangles with Intel's shared weave map (mean SSIM at 3072: 0.80 against 0.86).
+
+Ivy (`node src/lowpoly/ivy.ts --source <pkg_b_ivy_1k> --textures <pkg_b_ivy>`, `dist/addons/ivy`): 5,065,558 -> 56,055 stored / 464,573 drawn triangles, 0.92 MB in all, from 270 MB of geometry. The 2,571 leaves are one leaf at different places, turns and sizes (within 0.005 mm), so they are GPU instances (`EXT_mesh_gpu_instancing`, required: a loader without it shows no ivy). One face of the 0.2 mm thick leaf is kept, 1,736 -> 77 triangles, with only its own square of Intel's texture (19 KB for all three maps). Nearly all the bytes are the vines, which do not repeat; at 4 mm error the thinnest break up, 3 mm is used. No bake was needed.
+
+Curtain shading, checked after a look in the viewer. The roughness/metal map is 1024 in 4:4:4 (96 KB): at 512 in 4:2:0 (12 KB) the gold was dull and blurred. Intel's TANGENTs are wrong on the rotated nodes (`curtain_01`, `05`-`09`, `hanging_04`-`06`): the same sheet appears on an unrotated node with the same shape, normals and UVs but other tangents, and only the unrotated ones follow the UVs. Our files have no tangents, so the weave follows the UVs everywhere. The sheen on those curtains therefore differs from Intel's on purpose.
+
+Trees (`node src/lowpoly/trees.ts --source <pkg_c_trees_1k> --textures <pkg_c_trees>`, `dist/addons/trees`): 2,023,747 -> 144,956 stored / 819,236 drawn triangles, 2.2 MB in all, from 148 MB of geometry. It is one cypress with 135,457 sprig cards: one shape, half of them mirrored, sizes spread evenly from zero. The smaller half is dropped (about an eighth of the green); the rest are instances of one sprig and its mirror image. Only the trunk keeps the bark texture. Sprigs are cut out (MASK) instead of blended, with Intel's black kept under the transparent parts (mipmaps pull it in, which darkens the tree) and a tint of 0.9 on the tree and 0.75 on the fallen sprigs. A first build without either was visibly too bright beside Intel's. Checked at full size: 10 mm branches (1.4 MB) were visibly spiky, so 6 mm is used. Intel's renders show two trees; every file has one, at the origin.
+
+Candles (`node src/lowpoly/candles.ts --source <pkg_d_10k_candles>`, `dist/addons/candles`): 19,540,000 -> 212 stored / 2,120,000 drawn triangles, 83 KB, from 648 MB. All 10,000 are the same candle, only moved. The 10,000 point lights are not in the file: the node's extras (`lightPerCopy`) hold the light and its offset from a copy's TRANSLATION. Place it with the node's own translation added.
+
+Long copy lists are packed (`packCopies` in `write-addon.ts`): places rounded to about 1 mm (trees) or 0.25 mm (candles) with one shared float exponent, turns as bytes, sizes to 0.4%.
+
+Together: `budget-ultra-light+addon-curtains+addon-ivy+addon-trees+addon-candles` is 19.6 MB. Known source ids joined by `+` load as one scene in the compare bench and the viewer (`pnpm viewer` lists this one, with and without candles, once its files exist).
+
+Not done: the `column_head_2ndfloor_03` capitals (not simple turns of each other), per-texture quality.
 
 ## Open questions
 

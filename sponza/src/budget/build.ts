@@ -74,7 +74,7 @@ function toBuildPrimitive(prim: Primitive): BuildPrimitive {
 }
 
 /** Writes an edited BuildPrimitive back into the document's primitive (its accessors are its own: writePlain makes one per attribute). */
-function applyToPrimitive(prim: Primitive, p: BuildPrimitive): void {
+export function applyToPrimitive(prim: Primitive, p: BuildPrimitive): void {
   for (const semantic of prim.listSemantics()) {
     if (p.attributes[semantic]) continue
     const accessor = prim.getAttribute(semantic)!
