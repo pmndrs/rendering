@@ -68,7 +68,7 @@ const server = await startBenchServer({
         try {
           const source = resolveSource(id);
           // Any id may be asked for from the URL, so its folders are allowed now rather than at start-up.
-          vite.config.server.fs.allow.push(...source.allowDirs);
+          vite.config.server.fs.allow.push(...source.allowDirs.map((dir) => dir.replaceAll('\\', '/')));
           const sizes = source.url.split('|').map((url) => gltfSizes(realpathSync(fileFromFsUrl(url))));
           const sum = (key: 'geometryBytes' | 'textureBytes') => sizes.reduce((total, size) => total + size[key], 0);
           return { id, url: source.url, geometryBytes: sum('geometryBytes'), textureBytes: sum('textureBytes') };

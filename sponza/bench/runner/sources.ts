@@ -15,6 +15,11 @@ export const CACHE_BENCH = join(SPONZA_ROOT, '.cache/bench');
 const SOURCE_FILES: Record<string, string> = {
   base: '.cache/source/base/NewSponza_Main_glTF_003.gltf',
   'base-1k': '.cache/source/base-1k/NewSponza_Main_1k.gltf',
+  // Local copies for looking only: Intel's 4K textures at 2K (all 72 at 4K need 6 GB of GPU memory), and links to Intel's add-ons.
+  'base-2k': '.cache/source/base-2k/NewSponza_Main_2k.gltf',
+  'curtains-1k': '.cache/source/curtains-1k/NewSponza_Curtains_1k.gltf',
+  'ivy-1k': '.cache/source/ivy-1k/NewSponza_IvyGrowth_1k.gltf',
+  'trees-1k': '.cache/source/trees-1k/NewSponza_CypressTree_1k.gltf',
   // Output of `node src/build/standard.ts base` (M1). Their `textures` folder is a link to Intel's 1K PNGs.
   'standard-base-plain': 'dist/standard/base/plain/sponza-base.gltf',
   'standard-base-meshopt': 'dist/standard/base/meshopt/sponza-base.gltf',
