@@ -223,6 +223,8 @@ async function texture(file: string, uri: string, at: number, options: { quality
   uris.push(uri)
   return document.createTexture(uri).setURI(uri).setMimeType('image/avif')
 }
+// Which threads are gold sits in the blue channel, which 4:2:0 smears: it left the gold too dull.
+const GOLD = { quality: 50, chromaSubsampling: '4:4:4' }
 const COLOUR = { quality: 50, chromaSubsampling: '4:2:0' }, NORMAL = { quality, chromaSubsampling: '4:4:4' }
 const wrinkles = bake && await texture(sheetMap, 'cloth_wrinkles_Normal.avif', size, NORMAL)
 const intel = JSON.parse(readFileSync(gltfFile, 'utf8')) as {
@@ -233,7 +235,7 @@ const made = new Map<string, Texture>()
 async function intelTexture(index: number | undefined, kind: 'colour' | 'normal' | 'data'): Promise<Texture | null> {
   if (index === undefined) return null
   const uri = decodeURIComponent(intel.images[intel.textures[index].source].uri), stem = uri.split('/').pop()!.replace(/\.png$/, '')
-  if (!made.has(stem)) made.set(stem, await texture(join(source, uri), `${stem}.avif`, kind === 'colour' || (kind === 'normal' && !bake && stem.includes('fabric')) ? 1024 : 512, kind === 'normal' ? NORMAL : COLOUR))
+  if (!made.has(stem)) made.set(stem, await texture(join(source, uri), `${stem}.avif`, kind === 'colour' || (!bake && stem.includes('fabric')) ? 1024 : 512, kind === 'normal' ? NORMAL : kind === 'data' && stem.includes('fabric') ? GOLD : COLOUR))
   return made.get(stem)!
 }
 const materials = new Map<string, Material>()

@@ -1,12 +1,13 @@
 // The trees add-on, small: Intel's one cypress and the fallen sprigs around it.
 //
 //   node src/lowpoly/trees.ts --source <folder of pkg_c_trees_1k> [--textures <folder of pkg_c_trees>]
-//        [--keep 0.5] [--branches 0.006] [--twigs 0.006] [--cutoff 0.4] [--size 512] [--quality 50] [--name trees]
+//        [--keep 0.5] [--branches 0.006] [--twigs 0.006] [--cutoff 0.4] [--shade 0.9,0.75] [--size 512] [--quality 50] [--name trees]
 //
 // --keep      drop sprigs smaller than this share of the largest one. Sizes run evenly from zero up, so
 //             half the size is half the sprigs but only an eighth of the green
 // --branches, --twigs  simplification error in metres    --size  pixels of the colour textures, normal maps get half
 // --cutoff    alpha below this is cut away; from 0.5 on the tree goes bald with distance
+// --shade     darkens the sprigs on the tree and on the ground, to match Intel's brightness
 // --textures  take them from Intel's full-size textures instead of the 1K ones
 //
 // Writes dist/addons/<name>/<name>.gltf. Nearly all of Intel's triangles are 135,457 sprig cards of ten
@@ -14,7 +15,7 @@
 // instances of one sprig and its mirror image (a mirrored instance would turn its faces inside out).
 // Intel blends the sprigs' edges (alphaMode BLEND), which needs sorting that instances cannot have; they
 // are cut out instead (MASK). Their texture is black under the transparent parts, which darkens Intel's
-// tree in three.js; here it is green, as in Intel's own renders. The trunk keeps its bark texture; the
+// tree in three.js; that is kept, as without it the tree was clearly too bright beside Intel's. The trunk keeps its bark texture; the
 // branches are a few centimetres thick and get its mean colour, twigs have a plain colour from Intel.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -95,24 +96,26 @@ for (const node of input.getRoot().listNodes()) {
   }
 }
 
-// 2. The sprig's material: only its own square of the texture, and green under the transparent parts too
-// (nothing then bleeds in at the edges, and flat areas cost nothing).
+// 2. The sprig's material: only its own square of the texture, black under the transparent parts like Intel's.
 const uvs = cards[0][0].uvs
 const range = [0, 1].map((k) => { const x = Array.from(uvs).filter((_, i) => i % 2 === k); return [Math.min(...x), Math.max(...x)] })
 const side = Math.max(...range.map(([a, b]) => b - a)) * 1.02, corner = range.map(([a, b]) => (a + b) / 2 - side / 2)
 const square = (width: number, height: number) => ({ left: Math.round(corner[0] * width), top: Math.round(corner[1] * height), width: Math.round(side * width), height: Math.round(side * height) })
 const file = (stem: string) => join(textures, `${stem}.png`)
 async function cut(stem: string) { const { width, height } = await sharp(file(stem)).metadata(); return sharp(file(stem)).extract(square(width, height)) }
-const green = await (await cut('Cypress_LF01_Spring_BaseColor')).ensureAlpha().resize(size, size, { fit: 'fill' }).raw().toBuffer()
-{
-  const sum = [0, 0, 0]
-  let n = 0
-  for (let i = 0; i < green.length; i += 4) if (green[i + 3] > 200) { n++; for (const k of [0, 1, 2]) sum[k] += green[i + k] }
-  for (let i = 0; i < green.length; i += 4) if (green[i + 3] < 16) for (const k of [0, 1, 2]) green[i + k] = Math.round(sum[k] / n)
-}
-const sprig = document.createMaterial('Sprig').setDoubleSided(true).setAlphaMode('MASK').setAlphaCutoff(Number(option('cutoff', '0.4'))).setMetallicFactor(0).setRoughnessFactor(0.5)
+// Colour and alpha are shrunk apart: sharp would otherwise keep the black out of the edges.
+const shrink = async (image: sharp.Sharp, channels: 3 | 1) => (channels === 3 ? image.removeAlpha() : image.extractChannel(3)).resize(size, size, { fit: 'fill' }).raw().toBuffer()
+const rgb = await shrink(await cut('Cypress_LF01_Spring_BaseColor'), 3), alpha = await shrink(await cut('Cypress_LF01_Spring_BaseColor'), 1)
+const green = Buffer.alloc(size * size * 4)
+for (let i = 0; i < size * size; i++) { for (const k of [0, 1, 2]) green[i * 4 + k] = rgb[i * 3 + k]; green[i * 4 + 3] = alpha[i] }
+const treeSprig = document.createMaterial('Sprig').setDoubleSided(true).setAlphaMode('MASK').setAlphaCutoff(Number(option('cutoff', '0.4'))).setMetallicFactor(0).setRoughnessFactor(0.5)
   .setBaseColorTexture(save('Sprig_BaseColor.avif', await sharp(green, { raw: { width: size, height: size, channels: 4 } }).avif(COLOUR).toBuffer()))
   .setNormalTexture(save('Sprig_Normal.avif', await (await cut('Cypress_LF01_Spring_Normal')).removeAlpha().resize(size / 2, size / 2, { fit: 'fill' }).avif(NORMAL).toBuffer()))
+
+// Blending also lets darker things behind show through, the more so for the sprigs lying on the ground.
+const shade = option('shade', '0.9,0.75').split(',').map(Number)
+const sprigs = [treeSprig, treeSprig.clone().setName('FallenSprig')]
+sprigs.forEach((m, i) => m.setBaseColorFactor([shade[i], shade[i], shade[i], 1]))
 
 // 3. Sprigs as copies of the most typical one.
 const reach = (m: LowMesh) => Math.hypot(...[0, 1, 2].map((k) => m.positions[k] - m.positions[(CARD - 1) * 3 + k]))
@@ -158,7 +161,7 @@ for (const [g, list] of cards.entries()) {
   if (lost > kept.length / 1000) throw new Error('too many sprigs are not the common shape')
   for (const [i, m] of masters.entries()) {
     const node = document.createNode(`${g ? 'fallen' : 'tree'}_sprigs${i ? '_mirrored' : ''}`)
-      .setMesh(document.createMesh(`sprig_${g}${i ? '_mirrored' : ''}`).addPrimitive(primitiveOf({ ...m, uvs: m.uvs.map((v, k) => (v - corner[k % 2]) / side) }, sprig)))
+      .setMesh(document.createMesh(`sprig_${g}${i ? '_mirrored' : ''}`).addPrimitive(primitiveOf({ ...m, uvs: m.uvs.map((v, k) => (v - corner[k % 2]) / side) }, sprigs[g])))
     addCopies(document, node, sortCopies(copies[i]))
     scene.addChild(node)
     stored += m.indices.length / 3
