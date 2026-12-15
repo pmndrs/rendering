@@ -56,6 +56,7 @@ export async function writeAddon(document: Document, imageUris: string[], file: 
   quantizeDocument(document, { ...DEFAULT_WRITE, normalBits: 8 })
   instanced.forEach(foldIntoCopies)
   if (options.packStep) for (const node of instanced) packCopies(node, options.packStep)
+  document.getRoot().getAsset().copyright = 'Intel Corporation, Intel Sponza (2022), CC BY 4.0'
   options.finish?.()
   document.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE })
   document.getRoot().listBuffers().forEach((buffer) => buffer.setURI(`${basename(file, '.gltf')}.bin`))
