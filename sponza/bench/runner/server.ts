@@ -18,7 +18,14 @@ export interface BenchServer {
   close(): Promise<void>;
 }
 
-export async function startBenchServer(options: { allowDirs: string[]; uploadRoot: string }): Promise<BenchServer> {
+export async function startBenchServer(options: {
+  allowDirs: string[];
+  uploadRoot: string;
+  /** Fixed port (the interactive viewer); default 0 = any free port, as the benches use. */
+  port?: number;
+  /** Lets a caller add its own routes before the server starts listening (the viewer's config endpoint). */
+  configure?: (vite: ViteDevServer) => void;
+}): Promise<BenchServer> {
   const basisDir = join(dirname(require.resolve('three')), '../examples/jsm/libs/basis') // three/build/three.cjs -> three/examples;
   const server: ViteDevServer = await createServer({
     root: join(SPONZA_ROOT, 'bench/pages'),
@@ -29,7 +36,7 @@ export async function startBenchServer(options: { allowDirs: string[]; uploadRoo
     // would restart the page while it is rendering. three is served as plain ES modules instead.
     optimizeDeps: { noDiscovery: true, include: [] },
     server: {
-      port: 0,
+      port: options.port ?? 0,
       host: '127.0.0.1',
       hmr: false,
       watch: null,
@@ -39,6 +46,8 @@ export async function startBenchServer(options: { allowDirs: string[]; uploadRoo
       {
         name: 'sponza-bench',
         configureServer(vite) {
+          // Before Vite's own middlewares, so a caller's route is not swallowed by the page fallback.
+          options.configure?.(vite);
           // /__basis/<file>: the KTX2 transcoder (three's own copy).
           vite.middlewares.use('/__basis', (req, res, next) => {
             const name = (req.url ?? '').split('?')[0].replace(/^\//, '');
@@ -47,6 +56,24 @@ export async function startBenchServer(options: { allowDirs: string[]; uploadRoo
               res.setHeader('Content-Type', name.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
               res.end(readFileSync(join(basisDir, name)));
             }, next);
+          });
+          // POST /__upload-f32/<dir>/<name>.f32  body = raw float32 bytes, written as is (the trace bench turns them
+          // into PFM files; linear HDR does not fit the PNG upload below).
+          vite.middlewares.use('/__upload-f32', (req, res) => {
+            const url = new URL(req.url ?? '', 'http://localhost');
+            const target = resolve(options.uploadRoot, decodeURIComponent(url.pathname).replace(/^\//, ''));
+            if (!target.startsWith(resolve(options.uploadRoot) + '/') || !target.endsWith('.f32')) {
+              res.statusCode = 400;
+              res.end('bad path');
+              return;
+            }
+            const chunks: Buffer[] = [];
+            req.on('data', (chunk: Buffer) => chunks.push(chunk));
+            req.on('end', () => {
+              mkdirSync(dirname(target), { recursive: true });
+              writeFileSync(target, Buffer.concat(chunks));
+              res.end('ok');
+            });
           });
           // POST /__upload/<dir>/<name>.png?w=&h=  body = raw RGBA8, row 0 = top.
           vite.middlewares.use('/__upload', (req, res) => {

@@ -34,6 +34,7 @@ export interface GltfNode {
   rotation?: number[]
   scale?: number[]
   extensions?: { KHR_lights_punctual?: { light: number }; [name: string]: unknown }
+  extras?: Record<string, unknown>
 }
 
 export interface GltfCamera {

@@ -2,6 +2,10 @@
 //
 //   node src/build/standard.ts base [--out dist/standard/base] [--uv1 keep|drop]
 //   node src/build/standard.ts base --snap [--decisions data/snap.decisions.base.json] [--out dist/lite-geometry/base]
+//   ... [--repairs repair|intel]
+//
+// --repairs (default repair): the geometry fixes of src/build/repairs.ts (a cap that closes the light
+// leak at the east door), listed in report.json. `intel` adds nothing: Intel's geometry as it is.
 //
 // --snap (opt-in, the input for the Lite tier, not Standard): near-copies chosen in
 // data/snap.base.json and data/snap.decisions.base.json are drawn as instances of their master
@@ -24,7 +28,8 @@ import { loadSource } from './load.ts'
 import { clampRoundingOvershoots } from './materials.ts'
 import { QUANTIZATION } from './quantize.ts'
 import { readDecisions } from '../snap/decisions.ts'
-import { compareSnapped, compareVariants, compareWithSource, type RoundtripResult, type SnappedPieceCheck, type VariantComparison } from './roundtrip.ts'
+import { applyRepairs, type RepairMode, type RepairReport } from './repairs.ts'
+import { compareRepair, compareSnapped, compareVariants, compareWithSource, type RepairCheck, type RoundtripResult, type SnappedPieceCheck, type VariantComparison } from './roundtrip.ts'
 import { resolveSnaps, type AppliedSnap, type SnapFile, type SnapResolution } from './snap-apply.ts'
 import { JUDGE_BAND_TOP, perpendicularTangents, regenerateTangents, regenerationAction, REGENERATE_BELOW, tangentShape, type RegenResult, type TangentMode } from './tangent-regen.ts'
 import { measureAgreement, POOR_AGREEMENT, repairPrimitiveTangents, type TangentAgreement, type TangentDecision } from './tangents.ts'
@@ -46,6 +51,8 @@ export interface StandardOptions {
   tangents?: TangentMode
   /** Skip the validator (unit tests that only need the geometry). */
   validate?: boolean
+  /** `repair` (default): add the geometry fixes of src/build/repairs.ts. `intel`: add nothing. */
+  repairs?: RepairMode
   /** Opt-in near-copy snap (Lite geometry): path of the decisions file. Requires uv1 'drop'. */
   snap?: { decisions: string }
   log?: (line: string) => void
@@ -83,7 +90,7 @@ interface VariantReport {
 
 export interface StandardReport {
   source: { file: string; gltfSha256: string; binBytes: number; meshes: number; primitives: number; nodes: number; triangles: number; validation?: ValidationSummary }
-  options: { uv1: Uv1Mode; tangents: TangentMode }
+  options: { uv1: Uv1Mode; tangents: TangentMode; repairs: RepairMode }
   steps: {
     tangents: {
       counts: Record<TangentDecision['status'], number>
@@ -131,6 +138,8 @@ export interface StandardReport {
     }
     uvOutliers: (UvOutlierReport & { mesh: string; applied: boolean })[]
     materials: ReturnType<typeof clampRoundingOvershoots>
+    /** Geometry we added to fix defects in Intel's scene, and each addition read back from both files. */
+    repairs: RepairReport & { plain: RepairCheck[]; meshopt: RepairCheck[] }
   }
   geometryBytes: { source: number; plain: number; meshopt: number }
   plain: VariantReport
@@ -141,6 +150,15 @@ export interface StandardReport {
   outputSources: { sourceMesh: number; sourcePrimitive: number }[][]
   /** Only with --snap. */
   snap?: SnapReport
+}
+
+/**
+ * Lets the event loop run between long synchronous steps. Without it a test worker that runs the
+ * build cannot answer its runner for minutes under load, and vitest reports
+ * "Timeout calling onTaskUpdate" (a 60 s RPC limit) although every test passes.
+ */
+function yieldToEventLoop(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve))
 }
 
 function sha256(path: string): string {
@@ -189,6 +207,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   const sourceCounts = { meshes: source.meshes.length, primitives: 0, triangles: 0, nodes: json.nodes!.length }
   for (const mesh of source.meshes) for (const p of mesh.primitives) { sourceCounts.primitives++; sourceCounts.triangles += p.indices.length / 3 }
 
+  await yieldToEventLoop()
   // 1. Tangents, measured on each primitive under its own node.
   const tangentRows: (TangentDecision & { node: string; sourceMesh: number; primitive: number })[] = []
   source.meshes.forEach((mesh, m) => mesh.primitives.forEach((p) => {
@@ -210,6 +229,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
     if (report) uvOutliers.push({ ...report, mesh: mesh.name, applied: applyUvShift(p, report) })
   }))
 
+  await yieldToEventLoop()
   // 1b. Tangent regeneration, on every source primitive in its own (mesh) space. An instance copy is
   // later drawn with its prototype's primitive, so whatever the prototype gets here, all copies share.
   const tangentMode = options.tangents ?? 'repair'
@@ -225,6 +245,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
     }
   }
 
+  await yieldToEventLoop()
   // 6. Materials: only the one rounding overshoot the validator rejects.
   const materials = structuredClone(json.materials ?? [])
   const materialChanges = clampRoundingOvershoots(materials)
@@ -251,6 +272,12 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
     generator: `@pmndrs/sponza-build Standard tier (src/build/standard.ts) from Intel's ${sourceEntry.gltf} (${json.asset?.generator ?? 'unknown exporter'})`,
     copyright: loadRegister().attribution,
   })
+  await yieldToEventLoop()
+
+  // 9. Repairs: geometry added on purpose (one node each), after instancing so nothing else sees it.
+  const repairMode = options.repairs ?? 'repair'
+  const repairs = applyRepairs(scene, source, repairMode)
+  if (repairs.applied.length) log(`repairs: ${repairs.applied.map((r) => `${r.id} (+${r.trianglesAdded} triangles)`).join(', ')}`)
 
   // Tangent agreement where each source primitive is finally drawn (instances draw the prototype's).
   const drawn = new Map<string, { agreement: TangentAgreement; shape: ReturnType<typeof tangentShape> }>()
@@ -274,6 +301,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   const plainDir = join(out, 'plain'), meshoptDir = join(out, 'meshopt')
   rmSync(plainDir, { recursive: true, force: true })
   rmSync(meshoptDir, { recursive: true, force: true })
+  await yieldToEventLoop()
   log('writing plain')
   const plain = writePlain(scene, plainDir, OUTPUT_NAME)
   linkTextures(plainDir)
@@ -283,7 +311,9 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
 
   // Round trip: read the written files back and compare with a fresh, untouched read of the source.
   log('comparing with the source')
+  await yieldToEventLoop()
   const pristine: SourceScene = loadSource(gltfPath)
+  await yieldToEventLoop()
   const io = await createIo()
   // Plain: only instancing may move anything, so the UV limit is the instance data's own (1e-5).
   // Instanced parts are drawn with their prototype's vertices, which instance detection accepted
@@ -304,8 +334,15 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
   // left out of the per-vertex pairing, but still count for coverage and triangle counts.
   const pieceKey = (entry: OutputScene['partMap'][number]) => `${source.meshes[entry.sourceMesh].name}#${entry.sourcePrimitive}`
   const snappedPart = snapResolution ? (entry: OutputScene['partMap'][number]) => snapResolution!.snappedPieces.has(pieceKey(entry)) : undefined
+  await yieldToEventLoop()
   const plainRoundtrip = compareWithSource(pristine, plainDoc, scene.partMap, plainTolerance, snappedPart)
+  await yieldToEventLoop()
   const meshoptRoundtrip = compareWithSource(pristine, meshoptDoc, scene.partMap, meshoptTolerance, snappedPart)
+  await yieldToEventLoop()
+  // What the repairs added, read back: f32 rounding in plain, position quantization in meshopt.
+  const repairChecks = (document: typeof plainDoc, tolerance: number) => repairs.applied.map((r) =>
+    compareRepair(document, { node: r.node, positions: r.rim.flat(), triangles: r.trianglesAdded, material: r.material }, tolerance))
+  const repairReport = { ...repairs, plain: repairChecks(plainDoc, 1e-5), meshopt: repairChecks(meshoptDoc, QUANTIZATION.positionTolerance) }
   let snapReport: SnapReport | undefined
   if (snapResolution) {
     log('checking snapped parts against the drawn master surface')
@@ -333,6 +370,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
       trianglesByClass, plain: plainSnapped, meshopt: meshoptSnapped, perEntry,
     }
   }
+  await yieldToEventLoop()
   // What compression alone did, tangents included: meshopt against plain, node by node.
   const versusPlain = compareVariants(plainDoc, meshoptDoc, {
     position: QUANTIZATION.positionTolerance,
@@ -382,7 +420,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
 
   return {
     source: { file: sourceEntry.gltf, gltfSha256, binBytes: source.binBytes, ...sourceCounts, validation: validation.source },
-    options: { uv1: options.uv1, tangents: tangentMode },
+    options: { uv1: options.uv1, tangents: tangentMode, repairs: repairMode },
     steps: {
       tangents: {
         counts: statusCounts,
@@ -407,6 +445,7 @@ export async function buildStandard(options: StandardOptions): Promise<StandardR
       },
       uvOutliers,
       materials: materialChanges,
+      repairs: repairReport,
     },
     geometryBytes: { source: source.binBytes, plain: plain.binBytes, meshopt: meshopt.binBytes },
     plain: { gltf: relative(PACKAGE_ROOT, plain.gltfPath), gltfBytes: plain.gltfBytes, binBytes: plain.binBytes, ...sceneCounts, roundtrip: plainRoundtrip, validation: validation.plain },
@@ -451,6 +490,15 @@ export function summarise(report: StandardReport): string {
   lines.push(`Instancing: ${i.meshInstances} whole-mesh copies, ${i.primitiveInstances} single-part copies, ${i.outputMeshes} output meshes; skipped ${JSON.stringify(i.skipped)}`)
   for (const o of report.steps.uvOutliers) lines.push(`UV0 outlier: ${o.mesh} primitive ${o.primitive}: ${o.vertices.length} vertices, ${o.triangles.length} triangles, ${o.applied ? 'shifted' : 'left as is'} (${o.reason})`)
   for (const m of report.steps.materials) lines.push(`Material: ${m.material} ${m.path} ${m.from} -> ${m.to}`)
+  const rp = report.steps.repairs
+  lines.push(`Repairs (--repairs ${rp.mode}): ${rp.applied.length} applied, +${rp.trianglesAdded} triangles in ${rp.primitivesAdded} added primitives`)
+  for (const a of rp.applied) {
+    lines.push(`  ${a.id}: node ${a.node}, ${a.trianglesAdded} triangles, ${a.verticesAdded} vertices, material ${a.material}, ${a.rim.length}-vertex rim of ${a.piece} at ${a.plane.axis} = ${a.plane.at.toFixed(4)}`)
+    lines.push(`    doorway cells (${a.seeThrough.stepMm} mm) a ray along ${a.plane.axis} passes without a hit: before ${a.seeThrough.before}, after ${a.seeThrough.after}`)
+  }
+  for (const [name, list] of [['plain', rp.plain], ['meshopt', rp.meshopt]] as const) {
+    for (const c of list) lines.push(`    ${name} read back: ${c.pass ? 'ok' : 'FAIL'} ${c.node}: ${c.triangles} triangles, vertex ${(c.maxVertexDistance * 1000).toFixed(4)} mm, material ${c.materialSame ? 'same' : 'DIFFERENT'}, bad tangents ${c.badTangents}`)
+  }
   for (const [name, variant] of [['plain', report.plain], ['meshopt', report.meshopt]] as const) {
     lines.push(`${name}: ${variant.drawnTriangles} triangles drawn (${variant.storedTriangles} stored), ${variant.drawnPrimitives} primitives drawn (${variant.storedPrimitives} stored), ${variant.meshes} meshes, ${variant.nodes} nodes, .bin ${mb(variant.binBytes)}, .gltf ${mb(variant.gltfBytes)}`)
     lines.push(`  round trip: ${r(variant.roundtrip)}`)
@@ -481,7 +529,7 @@ export function summarise(report: StandardReport): string {
 async function main(): Promise<void> {
   const args = process.argv.slice(2)
   const sourceId = args[0]
-  if (sourceId !== 'base') throw new Error('Usage: node src/build/standard.ts base [--out dist/standard/base] [--uv1 keep|drop] [--tangents repair|intel] [--snap [--decisions <json>]]')
+  if (sourceId !== 'base') throw new Error('Usage: node src/build/standard.ts base [--out dist/standard/base] [--uv1 keep|drop] [--tangents repair|intel] [--repairs repair|intel] [--snap [--decisions <json>]]')
   const option = (name: string) => {
     const i = args.indexOf(`--${name}`)
     return i >= 0 ? args[i + 1] : undefined
@@ -495,9 +543,11 @@ async function main(): Promise<void> {
   const out = option('out') ?? join(PACKAGE_ROOT, 'dist', snap ? 'lite-geometry' : 'standard', 'base')
   const tangents = (option('tangents') ?? 'repair') as TangentMode
   if (tangents !== 'repair' && tangents !== 'intel') throw new Error('--tangents must be repair or intel')
+  const repairs = (option('repairs') ?? 'repair') as RepairMode
+  if (repairs !== 'repair' && repairs !== 'intel') throw new Error('--repairs must be repair or intel')
   const started = Date.now()
   const decisions = option('decisions') ?? join(PACKAGE_ROOT, 'data', 'snap.decisions.base.json')
-  const report = await buildStandard({ source: 'base', out, uv1, tangents, ...(snap ? { snap: { decisions } } : {}), log: (line) => console.log(`[${((Date.now() - started) / 1000).toFixed(1)} s] ${line}`) })
+  const report = await buildStandard({ source: 'base', out, uv1, tangents, repairs, ...(snap ? { snap: { decisions } } : {}), log: (line) => console.log(`[${((Date.now() - started) / 1000).toFixed(1)} s] ${line}`) })
   writeFileSync(join(resolve(out), 'report.json'), JSON.stringify(report, null, 1))
   console.log(summarise(report))
   console.log(`report: ${join(resolve(out), 'report.json')}`)

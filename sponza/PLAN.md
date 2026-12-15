@@ -37,6 +37,12 @@ Measured from Intel's files (`sponza/src/inspect`, 2026-12-11):
 - No web-ready copy of Intel's Sponza was found anywhere (GitHub, Sketchfab, web search; not exhaustive).
 - three.js r187 loads KTX2, WebP, AVIF and both meshopt extensions.
 - GitHub release downloads send no cross-origin header: fine for scripts, not for a browser `fetch`. jsDelivr serves npm packages up to 150 MB by default.
+- **Mesh optimization study (2026-12-14, `node src/optimize/cli.ts base`, results in `data/optimize.base.json`):** Intel's meshes are already clean. Exact cleanup removes 30 degenerate triangles, 4 vertices and no duplicate triangles, and saves nothing measurable. Tolerant welding saves 0.04 MB and moves sparkle at door edges: not used. Regenerating tangents after welding renders no better. No cleanup step gave a quality gain.
+- **Normals and tangents at 8 bits:** geometry 46.0 -> 35.1 MB. Raster SSIM >= 0.99957 over 6 whole views and 19 close views under grazing light; traced shading normals differ by 0.05-0.08 degrees on average. Two traced views flagged one dark block each just past the 64-sample noise threshold; not rerun at 256 samples. Candidate default for Standard (not decided).
+- **Simplification (meshoptimizer, attribute-aware, borders locked):** 0.5 mm gives 2.57M triangles / 33.6 MB at whole-scene SSIM 0.991 and close-up SSIM about 0.95; 2 mm with strict weights 2.07M / 28.0 MB; 2 mm 1.21M / 17.6 MB at SSIM 0.973; 1 cm 0.35M / 6.5 MB (not rendered). Traced at 64 samples the lighting stays inside the noise floor, but 1-8% of pixels have a shading normal turned by over 2 degrees. Lite only. Without border locking about 24,000 edges between parts open or change.
+- **Texture format study (M2, 2026-12-14, `node src/textures/cli.ts base`, results in `data/textures.base.json`, 1K set only, Apple M5 Pro):** normal maps decide it; every lossy codec at ordinary settings gives a 99th-percentile normal error of 34-39 degrees, so normals get their own settings. Mixed recipes (textures MB / GPU MB / worst SSIM default, grazing, close): AVIF mixed 32.3 / 403 / 0.992, 0.991, 0.984; WebP mixed 49.9 / 403 / 0.991, 0.989, 0.981; AVIF through GPUTex 32.3 / 101 / 0.989, 0.987, 0.974 (398 ms runtime encode of 72 textures on this GPU); KTX2 UASTC 87.2 / 101 / 0.989, 0.991, 0.985; KTX2 mixed (ETC1S colour, UASTC normals) 62.3 / 84 / 0.979, 0.978, 0.955; KTX2 ETC1S 12.6 / 51 / 0.923, 0.934, 0.839. Not measured: Windows BC7 path, CPU decode time, 2K and 4K sets, mip quality. Default not chosen yet.
+- **Light leak at the east door (fixed, our repair):** `wood_door`'s leaf and backing are 12-20 mm smaller than its frame, and the doorway tunnel through the outer shell was open to the sky, so a traced render showed a sky-coloured outline around the door. `src/build/repairs.ts` caps the tunnel's outer end (5 triangles, node `repair__east-door-doorway-cap`, shell material; none of Intel's vertices move). On by default and listed in `report.json`; `--repairs intel` leaves Intel's geometry unchanged and gives the earlier bytes back. No other door leaks (25 doors and arches ray-scanned). Standard's meshopt `.bin` sha256 now starts `e9df77a9ec14af0d`. The mesh and texture study variants were built before this repair.
+- The pmndrs path tracer ignores a file's TANGENT (it builds the normal-map frame per triangle from the UVs), so the traced bench cannot test tangents; the grazing-light raster views remain the test for the tangent repair.
 
 ## What we publish
 
@@ -81,13 +87,14 @@ Three tiers of the base scene, each with the same add-ons as separate files.
 | **M6** | Lite, hand finish | flagged meshes redone with Toolbag, Houdini or Blender; authored files stored; bench passes |
 | **M7** | Publish | `@pmndrs/sponza` on npm, Reference in a release, comparison page live, write-up of the process, pmndrs/gi example X3 switched over |
 
-M2 and M4 can run beside M1. M5 needs M4. Asking Intel to confirm the licence reading happens now and blocks nothing.
+M2 and M4 can run beside M1. M5 needs M4. The licence is treated as CC BY 4.0 (decided 2026-12-14, see the open questions); Intel is not being asked.
 
 ## Tests and benches
 
 - **Unit tests** (`pnpm test`, no GPU): source checksums, known counts per package, instance detection on made-up meshes, manifest shape.
 - **Output checks:** glTF validator; triangle and vertex counts against the source; tangents present and unit length; every position within a stated distance of the source (zero for Standard and Reference before quantisation, stated bound after).
 - **Comparison bench** (`sponza/bench/compare`): headless Chrome, three.js, the six Intel cameras, same lights and exposure for both sides. Reports mean and worst difference per view and saves the images.
+- **Traced bench** (`sponza/bench/trace`): `@pmndrs/pathtracer`, same cameras, sun and sky, fixed seed. Renders A at two seeds and B at one, so every difference is reported against the noise floor; also compares the shading-normal image. About 12 s per 64-sample view of the full scene on an M5 Pro. `node bench/trace/break.ts` writes deliberately broken copies the bench must flag.
 - **Load bench** (`sponza/bench/load`): download bytes, time to first frame, estimated GPU memory, draw calls and triangles.
 - The Mac's GPU is shared with other projects' agents: benches take the shared lock (`/tmp/rt-gpu.lock`) and timings are quoted only from quiet runs.
 
@@ -98,8 +105,27 @@ M2 and M4 can run beside M1. M5 needs M4. Asking Intel to confirm the licence re
 - **Opus agents:** the harder analysis (instance detection, simplification and bake quality).
 - Agents work in separate folders, never commit, and report what they ran and what they did not verify.
 
+## Stacked size study (2026-12-14, `node src/budget/cli.ts base`, `data/budget.base.json`)
+
+Geometry MB with meshopt / total with AVIF mixed / worst close-view SSIM under grazing light, against the repaired Standard:
+
+- Standard: 46.0 / 78.9 / 1
+- 8-bit normals, no second UV set: 29.7 / 62.5 / 0.997
+- the same without TANGENT: 25.5 / 58.2 / 0.996 (TANGENT costs 4.2 MB at 8 bits; second UV set 5.4 MB)
+- snap build, 8-bit, no second UV set, no TANGENT: 18.5 / 51.1 / 0.982 (the loss is the snap, not the tangents)
+- the same plus 0.5 mm simplification: 14.4 / 47.0 / 0.969 (texture slides on column shafts; one traced block off by 10.3%, cause not found)
+
+Textures are now the larger half. Not rendered, sums of single-file encodes: normal maps at 512 take the set from 32.3 to 16.6 MB but the mean normal error goes from 1.3 to 8.0 degrees; two-channel normals save 3.2 MB and need a loader hook; single-channel roughness saves nothing.
+
+## Scripted bake test (2026-12-15, `node src/bake/cli.ts base --uv-check`, `data/bake.base.json`)
+
+- UV check of the five biggest groups: no part can be baked into its existing normal map. Most need new UVs (tiling maps, UVs outside 0-1, overlaps); the rest share their map with other parts. So an ultra-light tier needs a new unwrap per master: the Marmoset / Blender step.
+- Test on five second-floor capital masters (16 instances), each given its own baked copy of the map, simplified at 1 cm: 38-50 thousand triangles each down to about 1,400. The bake brings back the carved shading (close views SSIM 0.90-0.93 against 0.87-0.92 without it); the outline of volutes and leaves goes polygonal and no bake fixes that. Net size is worse: geometry -1.4 MB, five new maps +3.0 MB. One baked map per shared master, or one atlas, would be needed for it to pay.
+- Our own CPU baker (`src/bake`) uses the per-triangle UV frame (no TANGENT). Viewer rows: `budget-lite-nobake-test`, `budget-lite-bake-test`.
+
 ## Open questions
 
-1. Intel's extra licence line ("personal and educational use, limited commercial use for marketing and print"): ask for confirmation, go ahead with credit meanwhile.
+1. Intel's extra licence line ("personal and educational use, limited commercial use for marketing and print"): decided 2026-12-14 (Dennis): treat the package as CC BY 4.0 and credit Intel; no email to Intel. We still quote their extra line verbatim in the README so users can judge it.
 2. One npm package with every tier, or one per tier? jsDelivr's 150 MB default suggests one per tier plus add-ons.
-3. Is AVIF the default download, with KTX2 as the alternative? M2 decides.
+3. Texture default: decided 2026-12-14 (Dennis): AVIF mixed is Standard's default set. The package offers other sets beside it (KTX2, source PNG, others as needed), chosen by the user.
+4. Size target: 80 MB is too much for web demos (Dennis, 2026-12-14); be aggressive. In AVIF mixed the colour maps are 3.2 MB, normal maps 19.5 MB and metal-roughness 9.5 MB, so normal maps and geometry are where the bytes are. The stacked size study (`src/budget`) measures the levers together.

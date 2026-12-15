@@ -1,0 +1,1200 @@
+{
+ "generated": "2026-12-15T00:55:47.996Z",
+ "note": "Times are wall-clock on a shared Mac. See src/textures/summary.ts for the GPU targets.",
+ "variants": [
+  {
+   "variant": "png-source",
+   "description": "Intel's 1K PNGs exactly as shipped (the baseline).",
+   "textureCount": 72,
+   "textureBytes": 141080791,
+   "totalDownloadBytes": 187748756,
+   "encodeSeconds": 1.001,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 44644443,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 2202119,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 54596160,
+     "meanAngleDeg": 3.926714603942952e-7,
+     "worstP99Deg": 0.0000017075473124350538,
+     "worstMaxDeg": 0.0000020913098524033558
+    },
+    "data": {
+     "count": 24,
+     "bytes": 39638069,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    }
+   },
+   "worstColorPsnrDb": 100,
+   "worstColorSsim": 1,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 1038,
+     "wallMsToFirstFrame": 1245,
+     "totalBytes": 187748756,
+     "imageBytes": 141080791,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-14T23:47:34.206Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 1,
+     "worstPsnrDb": 100,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 1,
+     "worstPsnrDb": 100,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 1,
+     "worstPsnrDb": 100,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "png-optimized",
+   "description": "The same pixels, re-deflated at the top level; the opaque alpha channel of metallic-roughness maps dropped.",
+   "textureCount": 72,
+   "textureBytes": 121825658,
+   "totalDownloadBytes": 168493626,
+   "encodeSeconds": 18.99,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 38941543,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 1968799,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 47700334,
+     "meanAngleDeg": 3.926714603942952e-7,
+     "worstP99Deg": 0.0000017075473124350538,
+     "worstMaxDeg": 0.0000020913098524033558
+    },
+    "data": {
+     "count": 24,
+     "bytes": 33214982,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    }
+   },
+   "worstColorPsnrDb": 100,
+   "worstColorSsim": 1,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 616,
+     "wallMsToFirstFrame": 755,
+     "totalBytes": 168493626,
+     "imageBytes": 121825658,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:54:18.721Z",
+     "note": "texture study, wall-clock on a shared machine"
+    }
+   }
+  },
+  {
+   "variant": "webp-q90",
+   "description": "WebP lossy quality 90, every kind.",
+   "textureCount": 72,
+   "textureBytes": 27004634,
+   "totalDownloadBytes": 73675371,
+   "encodeSeconds": 40.98,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 6184344,
+     "worstPsnrDb": 33.26660612421837,
+     "worstSsim": 0.9622547223302331
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 778400,
+     "worstPsnrDb": 46.738364717057266,
+     "worstSsim": 0.9942322620677753
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 9893836,
+     "meanAngleDeg": 5.640510374620565,
+     "worstP99Deg": 36.6727294921875,
+     "worstMaxDeg": 170.7784423828125
+    },
+    "data": {
+     "count": 24,
+     "bytes": 10148054,
+     "worstPsnrDb": 26.590753676532767,
+     "worstSsim": 0.7414259607901424
+    }
+   },
+   "worstColorPsnrDb": 33.26660612421837,
+   "worstColorSsim": 0.9622547223302331,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 592,
+     "wallMsToFirstFrame": 767,
+     "totalBytes": 73675371,
+     "imageBytes": 27004634,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:26:58.679Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9876233115126,
+     "worstPsnrDb": 42.77730281857142,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9814452616227125,
+     "worstPsnrDb": 38.53223092572423,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9330989404345308,
+     "worstPsnrDb": 31.70576257581618,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "webp-q75",
+   "description": "WebP lossy quality 75, every kind.",
+   "textureCount": 72,
+   "textureBytes": 13574140,
+   "totalDownloadBytes": 60244877,
+   "encodeSeconds": 39.377,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 2525070,
+     "worstPsnrDb": 30.45732272583676,
+     "worstSsim": 0.8749274408743147
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 718260,
+     "worstPsnrDb": 43.30827399247142,
+     "worstSsim": 0.9871604673659352
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 5096904,
+     "meanAngleDeg": 6.597798469522464,
+     "worstP99Deg": 37.561729431152344,
+     "worstMaxDeg": 170.34861755371094
+    },
+    "data": {
+     "count": 24,
+     "bytes": 5233906,
+     "worstPsnrDb": 25.940853612635042,
+     "worstSsim": 0.7045154063298835
+    }
+   },
+   "worstColorPsnrDb": 30.45732272583676,
+   "worstColorSsim": 0.8749274408743147,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 520,
+     "wallMsToFirstFrame": 690,
+     "totalBytes": 60244877,
+     "imageBytes": 13574140,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:45:05.926Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9695678965476343,
+     "worstPsnrDb": 39.749683951361924,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9702336714078279,
+     "worstPsnrDb": 37.56600163476982,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.8971350194891342,
+     "worstPsnrDb": 30.036177763021378,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "webp-q60",
+   "description": "WebP lossy quality 60, every kind.",
+   "textureCount": 72,
+   "textureBytes": 10830546,
+   "totalDownloadBytes": 57501283,
+   "encodeSeconds": 42.239,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 1926382,
+     "worstPsnrDb": 29.787837181400132,
+     "worstSsim": 0.8443677330340581
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 711424,
+     "worstPsnrDb": 42.57468540441755,
+     "worstSsim": 0.985069526442193
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 4016574,
+     "meanAngleDeg": 7.003401443728808,
+     "worstP99Deg": 38.1281623840332,
+     "worstMaxDeg": 174.3840789794922
+    },
+    "data": {
+     "count": 24,
+     "bytes": 4176166,
+     "worstPsnrDb": 25.545652586052164,
+     "worstSsim": 0.6840272793886301
+    }
+   },
+   "worstColorPsnrDb": 29.787837181400132,
+   "worstColorSsim": 0.8443677330340581,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 583,
+     "wallMsToFirstFrame": 756,
+     "totalBytes": 57501283,
+     "imageBytes": 10830546,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:28:17.026Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9594718999518559,
+     "worstPsnrDb": 38.67517805111518,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9617168595762616,
+     "worstPsnrDb": 37.123090231570416,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.8778973917810299,
+     "worstPsnrDb": 29.390786403151825,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "webp-lossless",
+   "description": "WebP lossless, every kind.",
+   "textureCount": 72,
+   "textureBytes": 98206122,
+   "totalDownloadBytes": 144876864,
+   "encodeSeconds": 74.754,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 26209746,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 1483504,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 44581406,
+     "meanAngleDeg": 3.926714603942952e-7,
+     "worstP99Deg": 0.0000017075473124350538,
+     "worstMaxDeg": 0.0000020913098524033558
+    },
+    "data": {
+     "count": 24,
+     "bytes": 25931466,
+     "worstPsnrDb": 100,
+     "worstSsim": 1
+    }
+   },
+   "worstColorPsnrDb": 100,
+   "worstColorSsim": 1,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 598,
+     "wallMsToFirstFrame": 821,
+     "totalBytes": 144876864,
+     "imageBytes": 98206122,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:54:08.881Z",
+     "note": "texture study, wall-clock on a shared machine"
+    }
+   }
+  },
+  {
+   "variant": "webp-mixed",
+   "description": "WebP: colour lossy 80, metallic-roughness lossy 90, normals near-lossless 80.",
+   "textureCount": 72,
+   "textureBytes": 49870152,
+   "totalDownloadBytes": 96540891,
+   "encodeSeconds": 65.594,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 3325166,
+     "worstPsnrDb": 31.362370809338934,
+     "worstSsim": 0.9054486476578617
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 729306,
+     "worstPsnrDb": 44.08062159015201,
+     "worstSsim": 0.9891980172753878
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 35667626,
+     "meanAngleDeg": 0.3885400353324501,
+     "worstP99Deg": 0.9161221385002136,
+     "worstMaxDeg": 28.86554718017578
+    },
+    "data": {
+     "count": 24,
+     "bytes": 10148054,
+     "worstPsnrDb": 26.590753676532767,
+     "worstSsim": 0.7414259607901424
+    }
+   },
+   "worstColorPsnrDb": 31.362370809338934,
+   "worstColorSsim": 0.9054486476578617,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 556,
+     "wallMsToFirstFrame": 728,
+     "totalBytes": 96540891,
+     "imageBytes": 49870152,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:23:49.334Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9907646873141029,
+     "worstPsnrDb": 44.748199731759435,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9891921860558497,
+     "worstPsnrDb": 43.91652589596263,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9805522680601676,
+     "worstPsnrDb": 38.56868318586156,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "avif-q75",
+   "description": "AVIF quality 75, 4:2:0, every kind.",
+   "textureCount": 72,
+   "textureBytes": 18579996,
+   "totalDownloadBytes": 65250733,
+   "encodeSeconds": 17.147,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 4741293,
+     "worstPsnrDb": 32.412607277470904,
+     "worstSsim": 0.9514741236917326
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 412692,
+     "worstPsnrDb": 45.38017969678908,
+     "worstSsim": 0.9916367586226889
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 7545187,
+     "meanAngleDeg": 5.626330002950235,
+     "worstP99Deg": 33.96411895751953,
+     "worstMaxDeg": 178.119873046875
+    },
+    "data": {
+     "count": 24,
+     "bytes": 5880824,
+     "worstPsnrDb": 26.254891659901872,
+     "worstSsim": 0.7203583395055091
+    }
+   },
+   "worstColorPsnrDb": 32.412607277470904,
+   "worstColorSsim": 0.9514741236917326,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 538,
+     "wallMsToFirstFrame": 701,
+     "totalBytes": 65250733,
+     "imageBytes": 18579996,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:39:34.841Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9838267752347298,
+     "worstPsnrDb": 41.80592349483328,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9799031954991962,
+     "worstPsnrDb": 38.94504343684381,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9295337188988932,
+     "worstPsnrDb": 30.81762976950668,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "avif-q60",
+   "description": "AVIF quality 60, 4:2:0, every kind.",
+   "textureCount": 72,
+   "textureBytes": 12140144,
+   "totalDownloadBytes": 58810881,
+   "encodeSeconds": 13.266,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 2954762,
+     "worstPsnrDb": 30.89176645388875,
+     "worstSsim": 0.9054377066465884
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 312402,
+     "worstPsnrDb": 42.93360978904738,
+     "worstSsim": 0.9850574085320839
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 5046223,
+     "meanAngleDeg": 6.194531420690825,
+     "worstP99Deg": 34.52086639404297,
+     "worstMaxDeg": 175.06825256347656
+    },
+    "data": {
+     "count": 24,
+     "bytes": 3826757,
+     "worstPsnrDb": 25.974845731873163,
+     "worstSsim": 0.6742571388800943
+    }
+   },
+   "worstColorPsnrDb": 30.89176645388875,
+   "worstColorSsim": 0.9054377066465884,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 618,
+     "wallMsToFirstFrame": 808,
+     "totalBytes": 58810881,
+     "imageBytes": 12140144,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:29:37.634Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9753558001757319,
+     "worstPsnrDb": 40.26484532149479,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9757077195522723,
+     "worstPsnrDb": 38.42580669765477,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9103982969303824,
+     "worstPsnrDb": 30.20177664410379,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "avif-q45",
+   "description": "AVIF quality 45, 4:2:0, every kind.",
+   "textureCount": 72,
+   "textureBytes": 5092913,
+   "totalDownloadBytes": 51763650,
+   "encodeSeconds": 9.707,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 1186889,
+     "worstPsnrDb": 29.026131221207883,
+     "worstSsim": 0.807345596308328
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 199304,
+     "worstPsnrDb": 39.769258543618896,
+     "worstSsim": 0.9701522684862609
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 2102158,
+     "meanAngleDeg": 7.530811993182087,
+     "worstP99Deg": 37.34779357910156,
+     "worstMaxDeg": 177.1903839111328
+    },
+    "data": {
+     "count": 24,
+     "bytes": 1604562,
+     "worstPsnrDb": 25.15387047377296,
+     "worstSsim": 0.5580176746255823
+    }
+   },
+   "worstColorPsnrDb": 29.026131221207883,
+   "worstColorSsim": 0.807345596308328,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 574,
+     "wallMsToFirstFrame": 747,
+     "totalBytes": 51763650,
+     "imageBytes": 5092913,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:30:57.767Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9478483440272043,
+     "worstPsnrDb": 37.4866215800812,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9511633911439468,
+     "worstPsnrDb": 36.71301547549202,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.8485347597400851,
+     "worstPsnrDb": 28.44273446959122,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "avif-mixed",
+   "description": "AVIF: colour 60 (4:2:0); normals 85 and metallic-roughness 80, both 4:4:4.",
+   "textureCount": 72,
+   "textureBytes": 32267672,
+   "totalDownloadBytes": 78938411,
+   "encodeSeconds": 20.772,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 2954762,
+     "worstPsnrDb": 30.89176645388875,
+     "worstSsim": 0.9054377066465884
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 312402,
+     "worstPsnrDb": 42.93360978904738,
+     "worstSsim": 0.9850574085320839
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 19547056,
+     "meanAngleDeg": 1.294658900656108,
+     "worstP99Deg": 4.02872896194458,
+     "worstMaxDeg": 115.20026397705078
+    },
+    "data": {
+     "count": 24,
+     "bytes": 9453452,
+     "worstPsnrDb": 37.46102426356997,
+     "worstSsim": 0.9534494567207862
+    }
+   },
+   "worstColorPsnrDb": 30.89176645388875,
+   "worstColorSsim": 0.9054377066465884,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 590,
+     "wallMsToFirstFrame": 745,
+     "totalBytes": 78938411,
+     "imageBytes": 32267672,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:20:54.957Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9921833579351608,
+     "worstPsnrDb": 44.99510931840338,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9910412329927254,
+     "worstPsnrDb": 44.25931371290961,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9840305589268309,
+     "worstPsnrDb": 38.64425651335368,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "avif-mixed-lite",
+   "description": "AVIF, smaller than avif-mixed: colour 50 (4:2:0); normals 75 and metallic-roughness 70, both 4:4:4.",
+   "textureCount": 72,
+   "textureBytes": 22805289,
+   "totalDownloadBytes": 69476033,
+   "encodeSeconds": 40.048,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 1599901,
+     "worstPsnrDb": 29.530918971789,
+     "worstSsim": 0.840902823338229
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 229889,
+     "worstPsnrDb": 40.696492048902456,
+     "worstSsim": 0.9755994693173763
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 13779410,
+     "meanAngleDeg": 2.0877782727877894,
+     "worstP99Deg": 6.460780143737793,
+     "worstMaxDeg": 155.6593475341797
+    },
+    "data": {
+     "count": 24,
+     "bytes": 7196089,
+     "worstPsnrDb": 34.72856465440517,
+     "worstSsim": 0.9324130262469266
+    }
+   },
+   "worstColorPsnrDb": 29.530918971789,
+   "worstColorSsim": 0.840902823338229,
+   "gpuBytes": {
+    "apple": 402653088,
+    "desktop-bc": 402653088
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 546,
+     "wallMsToFirstFrame": 680,
+     "totalBytes": 69476033,
+     "imageBytes": 22805289,
+     "textureMemoryEstimate": 402653160,
+     "compressedTextures": 0,
+     "date": "2026-12-15T00:53:00.051Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.98270066540431,
+     "worstPsnrDb": 42.19283603725647,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9803620821238833,
+     "worstPsnrDb": 41.45879585958252,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9894829757353052,
+     "worstPsnrDb": 42.70487555450955,
+     "views": 1
+    }
+   }
+  },
+  {
+   "variant": "ktx2-etc1s-q128",
+   "description": "KTX2 ETC1S quality 128, every kind, mipmaps.",
+   "textureCount": 72,
+   "textureBytes": 12556438,
+   "totalDownloadBytes": 59227330,
+   "encodeSeconds": 114.576,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 3903272,
+     "worstPsnrDb": 29.170535546323585,
+     "worstSsim": 0.8688213290899418
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 265427,
+     "worstPsnrDb": 34.0448990511057,
+     "worstSsim": 0.9250662324618942
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 4781622,
+     "meanAngleDeg": 7.857006079094583,
+     "worstP99Deg": 39.25869369506836,
+     "worstMaxDeg": 176.529296875
+    },
+    "data": {
+     "count": 24,
+     "bytes": 3606117,
+     "worstPsnrDb": 22.93563536223454,
+     "worstSsim": 0.5747467330674657
+    }
+   },
+   "worstColorPsnrDb": 29.170535546323585,
+   "worstColorSsim": 0.8688213290899418,
+   "gpuBytes": {
+    "apple": 51031672,
+    "desktop-bc": 100665216
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 606,
+     "wallMsToFirstFrame": 762,
+     "totalBytes": 59227330,
+     "imageBytes": 12556438,
+     "textureMemoryEstimate": 51031672,
+     "compressedTextures": 72,
+     "date": "2026-12-14T23:54:18.057Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.922666635654309,
+     "worstPsnrDb": 34.348389436228594,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9337458026957705,
+     "worstPsnrDb": 33.919641909568575,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.8392089893966078,
+     "worstPsnrDb": 26.654376697958213,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "ktx2-etc1s-q200",
+   "description": "KTX2 ETC1S quality 200, every kind, mipmaps.",
+   "textureCount": 72,
+   "textureBytes": 16287549,
+   "totalDownloadBytes": 62958441,
+   "encodeSeconds": 158.307,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 5060279,
+     "worstPsnrDb": 30.219557506106355,
+     "worstSsim": 0.9050968033034458
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 335679,
+     "worstPsnrDb": 35.66231350892468,
+     "worstSsim": 0.9476135112729429
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 5554498,
+     "meanAngleDeg": 7.617240749136938,
+     "worstP99Deg": 38.7518196105957,
+     "worstMaxDeg": 177.97152709960938
+    },
+    "data": {
+     "count": 24,
+     "bytes": 5337093,
+     "worstPsnrDb": 23.796022036521048,
+     "worstSsim": 0.6392793389175235
+    }
+   },
+   "worstColorPsnrDb": 30.219557506106355,
+   "worstColorSsim": 0.9050968033034458,
+   "gpuBytes": {
+    "apple": 51031672,
+    "desktop-bc": 100665216
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 616,
+     "wallMsToFirstFrame": 771,
+     "totalBytes": 62958441,
+     "imageBytes": 16287549,
+     "textureMemoryEstimate": 51031672,
+     "compressedTextures": 72,
+     "date": "2026-12-15T00:51:41.671Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9282506286598067,
+     "worstPsnrDb": 34.67503303776884,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9408474876778482,
+     "worstPsnrDb": 34.440667405513445,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.8588884040044752,
+     "worstPsnrDb": 26.78365178707577,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "ktx2-uastc",
+   "description": "KTX2 UASTC (effort 2) with Zstandard, every kind, mipmaps.",
+   "textureCount": 72,
+   "textureBytes": 87226195,
+   "totalDownloadBytes": 133897082,
+   "encodeSeconds": 404.153,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 29288836,
+     "worstPsnrDb": 39.59010264297477,
+     "worstSsim": 0.976269604474903
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 1068745,
+     "worstPsnrDb": 45.273707878716195,
+     "worstSsim": 0.9943503891156444
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 29535630,
+     "meanAngleDeg": 2.493641419395233,
+     "worstP99Deg": 12.284059524536133,
+     "worstMaxDeg": 155.98513793945312
+    },
+    "data": {
+     "count": 24,
+     "bytes": 27332984,
+     "worstPsnrDb": 35.98360123912751,
+     "worstSsim": 0.9748203453281286
+    }
+   },
+   "worstColorPsnrDb": 39.59010264297477,
+   "worstColorSsim": 0.976269604474903,
+   "gpuBytes": {
+    "apple": 100665216,
+    "desktop-bc": 100665216
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 647,
+     "wallMsToFirstFrame": 796,
+     "totalBytes": 133897082,
+     "imageBytes": 87226195,
+     "textureMemoryEstimate": 100665216,
+     "compressedTextures": 72,
+     "date": "2026-12-15T00:13:20.141Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9893540334196576,
+     "worstPsnrDb": 43.01545712209681,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.990983174634247,
+     "worstPsnrDb": 42.863450581227774,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9849401231829049,
+     "worstPsnrDb": 38.66010415283409,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "ktx2-uastc-rdo",
+   "description": "KTX2 UASTC with rate-distortion optimisation (lambda 1) and Zstandard, every kind, mipmaps.",
+   "textureCount": 72,
+   "textureBytes": 82727298,
+   "totalDownloadBytes": 129398189,
+   "encodeSeconds": 965.018,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 27461692,
+     "worstPsnrDb": 39.01842672030992,
+     "worstSsim": 0.9738679113179228
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 1016720,
+     "worstPsnrDb": 42.208684186942406,
+     "worstSsim": 0.9690327872194737
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 28788972,
+     "meanAngleDeg": 2.5611623442830456,
+     "worstP99Deg": 12.297337532043457,
+     "worstMaxDeg": 155.98513793945312
+    },
+    "data": {
+     "count": 24,
+     "bytes": 25459914,
+     "worstPsnrDb": 35.478415525012814,
+     "worstSsim": 0.9704485236240146
+    }
+   },
+   "worstColorPsnrDb": 39.01842672030992,
+   "worstColorSsim": 0.9690327872194737,
+   "gpuBytes": {
+    "apple": 100665216,
+    "desktop-bc": 100665216
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 879,
+     "wallMsToFirstFrame": 1077,
+     "totalBytes": 129398189,
+     "imageBytes": 82727298,
+     "textureMemoryEstimate": 100665216,
+     "compressedTextures": 72,
+     "date": "2026-12-15T00:54:39.010Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9879391320590442,
+     "worstPsnrDb": 42.59575060579222,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9889273729791778,
+     "worstPsnrDb": 42.32611321032769,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9840706137363333,
+     "worstPsnrDb": 38.54407226685788,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "ktx2-mixed",
+   "description": "KTX2: colour ETC1S 200; normals and metallic-roughness UASTC with Zstandard.",
+   "textureCount": 72,
+   "textureBytes": 62264572,
+   "totalDownloadBytes": 108935459,
+   "encodeSeconds": 322.268,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 5060279,
+     "worstPsnrDb": 30.219557506106355,
+     "worstSsim": 0.9050968033034458
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 335679,
+     "worstPsnrDb": 35.66231350892468,
+     "worstSsim": 0.9476135112729429
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 29535630,
+     "meanAngleDeg": 2.493641419395233,
+     "worstP99Deg": 12.284059524536133,
+     "worstMaxDeg": 155.98513793945312
+    },
+    "data": {
+     "count": 24,
+     "bytes": 27332984,
+     "worstPsnrDb": 35.98360123912751,
+     "worstSsim": 0.9748203453281286
+    }
+   },
+   "worstColorPsnrDb": 30.219557506106355,
+   "worstColorSsim": 0.9050968033034458,
+   "gpuBytes": {
+    "apple": 83887680,
+    "desktop-bc": 100665216
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 661,
+     "wallMsToFirstFrame": 812,
+     "totalBytes": 108935459,
+     "imageBytes": 62264572,
+     "textureMemoryEstimate": 83887680,
+     "compressedTextures": 72,
+     "date": "2026-12-15T00:15:51.024Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.9792664544749919,
+     "worstPsnrDb": 39.559130260731756,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9780923796363673,
+     "worstPsnrDb": 38.3064761101649,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9551127451999527,
+     "worstPsnrDb": 33.87071003745517,
+     "views": 19
+    }
+   }
+  },
+  {
+   "variant": "gputex-avif",
+   "description": "GPUTex: the avif-mixed files are downloaded, then compressed to BC7 on the GPU after loading.",
+   "textureCount": 72,
+   "textureBytes": 32267672,
+   "totalDownloadBytes": 78938439,
+   "encodeSeconds": 22.577,
+   "kinds": {
+    "color": {
+     "count": 24,
+     "bytes": 2954762,
+     "worstPsnrDb": 30.89176645388875,
+     "worstSsim": 0.9054377066465884
+    },
+    "colorAlpha": {
+     "count": 1,
+     "bytes": 312402,
+     "worstPsnrDb": 42.93360978904738,
+     "worstSsim": 0.9850574085320839
+    },
+    "normal": {
+     "count": 23,
+     "bytes": 19547056,
+     "meanAngleDeg": 1.294658900656108,
+     "worstP99Deg": 4.02872896194458,
+     "worstMaxDeg": 115.20026397705078
+    },
+    "data": {
+     "count": 24,
+     "bytes": 9453452,
+     "worstPsnrDb": 37.46102426356997,
+     "worstSsim": 0.9534494567207862
+    }
+   },
+   "worstColorPsnrDb": 30.89176645388875,
+   "worstColorSsim": 0.9054377066465884,
+   "gpuBytes": {
+    "apple": 100665216,
+    "desktop-bc": 100665216
+   },
+   "bench": {
+    "load": {
+     "wallMsToLoaded": 769,
+     "wallMsToFirstFrame": 992,
+     "totalBytes": 78938439,
+     "imageBytes": 32267672,
+     "textureMemoryEstimate": 100665216,
+     "compressedTextures": 72,
+     "date": "2026-12-15T00:18:43.211Z",
+     "note": "texture study, wall-clock on a shared machine"
+    },
+    "default": {
+     "worstSsim": 0.989030294211557,
+     "worstPsnrDb": 43.02827937772442,
+     "views": 6
+    },
+    "grazing": {
+     "worstSsim": 0.9871721712018319,
+     "worstPsnrDb": 41.893562009128935,
+     "views": 6
+    },
+    "closeGrazing": {
+     "worstSsim": 0.9739069572113277,
+     "worstPsnrDb": 34.94242180885965,
+     "views": 19
+    }
+   }
+  }
+ ]
+}

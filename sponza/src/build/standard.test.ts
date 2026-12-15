@@ -48,8 +48,12 @@ describe.skipIf(!available)('Standard base build on Intel\'s file', () => {
   it('reproduces every source vertex exactly in the plain variant', () => {
     const r = report.plain.roundtrip
     expect(r.coverageErrors).toEqual([])
-    expect(r.extraOutputPrimitives).toBe(0)
+    // The only output primitives that stand for no source primitive are the repairs' own.
+    expect(r.extraOutputPrimitives).toBe(report.steps.repairs.primitivesAdded)
     expect(r.primitivesChecked).toBe(report.source.primitives)
+    expect(report.options.repairs).toBe('repair')
+    expect(report.steps.repairs.trianglesAdded).toBe(5)
+    for (const c of [...report.steps.repairs.plain, ...report.steps.repairs.meshopt]) expect(c.pass).toBe(true)
     expect(r.triangleCountMismatches).toBe(0)
     expect(r.unmatchedVertices).toBe(0)
     expect(r.maxPositionError).toBeLessThanOrEqual(1e-4)
@@ -120,6 +124,8 @@ describe.skipIf(!available)('Standard base build on Intel\'s file', () => {
     const rows = new Map(report.steps.tangents.primitives.map((r) => [`${r.sourceMesh}:${r.primitive}`, r]))
     let keptCompared = 0, regeneratedChecked = 0
     report.outputSources.forEach((primitives, meshIndex) => primitives.forEach((origin, p) => {
+      // A repair's own primitive (sourceMesh -1) stands for no source primitive; read back in steps.repairs.
+      if (origin.sourceMesh < 0) return
       const row = rows.get(`${origin.sourceMesh}:${origin.sourcePrimitive}`)!
       const primitive = meshes[meshIndex].listPrimitives()[p]
       const tangents = primitive.getAttribute('TANGENT')!.getArray() as Float32Array
@@ -175,6 +181,23 @@ describe.skipIf(!available)('Standard base build on Intel\'s file', () => {
 
   it('lowers tangent agreement nowhere', () => {
     expect(report.steps.tangents.worseThanSource).toEqual([])
+  })
+})
+
+describe.skipIf(!available)('Repairs on Intel\'s file', () => {
+  it('caps the east doorway: 5 triangles at x 20.0013 that close every see-through cell', async () => {
+    const { applyRepairs } = await import('./repairs.ts')
+    const source = loadSource(locateSource('base').gltfPath)
+    const scene = { json: { scene: 0, scenes: [{ nodes: [] as number[] }] }, nodes: [], meshes: [], partMap: [] }
+    const r = applyRepairs(scene as never, source, 'repair')
+    expect(r.applied.map((a) => a.id)).toEqual(['east-door-doorway-cap'])
+    const cap = r.applied[0]
+    expect(cap.trianglesAdded).toBe(5)
+    expect(cap.rim.length).toBe(7)
+    expect(cap.plane.at).toBeCloseTo(20.0013, 4)
+    expect(cap.seeThrough.before).toBeGreaterThan(20_000)
+    expect(cap.seeThrough.after).toBe(0)
+    expect(applyRepairs(scene as never, source, 'intel').applied).toEqual([])
   })
 })
 
@@ -237,8 +260,8 @@ describe.skipIf(!available)('Lite geometry build with --snap', () => {
 
   it('still draws every source triangle, fewer stored', () => {
     for (const variant of [report.plain, report.meshopt]) {
-      expect(variant.drawnTriangles).toBe(3_747_018)
-      expect(variant.drawnPrimitives).toBe(report.source.primitives)
+      expect(variant.drawnTriangles).toBe(3_747_018 + report.steps.repairs.trianglesAdded)
+      expect(variant.drawnPrimitives).toBe(report.source.primitives + report.steps.repairs.primitivesAdded)
       expect(variant.storedTriangles).toBeLessThan(3_545_135)
     }
   })

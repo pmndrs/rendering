@@ -415,3 +415,40 @@ export function compareSnapped(
   }
   return out
 }
+
+export interface RepairCheck {
+  node: string
+  /** The written node exists with one primitive and the expected material and triangle count. */
+  found: boolean
+  materialSame: boolean
+  triangles: number
+  /** Largest distance from a planned vertex (world space) to the nearest written one, and back. */
+  maxVertexDistance: number
+  badTangents: number
+  pass: boolean
+}
+
+/**
+ * Reads back what a repair added (src/build/repairs.ts): its node must hold the planned triangles at
+ * the planned places (within `tolerance`: f32 rounding in plain, quantization in meshopt).
+ */
+export function compareRepair(document: Document, planned: { node: string; positions: ArrayLike<number>; triangles: number; material: number | undefined }, tolerance: number): RepairCheck {
+  const node = document.getRoot().listNodes().find((n) => n.getName() === planned.node)
+  const empty = { node: planned.node, found: false, materialSame: false, triangles: 0, maxVertexDistance: Infinity, badTangents: 0, pass: false }
+  if (!node?.getMesh() || node.getMesh()!.listPrimitives().length !== 1) return empty
+  const out = readOutputPrimitive(node, 0)
+  const material = node.getMesh()!.listPrimitives()[0].getMaterial()
+  const materialSame = (material ? document.getRoot().listMaterials().indexOf(material) : undefined) === planned.material
+  const nearest = (p: ArrayLike<number>, i: number, set: ArrayLike<number>) => {
+    let best = Infinity
+    for (let j = 0; j < set.length; j += 3) best = Math.min(best, Math.hypot(set[j] - p[i], set[j + 1] - p[i + 1], set[j + 2] - p[i + 2]))
+    return best
+  }
+  let worst = 0
+  for (let i = 0; i < planned.positions.length; i += 3) worst = Math.max(worst, nearest(planned.positions, i, out.vertices.position))
+  for (let i = 0; i < out.vertices.position.length; i += 3) worst = Math.max(worst, nearest(out.vertices.position, i, planned.positions))
+  return {
+    node: planned.node, found: true, materialSame, triangles: out.triangles, maxVertexDistance: worst, badTangents: out.badTangents,
+    pass: materialSame && out.triangles === planned.triangles && worst <= tolerance && out.badTangents === 0,
+  }
+}

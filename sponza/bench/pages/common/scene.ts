@@ -3,6 +3,7 @@ import { WebGPURenderer } from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { compressWithGputex, type GputexReport } from './gputex.ts';
 
 /** Fixed anisotropy so the two sides of a comparison filter the same way (the device caps it). */
 const ANISOTROPY = 8;
@@ -28,8 +29,8 @@ export interface BackendInfo {
  * Creates the renderer and waits for the backend. Refuses to continue on a WebGL fallback: a comparison
  * rendered by two different backends would measure the backends. Pass allowFallback to override.
  */
-export async function createRenderer(width: number, height: number, allowFallback: boolean): Promise<{ renderer: WebGPURenderer; info: BackendInfo }> {
-  const renderer = new WebGPURenderer({ antialias: false, alpha: false });
+export async function createRenderer(width: number, height: number, allowFallback: boolean, antialias = false): Promise<{ renderer: WebGPURenderer; info: BackendInfo }> {
+  const renderer = new WebGPURenderer({ antialias, alpha: false });
   renderer.setPixelRatio(1);
   renderer.setSize(width, height, false);
   await renderer.init();
@@ -52,6 +53,8 @@ export interface LoadedScene {
   json: unknown;
   /** Time spent inside GLTFLoader.loadAsync (network + parse + image decode), in ms. */
   loadMs: number;
+  /** Set when the glTF asked for GPUTex runtime compression: what it did and how long it took. */
+  runtimeCompress?: GputexReport;
 }
 
 /**
@@ -66,6 +69,9 @@ export async function loadScene(renderer: WebGPURenderer, url: string): Promise<
   const gltf = await loader.loadAsync(url);
   const loadMs = performance.now() - started;
   ktx2.dispose();
+  // Texture study: a glTF can ask for its (AVIF) textures to be compressed on the GPU after loading (GPUTex).
+  const study = (gltf.parser.json as { asset?: { extras?: { sponzaTextureStudy?: { runtimeCompress?: string } } } }).asset?.extras?.sponzaTextureStudy;
+  const runtimeCompress = study?.runtimeCompress === 'gputex' ? await compressWithGputex(renderer, gltf.scene) : undefined;
 
   const drop: Object3D[] = [];
   gltf.scene.traverse((object) => {
@@ -80,5 +86,5 @@ export async function loadScene(renderer: WebGPURenderer, url: string): Promise<
   });
   for (const object of drop) object.removeFromParent();
   const json = (gltf as unknown as { parser: { json: unknown } }).parser.json;
-  return { root: gltf.scene, json, loadMs };
+  return { root: gltf.scene, json, loadMs, runtimeCompress };
 }

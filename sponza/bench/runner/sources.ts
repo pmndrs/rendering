@@ -6,6 +6,8 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RECIPE_NAMES } from '../../src/textures/recipes.ts';
+import { BUDGET_NAMES, QUICK } from '../../src/budget/variants.ts';
 
 export const SPONZA_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const CACHE_BENCH = join(SPONZA_ROOT, '.cache/bench');
@@ -20,6 +22,32 @@ const SOURCE_FILES: Record<string, string> = {
   'lite-geometry-base-plain': 'dist/lite-geometry/base/plain/sponza-base.gltf',
   'lite-geometry-base-meshopt': 'dist/lite-geometry/base/meshopt/sponza-base.gltf',
 };
+
+// Texture format study (M2): `textures-<variant>` is dist/textures/<variant>/sponza-base.gltf, built by
+// `node src/textures/cli.ts base --format <variant>` (variant names: src/textures/recipes.ts).
+for (const variant of RECIPE_NAMES) SOURCE_FILES[`textures-${variant}`] = `dist/textures/${variant}/sponza-base.gltf`;
+
+// Mesh-optimization study: `optimize-<recipe>` is dist/optimize/<recipe>/meshopt/sponza-base.gltf, built by
+// `node src/optimize/cli.ts base --only <recipe>` (recipes: src/optimize/recipes.ts). Only the rendered ones are listed.
+for (const recipe of ['exact', 'weld-0.1mm', 'simplify-0.5mm-lock', 'simplify-2mm', 'simplify-2mm-lock', 'simplify-2mm-lock-strict', 'q-normal10', 'q-normal8']) {
+  SOURCE_FILES[`optimize-${recipe}`] = `dist/optimize/${recipe}/meshopt/sponza-base.gltf`;
+}
+
+// Stacked size study: `budget-<variant>` is dist/budget/<variant>/avif-mixed/sponza-base.gltf (the avif-mixed texture set),
+// `budget-<variant>-png` the same geometry with Intel's 1K PNGs (dist/budget/<variant>/meshopt/), for the traced bench.
+// Built by `node src/budget/cli.ts base` (variants: src/budget/variants.ts).
+for (const variant of BUDGET_NAMES) {
+  SOURCE_FILES[`budget-${variant}`] = `dist/budget/${variant}/avif-mixed/sponza-base.gltf`;
+  SOURCE_FILES[`budget-${variant}-png`] = `dist/budget/${variant}/meshopt/sponza-base.gltf`;
+}
+// The "quick" pairing (`node src/budget/cli.ts base --quick`): smallest unsimplified geometry + ETC1S textures.
+SOURCE_FILES[QUICK.source] = `dist/budget/${QUICK.variant}/${QUICK.set}/sponza-base.gltf`;
+// Ultra-light bake test (`node src/bake/cli.ts base`): snap-q8-nouv2-notan with the column capitals simplified at 1 cm, with
+// baked normal maps (`lite-bake-test`) and with Intel's maps (`lite-nobake-test`, the control). `-4mm` is the milder simplification.
+for (const variant of ['lite-bake-test', 'lite-nobake-test', 'lite-bake-test-4mm', 'lite-nobake-test-4mm']) {
+  SOURCE_FILES[`budget-${variant}`] = `dist/budget/${variant}/avif-mixed/sponza-base.gltf`;
+  SOURCE_FILES[`budget-${variant}-png`] = `dist/budget/${variant}/meshopt/sponza-base.gltf`;
+}
 
 export interface ResolvedSource {
   /** What the user typed. */

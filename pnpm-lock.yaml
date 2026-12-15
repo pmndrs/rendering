@@ -19,15 +19,33 @@ importers:
       '@gltf-transform/functions':
         specifier: ^4.5.1
         version: 4.5.1(@types/node@22.20.8)
+      '@pmndrs/pathtracer':
+        specifier: 0.2.0
+        version: 0.2.0(three@0.187.0)
+      '@pmndrs/raytracer':
+        specifier: 0.2.0
+        version: 0.2.0(three@0.187.0)
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
       '@types/three':
         specifier: 0.187.0
         version: 0.187.0
+      '@webgpu/types':
+        specifier: ^0.1.74
+        version: 0.1.74
       gltf-validator:
         specifier: ^2.0.0-dev.3.10
         version: 2.0.0-dev.3.10
+      gputex:
+        specifier: ^0.16.0
+        version: 0.16.0(three@0.187.0)
+      ktx-parse:
+        specifier: ^2.0.0
+        version: 2.0.0
+      ktx2-encoder:
+        specifier: ^0.6.0
+        version: 0.6.0
       meshoptimizer:
         specifier: ^1.3.0
         version: 1.3.0
@@ -540,6 +558,31 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
+  '@pmndrs/bvh@0.1.3':
+    resolution: {integrity: sha512-CpLJl3BDnZjo/uWhYwhqUj6T4ge8rCwoCJP9amw0GbF2Wkdk1RpfsXH38Uh0MnwhyWchnz9p8rtYgdTxjiw6OA==}
+    peerDependencies:
+      '@babylonjs/core': '>=9.35.0 <10.0.0'
+      three: '>=0.187.0 <0.188.0'
+    peerDependenciesMeta:
+      '@babylonjs/core':
+        optional: true
+      three:
+        optional: true
+
+  '@pmndrs/downsampler@0.1.1':
+    resolution: {integrity: sha512-WIeAeJn4CAfDpZaXo0yXyrrqF8tehcpnzVJUPX//S+V1r5+7FcqxZp+4PQsU3Rphoxg0/3z4x2aBY2T44us1sg==}
+    peerDependencies:
+      three: '>=0.170.0'
+    peerDependenciesMeta:
+      three:
+        optional: true
+
+  '@pmndrs/pathtracer@0.2.0':
+    resolution: {integrity: sha512-VOvCJlnoW2CPjbk8/pyUKnrIF/1yOGG5itzIpS23eTUSgT1iDQYpHyYYrDkk0+QZtRzpL/q8DL8UUZI31qAfPQ==}
+
+  '@pmndrs/raytracer@0.2.0':
+    resolution: {integrity: sha512-WDQVScw97M2h7rXOpDU7CymUIQgMT6Y8f70sY1ELAvlnaqoVf/oUC81WfEPkkThkkM92c7Xrh6lgXBUL34a3Kg==}
+
   '@rollup/rollup-android-arm-eabi@4.70.2':
     resolution: {integrity: sha512-t2ZuK7AkeKqvSJFy2O48RnHVSCap7dx8B6F4WX31qNixIzjA5W/6y8biD/TYzQIUS1RGXULS9aN/QTladNYvBg==}
     cpu: [arm]
@@ -739,6 +782,9 @@ packages:
   '@vitest/utils@3.2.7':
     resolution: {integrity: sha512-x6BDOd7dyo3PFLY3I9/HJ25X/6OurhGXk2/B9gOZNPF7XDVjeBK4k01lQE5uvDpbuheErh91qYuE1E2OEjK3Rw==}
 
+  '@webgpu/types@0.1.74':
+    resolution: {integrity: sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==}
+
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
@@ -810,6 +856,14 @@ packages:
   gltf-validator@2.0.0-dev.3.10:
     resolution: {integrity: sha512-odJ4k0tRkGXiDGn78yDBg+fBbAIvBnXxh3RwAta0emSxGtyagFE8B4xELB1oYe3S5RD8Ci3uZAsZaascH2LAEQ==}
 
+  gputex@0.16.0:
+    resolution: {integrity: sha512-RPTcU4cxr/sVdWMQ7eOI3O8kjD6gPlrh+vAV/dq5VSEo5ChmcmAkcRIz2ITXuBpT9My+KAOJy1FJH5v1ahTqLg==}
+    peerDependencies:
+      three: '>=0.170'
+    peerDependenciesMeta:
+      three:
+        optional: true
+
   iota-array@1.0.0:
     resolution: {integrity: sha512-pZ2xT+LOHckCatGQ3DcG/a+QuEqvoxqkiL7tvE8nn3uuu+f6i1TtpB5/FtWFbxUuVr5PZCx8KskuGatbJDXOWA==}
 
@@ -821,6 +875,12 @@ packages:
 
   ktx-parse@1.1.0:
     resolution: {integrity: sha512-mKp3y+FaYgR7mXWAbyyzpa/r1zDWeaunH+INJO4fou3hb45XuNSwar+7llrRyvpMWafxSIi99RNFJ05MHedaJQ==}
+
+  ktx-parse@2.0.0:
+    resolution: {integrity: sha512-PW38i6SBZagE7c4yCYru636ICCkhJ8FNjOzAdjGkC65BZ0gElQJvFenSGc62SHFj5Fg0ft+U38PPhMZsWYQLCg==}
+
+  ktx2-encoder@0.6.0:
+    resolution: {integrity: sha512-gEWkw2YUlhKO4hXhqVLQQWJ+fGJObsXIwz0pGjJMclnQ4MQU3SAtN1MzutjFxO3ejWvxHyvFk5kr8+RtLmHiTA==}
 
   loupe@3.2.1:
     resolution: {integrity: sha512-CdzqowRJCeLU72bHvWqwRBBlLcMEtIvGrlvef74kMnV2AolS9Y8xUv1I0U/MNAWMhBlKIoyuEgoJ0t/bbwHbLQ==}
@@ -1348,6 +1408,29 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
+  '@pmndrs/bvh@0.1.3(three@0.187.0)':
+    optionalDependencies:
+      three: 0.187.0
+
+  '@pmndrs/downsampler@0.1.1(three@0.187.0)':
+    optionalDependencies:
+      three: 0.187.0
+
+  '@pmndrs/pathtracer@0.2.0(three@0.187.0)':
+    dependencies:
+      '@pmndrs/raytracer': 0.2.0(three@0.187.0)
+    transitivePeerDependencies:
+      - '@babylonjs/core'
+      - three
+
+  '@pmndrs/raytracer@0.2.0(three@0.187.0)':
+    dependencies:
+      '@pmndrs/bvh': 0.1.3(three@0.187.0)
+      '@pmndrs/downsampler': 0.1.1(three@0.187.0)
+    transitivePeerDependencies:
+      - '@babylonjs/core'
+      - three
+
   '@rollup/rollup-android-arm-eabi@4.70.2':
     optional: true
 
@@ -1498,6 +1581,8 @@ snapshots:
       loupe: 3.2.1
       tinyrainbow: 2.0.0
 
+  '@webgpu/types@0.1.74': {}
+
   assertion-error@2.0.1: {}
 
   cac@6.7.14: {}
@@ -1572,6 +1657,10 @@ snapshots:
 
   gltf-validator@2.0.0-dev.3.10: {}
 
+  gputex@0.16.0(three@0.187.0):
+    optionalDependencies:
+      three: 0.187.0
+
   iota-array@1.0.0: {}
 
   is-buffer@1.1.6: {}
@@ -1579,6 +1668,12 @@ snapshots:
   js-tokens@9.0.1: {}
 
   ktx-parse@1.1.0: {}
+
+  ktx-parse@2.0.0: {}
+
+  ktx2-encoder@0.6.0:
+    dependencies:
+      ktx-parse: 1.1.0
 
   loupe@3.2.1: {}
 

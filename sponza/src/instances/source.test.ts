@@ -8,11 +8,14 @@ import { sourcePath } from './cli.ts'
 import { estimateComponents } from './components.ts'
 import { findInstances, totals } from './find.ts'
 import { loadGltf } from './gltf-read.ts'
+import { settleRunner } from '../testing/settle.ts'
 
 const have = (name: string) => existsSync(sourcePath(name))
 
 describe('instances in Intel Sponza', () => {
-  it.skipIf(!have('curtains'))('curtains', () => {
+  // Each search below blocks the event loop for 3-40 s: settle the runner's calls first (see settle.ts).
+  it.skipIf(!have('curtains'))('curtains', async () => {
+    await settleRunner()
     const t = totals(findInstances(loadGltf(sourcePath('curtains')).meshes))
     expect(t.meshes).toBe(17)
     expect(t.trianglesBefore).toBe(1_997_366)
@@ -21,7 +24,8 @@ describe('instances in Intel Sponza', () => {
     expect(t.trianglesAfter).toBe(1_695_276)
   })
 
-  it.skipIf(!have('base'))('base', () => {
+  it.skipIf(!have('base'))('base', async () => {
+    await settleRunner()
     const found = findInstances(loadGltf(sourcePath('base')).meshes)
     const t = totals(found)
     expect(t.meshes).toBe(115)
@@ -35,7 +39,8 @@ describe('instances in Intel Sponza', () => {
     }
   })
 
-  it.skipIf(!have('ivy'))('ivy leaves repeat almost entirely at uniform scale', () => {
+  it.skipIf(!have('ivy'))('ivy leaves repeat almost entirely at uniform scale', async () => {
+    await settleRunner()
     const e = estimateComponents(loadGltf(sourcePath('ivy')).meshes, { allowScale: true })
     expect(e.pieces).toBe(5_358)
     expect(e.distinctShapes).toBe(217)

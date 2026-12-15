@@ -1,0 +1,2624 @@
+{
+ "about": "Stacked size study (src/budget): each variant is a Standard build with the door repair plus the levers named in its description. Sizes are measured from the written files. Quality (bench) is against budget-std, which is Standard (its .bin byte-identical to dist/standard/base) with the same texture set (avif-mixed).",
+ "reference": "std",
+ "standardMeshoptBinSha256Prefix": "e9df77a9ec14af0d",
+ "variants": [
+  {
+   "variant": "std",
+   "description": "Standard as built (12-bit normals and tangents, TEXCOORD_1 kept): the reference every variant is compared with. Its .bin must equal dist/standard/base.",
+   "input": "standard-uv1keep",
+   "inputPlainBinSha256Prefix": "be88cfea1f1df60b",
+   "write": {
+    "normalBits": 12,
+    "positionBits": 16,
+    "positionToleranceMetres": 0.0001,
+    "reorder": "size"
+   },
+   "storedTriangles": 3545140,
+   "drawnTriangles": 3747023,
+   "storedVertices": 1919071,
+   "meshes": 99,
+   "nodes": 174,
+   "meshoptBinBytes": 45985096,
+   "meshoptGltfBytes": 684998,
+   "meshoptBinSha256Prefix": "e9df77a9ec14af0d",
+   "positionsFloatMeshes": 33,
+   "semanticBytes": {
+    "INDICES": 4105546,
+    "POSITION": 10493066,
+    "NORMAL": 10332769,
+    "TANGENT": 9613342,
+    "TEXCOORD_0": 6427450,
+    "TEXCOORD_1": 5010198
+   },
+   "edits": {
+    "primitivesEdited": 0,
+    "tangentsDropped": 0,
+    "verticesMergedAfterDrop": 0
+   },
+   "textured": {
+    "avif-mixed": {
+     "gltfBytes": 687855,
+     "textureBytes": 32267672,
+     "textureBytesByKind": {
+      "normal": 19547056,
+      "colour": 3267164,
+      "metalRoughness": 9453452
+     },
+     "totalBytes": 78940623,
+     "validator": {
+      "errors": 0,
+      "warnings": 144,
+      "infos": 458,
+      "hints": 0,
+      "codes": [
+       "UNSUPPORTED_EXTENSION x2",
+       "VALUE_NOT_IN_LIST x72",
+       "UNUSED_OBJECT x410",
+       "UNUSED_MESH_TANGENT x39",
+       "NODE_EMPTY x7",
+       "IMAGE_UNRECOGNIZED_FORMAT x72"
+      ]
+     }
+    },
+    "avif-mixed-lite": {
+     "gltfBytes": 687860,
+     "textureBytes": 22805289,
+     "textureBytesByKind": {
+      "normal": 13779410,
+      "colour": 1829790,
+      "metalRoughness": 7196089
+     },
+     "totalBytes": 69478245
+    }
+   },
+   "validator": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 385,
+    "hints": 0,
+    "codes": [
+     "UNSUPPORTED_EXTENSION x1",
+     "UNUSED_OBJECT x338",
+     "UNUSED_MESH_TANGENT x39",
+     "NODE_EMPTY x7"
+    ]
+   },
+   "seconds": 15,
+   "bench": {
+    "default": {
+     "worst": 1,
+     "view": "PhysCamera001",
+     "psnrDb": null,
+     "views": 6,
+     "date": "2026-12-15T04:11:17.685Z"
+    },
+    "grazing": {
+     "worst": 0.999999951120198,
+     "view": "PhysCamera006",
+     "psnrDb": 91.21205173296491,
+     "views": 6,
+     "date": "2026-12-15T04:11:36.507Z"
+    },
+    "close": {
+     "worst": 1,
+     "view": "col09-joint",
+     "psnrDb": null,
+     "views": 25,
+     "date": "2026-12-15T04:11:57.451Z"
+    }
+   }
+  },
+  {
+   "variant": "std-q8",
+   "description": "Standard + 8-bit normals and tangents",
+   "input": "standard-uv1keep",
+   "inputPlainBinSha256Prefix": "be88cfea1f1df60b",
+   "write": {
+    "normalBits": 8,
+    "positionBits": 16,
+    "positionToleranceMetres": 0.0001,
+    "reorder": "size"
+   },
+   "storedTriangles": 3545140,
+   "drawnTriangles": 3747023,
+   "storedVertices": 1919071,
+   "meshes": 99,
+   "nodes": 174,
+   "meshoptBinBytes": 35101528,
+   "meshoptGltfBytes": 684720,
+   "meshoptBinSha256Prefix": "600fe8dbeff3eb36",
+   "positionsFloatMeshes": 33,
+   "semanticBytes": {
+    "INDICES": 4105546,
+    "POSITION": 10493066,
+    "NORMAL": 4891445,
+    "TANGENT": 4171163,
+    "TEXCOORD_0": 6427450,
+    "TEXCOORD_1": 5010198
+   },
+   "edits": {
+    "primitivesEdited": 0,
+    "tangentsDropped": 0,
+    "verticesMergedAfterDrop": 0
+   },
+   "textured": {
+    "avif-mixed": {
+     "gltfBytes": 687580,
+     "textureBytes": 32267672,
+     "textureBytesByKind": {
+      "normal": 19547056,
+      "colour": 3267164,
+      "metalRoughness": 9453452
+     },
+     "totalBytes": 68056780,
+     "validator": {
+      "errors": 0,
+      "warnings": 144,
+      "infos": 458,
+      "hints": 0,
+      "codes": [
+       "UNSUPPORTED_EXTENSION x2",
+       "VALUE_NOT_IN_LIST x72",
+       "UNUSED_OBJECT x410",
+       "UNUSED_MESH_TANGENT x39",
+       "NODE_EMPTY x7",
+       "IMAGE_UNRECOGNIZED_FORMAT x72"
+      ]
+     }
+    },
+    "avif-mixed-lite": {
+     "gltfBytes": 687585,
+     "textureBytes": 22805289,
+     "textureBytesByKind": {
+      "normal": 13779410,
+      "colour": 1829790,
+      "metalRoughness": 7196089
+     },
+     "totalBytes": 58594402
+    }
+   },
+   "validator": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 385,
+    "hints": 0,
+    "codes": [
+     "UNSUPPORTED_EXTENSION x1",
+     "UNUSED_OBJECT x338",
+     "UNUSED_MESH_TANGENT x39",
+     "NODE_EMPTY x7"
+    ]
+   },
+   "seconds": 1.4,
+   "bench": {
+    "default": {
+     "worst": 0.9998650889238789,
+     "view": "PhysCamera004",
+     "psnrDb": 61.23064479235915,
+     "views": 6,
+     "date": "2026-12-15T04:08:15.933Z"
+    },
+    "grazing": {
+     "worst": 0.9998595740775627,
+     "view": "PhysCamera005",
+     "psnrDb": 60.88015067687457,
+     "views": 6,
+     "date": "2026-12-15T04:08:34.811Z"
+    },
+    "close": {
+     "worst": 0.9995740433589863,
+     "view": "win04-gap",
+     "psnrDb": 59.19793990466196,
+     "views": 25,
+     "date": "2026-12-15T04:08:57.586Z"
+    }
+   }
+  },
+  {
+   "variant": "std-q8-nouv2",
+   "description": "std-q8 + TEXCOORD_1 dropped (no material reads it); that also lets the 60 single-part copies with their own TEXCOORD_1 be instanced",
+   "input": "standard-uv1drop",
+   "inputPlainBinSha256Prefix": "267aeadfa41dbd6c",
+   "write": {
+    "normalBits": 8,
+    "positionBits": 16,
+    "positionToleranceMetres": 0.0001,
+    "reorder": "size"
+   },
+   "storedTriangles": 3499087,
+   "drawnTriangles": 3747023,
+   "storedVertices": 1891574,
+   "meshes": 119,
+   "nodes": 351,
+   "meshoptBinBytes": 29657740,
+   "meshoptGltfBytes": 525806,
+   "meshoptBinSha256Prefix": "7da442c120da45a1",
+   "positionsFloatMeshes": 35,
+   "semanticBytes": {
+    "INDICES": 4020205,
+    "POSITION": 10364963,
+    "NORMAL": 4824572,
+    "TANGENT": 4108819,
+    "TEXCOORD_0": 6337429
+   },
+   "edits": {
+    "primitivesEdited": 0,
+    "tangentsDropped": 0,
+    "verticesMergedAfterDrop": 0
+   },
+   "textured": {
+    "avif-mixed": {
+     "gltfBytes": 528672,
+     "textureBytes": 32267672,
+     "textureBytesByKind": {
+      "normal": 19547056,
+      "colour": 3267164,
+      "metalRoughness": 9453452
+     },
+     "totalBytes": 62454084,
+     "validator": {
+      "errors": 0,
+      "warnings": 144,
+      "infos": 120,
+      "hints": 0,
+      "codes": [
+       "UNSUPPORTED_EXTENSION x2",
+       "VALUE_NOT_IN_LIST x72",
+       "UNUSED_MESH_TANGENT x21",
+       "UNUSED_OBJECT x90",
+       "NODE_EMPTY x7",
+       "IMAGE_UNRECOGNIZED_FORMAT x72"
+      ]
+     }
+    },
+    "avif-mixed-lite": {
+     "gltfBytes": 528677,
+     "textureBytes": 22805289,
+     "textureBytesByKind": {
+      "normal": 13779410,
+      "colour": 1829790,
+      "metalRoughness": 7196089
+     },
+     "totalBytes": 52991706
+    }
+   },
+   "validator": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 47,
+    "hints": 0,
+    "codes": [
+     "UNSUPPORTED_EXTENSION x1",
+     "UNUSED_MESH_TANGENT x21",
+     "UNUSED_OBJECT x18",
+     "NODE_EMPTY x7"
+    ]
+   },
+   "seconds": 14.5,
+   "bench": {
+    "default": {
+     "worst": 0.9998197142174783,
+     "view": "PhysCamera004",
+     "psnrDb": 59.17446587755455,
+     "views": 6,
+     "date": "2026-12-15T04:09:16.321Z"
+    },
+    "grazing": {
+     "worst": 0.9998183217723571,
+     "view": "PhysCamera004",
+     "psnrDb": 58.03439781041721,
+     "views": 6,
+     "date": "2026-12-15T04:09:35.469Z"
+    },
+    "close": {
+     "worst": 0.9974100522667336,
+     "view": "win04-gap",
+     "psnrDb": 47.95462745294352,
+     "views": 25,
+     "date": "2026-12-15T04:09:58.097Z"
+    }
+   }
+  },
+  {
+   "variant": "std-q8-nouv2-notan",
+   "description": "std-q8-nouv2 + TANGENT dropped (normal-map frame from screen-space derivatives), then an exact weld of vertices that differed only in their tangent",
+   "input": "standard-uv1drop",
+   "inputPlainBinSha256Prefix": "267aeadfa41dbd6c",
+   "write": {
+    "normalBits": 8,
+    "positionBits": 16,
+    "positionToleranceMetres": 0.0001,
+    "reorder": "size"
+   },
+   "storedTriangles": 3499087,
+   "drawnTriangles": 3747023,
+   "storedVertices": 1872700,
+   "meshes": 119,
+   "nodes": 351,
+   "meshoptBinBytes": 25485840,
+   "meshoptGltfBytes": 432561,
+   "meshoptBinSha256Prefix": "dbf9604b231ed845",
+   "positionsFloatMeshes": 35,
+   "semanticBytes": {
+    "INDICES": 4019989,
+    "POSITION": 10336768,
+    "NORMAL": 4812302,
+    "TEXCOORD_0": 6315440
+   },
+   "edits": {
+    "primitivesEdited": 275,
+    "tangentsDropped": 275,
+    "verticesMergedAfterDrop": 4831
+   },
+   "textured": {
+    "avif-mixed": {
+     "gltfBytes": 435433,
+     "textureBytes": 32267672,
+     "textureBytesByKind": {
+      "normal": 19547056,
+      "colour": 3267164,
+      "metalRoughness": 9453452
+     },
+     "totalBytes": 58188945,
+     "validator": {
+      "errors": 0,
+      "warnings": 398,
+      "infos": 99,
+      "hints": 0,
+      "codes": [
+       "UNSUPPORTED_EXTENSION x2",
+       "VALUE_NOT_IN_LIST x72",
+       "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x254",
+       "UNUSED_OBJECT x90",
+       "NODE_EMPTY x7",
+       "IMAGE_UNRECOGNIZED_FORMAT x72"
+      ]
+     }
+    },
+    "avif-mixed-lite": {
+     "gltfBytes": 435438,
+     "textureBytes": 22805289,
+     "textureBytesByKind": {
+      "normal": 13779410,
+      "colour": 1829790,
+      "metalRoughness": 7196089
+     },
+     "totalBytes": 48726567
+    }
+   },
+   "validator": {
+    "errors": 0,
+    "warnings": 254,
+    "infos": 26,
+    "hints": 0,
+    "codes": [
+     "UNSUPPORTED_EXTENSION x1",
+     "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x254",
+     "UNUSED_OBJECT x18",
+     "NODE_EMPTY x7"
+    ]
+   },
+   "seconds": 2.6,
+   "bench": {
+    "default": {
+     "worst": 0.9985869254400402,
+     "view": "PhysCamera006",
+     "psnrDb": 51.551324912741805,
+     "views": 6,
+     "date": "2026-12-15T04:05:12.387Z"
+    },
+    "grazing": {
+     "worst": 0.998683466367861,
+     "view": "PhysCamera002",
+     "psnrDb": 49.970139223950966,
+     "views": 6,
+     "date": "2026-12-15T04:05:32.697Z"
+    },
+    "close": {
+     "worst": 0.9961464781967764,
+     "view": "col15-normals",
+     "psnrDb": 44.85502235237018,
+     "views": 25,
+     "date": "2026-12-15T04:05:55.199Z"
+    }
+   }
+  },
+  {
+   "variant": "snap-q8-nouv2",
+   "description": "Snap build (no TEXCOORD_1) + 8-bit normals and tangents",
+   "input": "snap",
+   "inputPlainBinSha256Prefix": "f4e99733a4201a28",
+   "write": {
+    "normalBits": 8,
+    "positionBits": 16,
+    "positionToleranceMetres": 0.0001,
+    "reorder": "size"
+   },
+   "storedTriangles": 2365827,
+   "drawnTriangles": 3747023,
+   "storedVertices": 1300369,
+   "meshes": 98,
+   "nodes": 385,
+   "meshoptBinBytes": 21351080,
+   "meshoptGltfBytes": 455652,
+   "meshoptBinSha256Prefix": "5869222df03a7f97",
+   "positionsFloatMeshes": 37,
+   "semanticBytes": {
+    "INDICES": 2719836,
+    "POSITION": 7928753,
+    "NORMAL": 3328158,
+    "TANGENT": 2812636,
+    "TEXCOORD_0": 4560274
+   },
+   "edits": {
+    "primitivesEdited": 0,
+    "tangentsDropped": 0,
+    "verticesMergedAfterDrop": 0
+   },
+   "textured": {
+    "avif-mixed": {
+     "gltfBytes": 458519,
+     "textureBytes": 32267672,
+     "textureBytesByKind": {
+      "normal": 19547056,
+      "colour": 3267164,
+      "metalRoughness": 9453452
+     },
+     "totalBytes": 54077271,
+     "validator": {
+      "errors": 0,
+      "warnings": 144,
+      "infos": 118,
+      "hints": 0,
+      "codes": [
+       "UNSUPPORTED_EXTENSION x2",
+       "VALUE_NOT_IN_LIST x72",
+       "UNUSED_MESH_TANGENT x20",
+       "UNUSED_OBJECT x89",
+       "NODE_EMPTY x7",
+       "IMAGE_UNRECOGNIZED_FORMAT x72"
+      ]
+     }
+    },
+    "avif-mixed-lite": {
+     "gltfBytes": 458524,
+     "textureBytes": 22805289,
+     "textureBytesByKind": {
+      "normal": 13779410,
+      "colour": 1829790,
+      "metalRoughness": 7196089
+     },
+     "totalBytes": 44614893
+    }
+   },
+   "validator": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 45,
+    "hints": 0,
+    "codes": [
+     "UNSUPPORTED_EXTENSION x1",
+     "UNUSED_MESH_TANGENT x20",
+     "UNUSED_OBJECT x17",
+     "NODE_EMPTY x7"
+    ]
+   },
+   "seconds": 25.6,
+   "bench": {
+    "default": {
+     "worst": 0.9996010480293621,
+     "view": "PhysCamera002",
+     "psnrDb": 55.25094222676459,
+     "views": 6,
+     "date": "2026-12-15T04:10:17.248Z"
+    },
+    "grazing": {
+     "worst": 0.9996575452615584,
+     "view": "PhysCamera002",
+     "psnrDb": 55.671892597436596,
+     "views": 6,
+     "date": "2026-12-15T04:10:36.178Z"
+    },
+    "close": {
+     "worst": 0.9824891748413604,
+     "view": "win04-gap",
+     "psnrDb": 36.296769734607096,
+     "views": 25,
+     "date": "2026-12-15T04:10:58.743Z"
+    }
+   }
+  },
+  {
+   "variant": "snap-q8-nouv2-notan",
+   "description": "snap-q8-nouv2 + TANGENT dropped, then an exact weld of vertices that differed only in their tangent",
+   "input": "snap",
+   "inputPlainBinSha256Prefix": "f4e99733a4201a28",
+   "write": {
+    "normalBits": 8,
+    "positionBits": 16,
+    "positionToleranceMetres": 0.0001,
+    "reorder": "size"
+   },
+   "storedTriangles": 2365827,
+   "drawnTriangles": 3747023,
+   "storedVertices": 1282183,
+   "meshes": 98,
+   "nodes": 385,
+   "meshoptBinBytes": 18480980,
+   "meshoptGltfBytes": 379447,
+   "meshoptBinSha256Prefix": "997b0d90fcfc301e",
+   "positionsFloatMeshes": 37,
+   "semanticBytes": {
+    "INDICES": 2718752,
+    "POSITION": 7903205,
+    "NORMAL": 3317691,
+    "TEXCOORD_0": 4540229
+   },
+   "edits": {
+    "primitivesEdited": 226,
+    "tangentsDropped": 226,
+    "verticesMergedAfterDrop": 4143
+   },
+   "textured": {
+    "avif-mixed": {
+     "gltfBytes": 382320,
+     "textureBytes": 32267672,
+     "textureBytesByKind": {
+      "normal": 19547056,
+      "colour": 3267164,
+      "metalRoughness": 9453452
+     },
+     "totalBytes": 51130972,
+     "validator": {
+      "errors": 0,
+      "warnings": 350,
+      "infos": 98,
+      "hints": 0,
+      "codes": [
+       "UNSUPPORTED_EXTENSION x2",
+       "VALUE_NOT_IN_LIST x72",
+       "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x206",
+       "UNUSED_OBJECT x89",
+       "NODE_EMPTY x7",
+       "IMAGE_UNRECOGNIZED_FORMAT x72"
+      ]
+     }
+    },
+    "avif-mixed-lite": {
+     "gltfBytes": 382325,
+     "textureBytes": 22805289,
+     "textureBytesByKind": {
+      "normal": 13779410,
+      "colour": 1829790,
+      "metalRoughness": 7196089
+     },
+     "totalBytes": 41668594
+    }
+   },
+   "validator": {
+    "errors": 0,
+    "warnings": 206,
+    "infos": 25,
+    "hints": 0,
+    "codes": [
+     "UNSUPPORTED_EXTENSION x1",
+     "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x206",
+     "UNUSED_OBJECT x17",
+     "NODE_EMPTY x7"
+    ]
+   },
+   "seconds": 1.9,
+   "bench": {
+    "default": {
+     "worst": 0.9984710349458678,
+     "view": "PhysCamera006",
+     "psnrDb": 50.871036574932276,
+     "views": 6,
+     "date": "2026-12-15T04:07:15.439Z"
+    },
+    "grazing": {
+     "worst": 0.9984830095087268,
+     "view": "PhysCamera002",
+     "psnrDb": 49.37857858723323,
+     "views": 6,
+     "date": "2026-12-15T04:07:33.902Z"
+    },
+    "close": {
+     "worst": 0.9820535038835267,
+     "view": "win04-gap",
+     "psnrDb": 36.28708484430188,
+     "views": 25,
+     "date": "2026-12-15T04:07:56.756Z"
+    }
+   }
+  },
+  {
+   "variant": "snap-q8-nouv2-notan-simplify-0.5mm-lock",
+   "description": "snap-q8-nouv2-notan + meshoptimizer simplification at 0.5 mm with borders locked (the optimize study's simplify-0.5mm-lock)",
+   "input": "snap",
+   "inputPlainBinSha256Prefix": "f4e99733a4201a28",
+   "write": {
+    "normalBits": 8,
+    "positionBits": 16,
+    "positionToleranceMetres": 0.0001,
+    "reorder": "size"
+   },
+   "storedTriangles": 1710257,
+   "drawnTriangles": 2570381,
+   "storedVertices": 950053,
+   "meshes": 98,
+   "nodes": 385,
+   "meshoptBinBytes": 14348196,
+   "meshoptGltfBytes": 379074,
+   "meshoptBinSha256Prefix": "ad01fc9e68de8485",
+   "positionsFloatMeshes": 37,
+   "semanticBytes": {
+    "INDICES": 1980488,
+    "POSITION": 6242506,
+    "NORMAL": 2620248,
+    "TEXCOORD_0": 3503879
+   },
+   "edits": {
+    "primitivesEdited": 226,
+    "tangentsDropped": 226,
+    "verticesMergedAfterDrop": 4143,
+    "simplify": {
+     "trianglesBefore": 2365827,
+     "trianglesAfter": 1710257,
+     "largestReportedErrorMetres": 0.0004999756347388029,
+     "keptWhole": 0
+    }
+   },
+   "textured": {
+    "avif-mixed": {
+     "gltfBytes": 381967,
+     "textureBytes": 32267672,
+     "textureBytesByKind": {
+      "normal": 19547056,
+      "colour": 3267164,
+      "metalRoughness": 9453452
+     },
+     "totalBytes": 46997835,
+     "validator": {
+      "errors": 0,
+      "warnings": 350,
+      "infos": 98,
+      "hints": 0,
+      "codes": [
+       "UNSUPPORTED_EXTENSION x2",
+       "VALUE_NOT_IN_LIST x72",
+       "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x206",
+       "UNUSED_OBJECT x89",
+       "NODE_EMPTY x7",
+       "IMAGE_UNRECOGNIZED_FORMAT x72"
+      ]
+     }
+    },
+    "avif-mixed-lite": {
+     "gltfBytes": 381972,
+     "textureBytes": 22805289,
+     "textureBytesByKind": {
+      "normal": 13779410,
+      "colour": 1829790,
+      "metalRoughness": 7196089
+     },
+     "totalBytes": 37535457
+    }
+   },
+   "validator": {
+    "errors": 0,
+    "warnings": 206,
+    "infos": 25,
+    "hints": 0,
+    "codes": [
+     "UNSUPPORTED_EXTENSION x1",
+     "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x206",
+     "UNUSED_OBJECT x17",
+     "NODE_EMPTY x7"
+    ]
+   },
+   "seconds": 5,
+   "bench": {
+    "default": {
+     "worst": 0.9951461614191154,
+     "view": "PhysCamera002",
+     "psnrDb": 45.54940771316606,
+     "views": 6,
+     "date": "2026-12-15T04:06:14.656Z"
+    },
+    "grazing": {
+     "worst": 0.9923991096552536,
+     "view": "PhysCamera002",
+     "psnrDb": 42.260566666703944,
+     "views": 6,
+     "date": "2026-12-15T04:06:33.403Z"
+    },
+    "close": {
+     "worst": 0.9689821145859964,
+     "view": "col13-shaft",
+     "psnrDb": 39.679034739063404,
+     "views": 25,
+     "date": "2026-12-15T04:06:56.038Z"
+    },
+    "trace64": {
+     "date": "2026-12-15T04:16:32.146Z",
+     "views": [
+      {
+       "view": "PhysCamera001",
+       "relmseRatio": 0.1262438224220686,
+       "lumRatio": 0.9995865048772475,
+       "normalMeanDeg": 0.17299982311149223,
+       "normalOver2Deg": 0.013831380208333334,
+       "flag": "ABOVE-FLOOR"
+      },
+      {
+       "view": "PhysCamera002",
+       "relmseRatio": 0.22804932658063723,
+       "lumRatio": 0.9995926718417869,
+       "normalMeanDeg": 0.47187870422509137,
+       "normalOver2Deg": 0.06297282452562072,
+       "flag": "ABOVE-FLOOR"
+      },
+      {
+       "view": "PhysCamera003",
+       "relmseRatio": 0.1731025280248463,
+       "lumRatio": 0.9986627519974176,
+       "normalMeanDeg": 0.2257870348697638,
+       "normalOver2Deg": 0.020049913194444446,
+       "flag": "ABOVE-FLOOR"
+      },
+      {
+       "view": "PhysCamera004",
+       "relmseRatio": 0.14527717768948742,
+       "lumRatio": 0.9996395000712596,
+       "normalMeanDeg": 0.2182660119480896,
+       "normalOver2Deg": 0.018526475694444444,
+       "flag": "ABOVE-FLOOR"
+      },
+      {
+       "view": "PhysCamera005",
+       "relmseRatio": 0.15639763246360674,
+       "lumRatio": 1.0004280492544682,
+       "normalMeanDeg": 0.15312387652312953,
+       "normalOver2Deg": 0.011899956597222223,
+       "flag": "ABOVE-FLOOR"
+      },
+      {
+       "view": "PhysCamera006",
+       "relmseRatio": 0.1453820285335488,
+       "lumRatio": 1.0000649093464506,
+       "normalMeanDeg": 0.30749766519694127,
+       "normalOver2Deg": 0.03400824652777778,
+       "flag": "ABOVE-FLOOR"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "textures": {
+  "about": "node src/budget/cli.ts base --textures. Sources: Intel's 1K PNGs; avif-mixed bytes from dist/textures/avif-mixed/variant.json. Angle errors are against the 1K PNG (512 files upsampled back to 1K, bicubic).",
+  "summary": {
+   "note": "MB = 1e6 bytes. Encodes are measured (sharp/libavif, effort 4); totals of a set that was not built are sums of measured per-file encodes.",
+   "avifMixed": {
+    "colourMB": 3.27,
+    "metalRoughnessMB": 9.45,
+    "normalMB": 19.55,
+    "totalMB": 32.27
+   },
+   "metalRoughness": {
+    "files": 24,
+    "roughness": {
+     "constant": 0,
+     "nearly": 0
+    },
+    "metalness": {
+     "constant": 4,
+     "nearly": 0
+    },
+    "red": {
+     "constant": 24
+    },
+    "byOption": {
+     "keep both channels": 20,
+     "grey roughness + metallicFactor 0": 4
+    },
+    "optionMB": 9.72,
+    "redZeroMB": 9.45,
+    "bestOfBothMB": 9.45
+   },
+   "normals": {
+    "files": 23,
+    "avifMixedMB": 19.55,
+    "at512MB": 3.83,
+    "rg1kMB": 16.33,
+    "rg512MB": 3.52,
+    "worstP99Deg": {
+     "avifMixed": {
+      "file": "stone_01_tile_Normal",
+      "meanDeg": 1.556,
+      "p99Deg": 4.029,
+      "maxDeg": 9.041
+     },
+     "at512": {
+      "file": "stone_01_tile_Normal",
+      "meanDeg": 15.417,
+      "p99Deg": 40.044,
+      "maxDeg": 66.981
+     },
+     "rg1k": {
+      "file": "door_stoneframe_01_Normal",
+      "meanDeg": 1.884,
+      "p99Deg": 13.587,
+      "maxDeg": 96.238
+     },
+     "rg512": {
+      "file": "stone_01_tile_Normal",
+      "meanDeg": 15.417,
+      "p99Deg": 40.094,
+      "maxDeg": 67.906
+     }
+    },
+    "meanOfMeanDeg": {
+     "avifMixed": 1.295,
+     "at512": 7.969,
+     "rg1k": 1.701,
+     "rg512": 7.985
+    }
+   },
+   "sets": {
+    "normals 512, colour and MR 1K (avif-mixed settings)": 16.55,
+    "normals 512 RG, colour 1K, MR best option": 16.24
+   }
+  },
+  "metalRoughness": [
+   {
+    "file": "arch_stone_wall_01_Roughnessarch_stone_wall_01_Metalness",
+    "materials": [
+     {
+      "name": "arch_stone_wall_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 546168,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 45,
+     "max": 254,
+     "mean": 177.58,
+     "std": 28.46,
+     "p1": 107,
+     "p99": 230,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 27.18,
+     "std": 21.44,
+     "p1": 0,
+     "p99": 74,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 546168,
+    "redZeroBytes": 546168
+   },
+   {
+    "file": "stone_trims_01_Roughnessstone_trims_01_Metalness",
+    "materials": [
+     {
+      "name": "stone_trims_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 468711,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 1,
+     "max": 255,
+     "mean": 192.3,
+     "std": 37.74,
+     "p1": 95,
+     "p99": 250,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 31.14,
+     "std": 23.14,
+     "p1": 0,
+     "p99": 78,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 468711,
+    "redZeroBytes": 468711
+   },
+   {
+    "file": "metal_door_01_Roughnessmetal_door_01_Metalness",
+    "materials": [
+     {
+      "name": "metal_door",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 430990,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 22,
+     "max": 245,
+     "mean": 159.68,
+     "std": 30.42,
+     "p1": 82,
+     "p99": 229,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 255,
+     "mean": 207.93,
+     "std": 50.28,
+     "p1": 0,
+     "p99": 244,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 430990,
+    "redZeroBytes": 430990
+   },
+   {
+    "file": "brickwall_02_Roughnessbrickwall_02_Metalness",
+    "materials": [
+     {
+      "name": "brickwall_02",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 610409,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 57,
+     "max": 255,
+     "mean": 185.25,
+     "std": 36.67,
+     "p1": 101,
+     "p99": 238,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 27.39,
+     "std": 23.76,
+     "p1": 0,
+     "p99": 76,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 610409,
+    "redZeroBytes": 610409
+   },
+   {
+    "file": "stones_2ndfloor_01_Roughnessstones_2ndfloor_01_Metalness",
+    "materials": [
+     {
+      "name": "stones_2ndfloor",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 473397,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 59,
+     "max": 255,
+     "mean": 195.27,
+     "std": 30.78,
+     "p1": 113,
+     "p99": 237,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 18.23,
+     "std": 19.64,
+     "p1": 0,
+     "p99": 70,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 473397,
+    "redZeroBytes": 473397
+   },
+   {
+    "file": "stone_trims_02_Roughnessstone_trims_02_Metalness",
+    "materials": [
+     {
+      "name": "stone_trims_02",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 464996,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 56,
+     "max": 254,
+     "mean": 197.52,
+     "std": 30,
+     "p1": 117,
+     "p99": 234,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 12.9,
+     "std": 17.72,
+     "p1": 0,
+     "p99": 67,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 464996,
+    "redZeroBytes": 464996
+   },
+   {
+    "file": "ceiling_plaster_02_Roughnessceiling_plaster_01_Metalness",
+    "materials": [
+     {
+      "name": "ceiling_plaster_02",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 211366,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 97,
+     "max": 255,
+     "mean": 208.05,
+     "std": 16.66,
+     "p1": 177,
+     "p99": 238,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "option": "grey roughness + metallicFactor 0",
+    "optionBytes": 279867,
+    "redZeroBytes": 211366
+   },
+   {
+    "file": "window_frame_01_Roughnesswindow_frame_01_Metalness",
+    "materials": [
+     {
+      "name": "window_frame_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 424174,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 8,
+     "max": 254,
+     "mean": 179.41,
+     "std": 38.94,
+     "p1": 74,
+     "p99": 237,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 32.38,
+     "std": 23.07,
+     "p1": 0,
+     "p99": 76,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 424174,
+    "redZeroBytes": 424174
+   },
+   {
+    "file": "stone_01_tile_Roughnessstone_01_tile_Metalness",
+    "materials": [
+     {
+      "name": "stones_01_tile",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 594400,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 83,
+     "max": 255,
+     "mean": 187.48,
+     "std": 25.3,
+     "p1": 124,
+     "p99": 249,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 14.12,
+     "std": 17.48,
+     "p1": 0,
+     "p99": 64,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 594400,
+    "redZeroBytes": 594400
+   },
+   {
+    "file": "col_1stfloor_Roughnesscol_1stfloor_Metalness",
+    "materials": [
+     {
+      "name": "column_1stfloor",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 506669,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 9,
+     "max": 254,
+     "mean": 174.68,
+     "std": 24.34,
+     "p1": 108,
+     "p99": 228,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 18.5,
+     "std": 19.81,
+     "p1": 0,
+     "p99": 69,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 506669,
+    "redZeroBytes": 506669
+   },
+   {
+    "file": "col_head_1stfloor_Roughnesscol_head_1stfloor_Metalness",
+    "materials": [
+     {
+      "name": "column_head_1stfloor",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 403564,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 4,
+     "max": 255,
+     "mean": 200.89,
+     "std": 32.91,
+     "p1": 100,
+     "p99": 236,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 15.28,
+     "std": 18.82,
+     "p1": 0,
+     "p99": 67,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 403564,
+    "redZeroBytes": 403564
+   },
+   {
+    "file": "door_stoneframe_02_Roughnessdoor_stoneframe_02_Metalness",
+    "materials": [
+     {
+      "name": "door_stoneframe_02",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 357853,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 0,
+     "max": 255,
+     "mean": 204.89,
+     "std": 33.58,
+     "p1": 92,
+     "p99": 236,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 14.09,
+     "std": 20.37,
+     "p1": 0,
+     "p99": 71,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 357853,
+    "redZeroBytes": 357853
+   },
+   {
+    "file": "door_stoneframe_01_Roughnessdoor_stoneframe_01_Metalness",
+    "materials": [
+     {
+      "name": "door_stoneframe_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 367165,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 15,
+     "max": 255,
+     "mean": 196.5,
+     "std": 32.19,
+     "p1": 102,
+     "p99": 243,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 21.09,
+     "std": 20.71,
+     "p1": 0,
+     "p99": 72,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 367165,
+    "redZeroBytes": 367165
+   },
+   {
+    "file": "brickwall_01_Roughnessbrickwall_01_Metalness",
+    "materials": [
+     {
+      "name": "brickwall_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 486036,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 14,
+     "max": 255,
+     "mean": 158.81,
+     "std": 27.49,
+     "p1": 99,
+     "p99": 220,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 85,
+     "mean": 16.34,
+     "std": 16.92,
+     "p1": 0,
+     "p99": 62,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 486036,
+    "redZeroBytes": 486036
+   },
+   {
+    "file": "wood_door_01_Roughnesswood_door_01_Metalness",
+    "materials": [
+     {
+      "name": "wood_door_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 245920,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 51,
+     "max": 255,
+     "mean": 183.8,
+     "std": 40.69,
+     "p1": 84,
+     "p99": 255,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 255,
+     "mean": 63.19,
+     "std": 96.38,
+     "p1": 0,
+     "p99": 254,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 245920,
+    "redZeroBytes": 245920
+   },
+   {
+    "file": "wood_tile_01_Roughnesswood_tile_01_Metalness",
+    "materials": [
+     {
+      "name": "wood_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 144210,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 65,
+     "max": 255,
+     "mean": 190.94,
+     "std": 36.87,
+     "p1": 91,
+     "p99": 236,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "option": "grey roughness + metallicFactor 0",
+    "optionBytes": 215651,
+    "redZeroBytes": 144210
+   },
+   {
+    "file": "floor_tiles_01_Roughnessfloor_tiles_01_Metalness",
+    "materials": [
+     {
+      "name": "floor_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 340709,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 78,
+     "max": 255,
+     "mean": 185.46,
+     "std": 27.4,
+     "p1": 122,
+     "p99": 234,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 8.52,
+     "std": 17.12,
+     "p1": 0,
+     "p99": 65,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 340709,
+    "redZeroBytes": 340709
+   },
+   {
+    "file": "lionhead_01_Roughnesslionhead_01_Metalness",
+    "materials": [
+     {
+      "name": "ornament_lion",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 272040,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 55,
+     "max": 255,
+     "mean": 209.68,
+     "std": 25.24,
+     "p1": 135,
+     "p99": 245,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 17.25,
+     "std": 21.36,
+     "p1": 0,
+     "p99": 74,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 272040,
+    "redZeroBytes": 272040
+   },
+   {
+    "file": "col_head_2ndfloor_02_Roughnesscol_head_2ndfloor_02_Metalness",
+    "materials": [
+     {
+      "name": "column_head_2ndfloor_02",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 316356,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 20,
+     "max": 255,
+     "mean": 207.42,
+     "std": 23.76,
+     "p1": 132,
+     "p99": 243,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 12.8,
+     "std": 15.67,
+     "p1": 0,
+     "p99": 61,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 316356,
+    "redZeroBytes": 316356
+   },
+   {
+    "file": "col_brickwall_01_Roughnesscol_brickwall_01_Metalness",
+    "materials": [
+     {
+      "name": "column_brickwall_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 481897,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 71,
+     "max": 251,
+     "mean": 188.88,
+     "std": 33.53,
+     "p1": 106,
+     "p99": 234,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 24.28,
+     "std": 22.61,
+     "p1": 0,
+     "p99": 75,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 481897,
+    "redZeroBytes": 481897
+   },
+   {
+    "file": "col_head_2ndfloor_03_Roughnesscol_head_2ndfloor_03_Metalness",
+    "materials": [
+     {
+      "name": "column_head_2ndfloor_03",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 296550,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 8,
+     "max": 253,
+     "mean": 195.55,
+     "std": 36.2,
+     "p1": 85,
+     "p99": 233,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 13.68,
+     "std": 17.33,
+     "p1": 0,
+     "p99": 68,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 296550,
+    "redZeroBytes": 296550
+   },
+   {
+    "file": "ceiling_plaster_01_Roughnessceiling_plaster_01_Metalness",
+    "materials": [
+     {
+      "name": "ceiling_plaster_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 222087,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 62,
+     "max": 237,
+     "mean": 203.7,
+     "std": 17.42,
+     "p1": 171,
+     "p99": 231,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "option": "grey roughness + metallicFactor 0",
+    "optionBytes": 280384,
+    "redZeroBytes": 222087
+   },
+   {
+    "file": "roof_tiles_01_Roughnessroof_tiles_01_Metalness",
+    "materials": [
+     {
+      "name": "roof_tiles_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 244777,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 37,
+     "max": 249,
+     "mean": 194.75,
+     "std": 20.69,
+     "p1": 152,
+     "p99": 243,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "option": "grey roughness + metallicFactor 0",
+    "optionBytes": 311024,
+    "redZeroBytes": 244777
+   },
+   {
+    "file": "ornament_01_Roughnessornament_01_Metalness",
+    "materials": [
+     {
+      "name": "ornament_01",
+      "metallicFactor": 1,
+      "roughnessFactor": 1
+     }
+    ],
+    "avifMixedBytes": 543008,
+    "red": {
+     "min": 0,
+     "max": 0,
+     "mean": 0,
+     "std": 0,
+     "p1": 0,
+     "p99": 0,
+     "class": "constant"
+    },
+    "roughness": {
+     "min": 26,
+     "max": 255,
+     "mean": 197.62,
+     "std": 33.8,
+     "p1": 106,
+     "p99": 248,
+     "class": "varies"
+    },
+    "metalness": {
+     "min": 0,
+     "max": 90,
+     "mean": 25.35,
+     "std": 23.52,
+     "p1": 0,
+     "p99": 76,
+     "class": "varies"
+    },
+    "option": "keep both channels",
+    "optionBytes": 543008,
+    "redZeroBytes": 543008
+   }
+  ],
+  "normals": [
+   {
+    "file": "arch_stone_wall_01_Normal",
+    "avifMixedBytes": 1132787,
+    "at512": {
+     "bytes": 188914,
+     "error": {
+      "meanDeg": 11.188,
+      "p99Deg": 34.079,
+      "maxDeg": 76.352
+     }
+    },
+    "rg1k": {
+     "bytes": 889465,
+     "error": {
+      "meanDeg": 2.135,
+      "p99Deg": 8.378,
+      "maxDeg": 46.292
+     }
+    },
+    "rg512": {
+     "bytes": 178757,
+     "error": {
+      "meanDeg": 11.188,
+      "p99Deg": 34.053,
+      "maxDeg": 75.583
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.457,
+     "p99Deg": 3.727,
+     "maxDeg": 10.23
+    }
+   },
+   {
+    "file": "stone_trims_01_Normal",
+    "avifMixedBytes": 874428,
+    "at512": {
+     "bytes": 162097,
+     "error": {
+      "meanDeg": 9.289,
+      "p99Deg": 36.481,
+      "maxDeg": 166.369
+     }
+    },
+    "rg1k": {
+     "bytes": 705667,
+     "error": {
+      "meanDeg": 1.755,
+      "p99Deg": 9.489,
+      "maxDeg": 177.629
+     }
+    },
+    "rg512": {
+     "bytes": 147232,
+     "error": {
+      "meanDeg": 9.3,
+      "p99Deg": 36.615,
+      "maxDeg": 170.018
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.23,
+     "p99Deg": 3.529,
+     "maxDeg": 31.729
+    }
+   },
+   {
+    "file": "metal_door_01_Normal",
+    "avifMixedBytes": 637799,
+    "at512": {
+     "bytes": 126995,
+     "error": {
+      "meanDeg": 5.262,
+      "p99Deg": 23.048,
+      "maxDeg": 70.491
+     }
+    },
+    "rg1k": {
+     "bytes": 592170,
+     "error": {
+      "meanDeg": 1.325,
+      "p99Deg": 3.547,
+      "maxDeg": 67.028
+     }
+    },
+    "rg512": {
+     "bytes": 119148,
+     "error": {
+      "meanDeg": 5.272,
+      "p99Deg": 23.031,
+      "maxDeg": 87.074
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.277,
+     "p99Deg": 3.278,
+     "maxDeg": 9.457
+    }
+   },
+   {
+    "file": "brickwall_02_Normal",
+    "avifMixedBytes": 1157427,
+    "at512": {
+     "bytes": 237641,
+     "error": {
+      "meanDeg": 10.691,
+      "p99Deg": 32.064,
+      "maxDeg": 176.856
+     }
+    },
+    "rg1k": {
+     "bytes": 919613,
+     "error": {
+      "meanDeg": 2.128,
+      "p99Deg": 9.854,
+      "maxDeg": 167.039
+     }
+    },
+    "rg512": {
+     "bytes": 208041,
+     "error": {
+      "meanDeg": 10.769,
+      "p99Deg": 32.783,
+      "maxDeg": 166.66
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.401,
+     "p99Deg": 3.557,
+     "maxDeg": 12.788
+    }
+   },
+   {
+    "file": "stones_2ndfloor_01_Normal",
+    "avifMixedBytes": 908261,
+    "at512": {
+     "bytes": 171789,
+     "error": {
+      "meanDeg": 8.17,
+      "p99Deg": 33.87,
+      "maxDeg": 140.61
+     }
+    },
+    "rg1k": {
+     "bytes": 786310,
+     "error": {
+      "meanDeg": 1.563,
+      "p99Deg": 5.941,
+      "maxDeg": 89.033
+     }
+    },
+    "rg512": {
+     "bytes": 162360,
+     "error": {
+      "meanDeg": 8.179,
+      "p99Deg": 34.045,
+      "maxDeg": 138.16
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.314,
+     "p99Deg": 3.368,
+     "maxDeg": 35.196
+    }
+   },
+   {
+    "file": "stone_trims_02_Normal",
+    "avifMixedBytes": 933120,
+    "at512": {
+     "bytes": 158113,
+     "error": {
+      "meanDeg": 8.046,
+      "p99Deg": 25.235,
+      "maxDeg": 58.768
+     }
+    },
+    "rg1k": {
+     "bytes": 793481,
+     "error": {
+      "meanDeg": 1.542,
+      "p99Deg": 4.544,
+      "maxDeg": 29.395
+     }
+    },
+    "rg512": {
+     "bytes": 152065,
+     "error": {
+      "meanDeg": 8.045,
+      "p99Deg": 25.243,
+      "maxDeg": 58.519
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.364,
+     "p99Deg": 3.406,
+     "maxDeg": 7.271
+    }
+   },
+   {
+    "file": "ceiling_plaster_01_Normal",
+    "avifMixedBytes": 566704,
+    "at512": {
+     "bytes": 62866,
+     "error": {
+      "meanDeg": 3.735,
+      "p99Deg": 13.592,
+      "maxDeg": 38.473
+     }
+    },
+    "rg1k": {
+     "bytes": 509346,
+     "error": {
+      "meanDeg": 1.355,
+      "p99Deg": 3.399,
+      "maxDeg": 8.283
+     }
+    },
+    "rg512": {
+     "bytes": 62779,
+     "error": {
+      "meanDeg": 3.736,
+      "p99Deg": 13.579,
+      "maxDeg": 38.275
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.332,
+     "p99Deg": 3.31,
+     "maxDeg": 6.866
+    }
+   },
+   {
+    "file": "window_frame_01_Normal",
+    "avifMixedBytes": 768205,
+    "at512": {
+     "bytes": 137601,
+     "error": {
+      "meanDeg": 7.413,
+      "p99Deg": 31.264,
+      "maxDeg": 92.872
+     }
+    },
+    "rg1k": {
+     "bytes": 636256,
+     "error": {
+      "meanDeg": 1.549,
+      "p99Deg": 8.046,
+      "maxDeg": 94.029
+     }
+    },
+    "rg512": {
+     "bytes": 128583,
+     "error": {
+      "meanDeg": 7.419,
+      "p99Deg": 31.311,
+      "maxDeg": 91.194
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.207,
+     "p99Deg": 3.377,
+     "maxDeg": 25.015
+    }
+   },
+   {
+    "file": "stone_01_tile_Normal",
+    "avifMixedBytes": 1305187,
+    "at512": {
+     "bytes": 215602,
+     "error": {
+      "meanDeg": 15.417,
+      "p99Deg": 40.044,
+      "maxDeg": 66.981
+     }
+    },
+    "rg1k": {
+     "bytes": 989993,
+     "error": {
+      "meanDeg": 3.074,
+      "p99Deg": 10.436,
+      "maxDeg": 26.53
+     }
+    },
+    "rg512": {
+     "bytes": 203092,
+     "error": {
+      "meanDeg": 15.417,
+      "p99Deg": 40.094,
+      "maxDeg": 67.906
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.556,
+     "p99Deg": 4.029,
+     "maxDeg": 9.041
+    }
+   },
+   {
+    "file": "col_1stfloor_Normal",
+    "avifMixedBytes": 1115522,
+    "at512": {
+     "bytes": 192773,
+     "error": {
+      "meanDeg": 10.437,
+      "p99Deg": 32.678,
+      "maxDeg": 79.564
+     }
+    },
+    "rg1k": {
+     "bytes": 879638,
+     "error": {
+      "meanDeg": 2.051,
+      "p99Deg": 8.419,
+      "maxDeg": 65.027
+     }
+    },
+    "rg512": {
+     "bytes": 182924,
+     "error": {
+      "meanDeg": 10.437,
+      "p99Deg": 32.674,
+      "maxDeg": 79.684
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.431,
+     "p99Deg": 3.657,
+     "maxDeg": 12.636
+    }
+   },
+   {
+    "file": "col_head_1stfloor_Normal",
+    "avifMixedBytes": 628922,
+    "at512": {
+     "bytes": 142512,
+     "error": {
+      "meanDeg": 5.288,
+      "p99Deg": 21.442,
+      "maxDeg": 66.504
+     }
+    },
+    "rg1k": {
+     "bytes": 576180,
+     "error": {
+      "meanDeg": 1.236,
+      "p99Deg": 3.641,
+      "maxDeg": 29.73
+     }
+    },
+    "rg512": {
+     "bytes": 133713,
+     "error": {
+      "meanDeg": 5.299,
+      "p99Deg": 21.47,
+      "maxDeg": 64.465
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.173,
+     "p99Deg": 3.198,
+     "maxDeg": 10.658
+    }
+   },
+   {
+    "file": "door_stoneframe_02_Normal",
+    "avifMixedBytes": 846920,
+    "at512": {
+     "bytes": 173112,
+     "error": {
+      "meanDeg": 8.056,
+      "p99Deg": 31.132,
+      "maxDeg": 97.744
+     }
+    },
+    "rg1k": {
+     "bytes": 703245,
+     "error": {
+      "meanDeg": 1.505,
+      "p99Deg": 6.342,
+      "maxDeg": 69.697
+     }
+    },
+    "rg512": {
+     "bytes": 156930,
+     "error": {
+      "meanDeg": 8.074,
+      "p99Deg": 31.286,
+      "maxDeg": 96.108
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.231,
+     "p99Deg": 3.328,
+     "maxDeg": 9.881
+    }
+   },
+   {
+    "file": "door_stoneframe_01_Normal",
+    "avifMixedBytes": 892309,
+    "at512": {
+     "bytes": 159192,
+     "error": {
+      "meanDeg": 8.274,
+      "p99Deg": 30.697,
+      "maxDeg": 87.864
+     }
+    },
+    "rg1k": {
+     "bytes": 729545,
+     "error": {
+      "meanDeg": 1.884,
+      "p99Deg": 13.587,
+      "maxDeg": 96.238
+     }
+    },
+    "rg512": {
+     "bytes": 145402,
+     "error": {
+      "meanDeg": 8.339,
+      "p99Deg": 31.491,
+      "maxDeg": 87.282
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.299,
+     "p99Deg": 3.436,
+     "maxDeg": 8.607
+    }
+   },
+   {
+    "file": "brickwall_01_Normal",
+    "avifMixedBytes": 716450,
+    "at512": {
+     "bytes": 164464,
+     "error": {
+      "meanDeg": 6.194,
+      "p99Deg": 34.746,
+      "maxDeg": 160.789
+     }
+    },
+    "rg1k": {
+     "bytes": 639239,
+     "error": {
+      "meanDeg": 1.572,
+      "p99Deg": 8.431,
+      "maxDeg": 155.317
+     }
+    },
+    "rg512": {
+     "bytes": 152598,
+     "error": {
+      "meanDeg": 6.197,
+      "p99Deg": 34.968,
+      "maxDeg": 162.503
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.301,
+     "p99Deg": 3.308,
+     "maxDeg": 115.2
+    }
+   },
+   {
+    "file": "wood_door_01_Normal",
+    "avifMixedBytes": 588407,
+    "at512": {
+     "bytes": 139003,
+     "error": {
+      "meanDeg": 5.945,
+      "p99Deg": 30.758,
+      "maxDeg": 162.184
+     }
+    },
+    "rg1k": {
+     "bytes": 487376,
+     "error": {
+      "meanDeg": 1.445,
+      "p99Deg": 10.402,
+      "maxDeg": 96.201
+     }
+    },
+    "rg512": {
+     "bytes": 121326,
+     "error": {
+      "meanDeg": 6.011,
+      "p99Deg": 30.989,
+      "maxDeg": 152.896
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 0.999,
+     "p99Deg": 3.342,
+     "maxDeg": 20.956
+    }
+   },
+   {
+    "file": "wood_tile_01_Normal",
+    "avifMixedBytes": 875038,
+    "at512": {
+     "bytes": 160785,
+     "error": {
+      "meanDeg": 8.297,
+      "p99Deg": 28.277,
+      "maxDeg": 148.911
+     }
+    },
+    "rg1k": {
+     "bytes": 744270,
+     "error": {
+      "meanDeg": 1.575,
+      "p99Deg": 5.607,
+      "maxDeg": 166.655
+     }
+    },
+    "rg512": {
+     "bytes": 154008,
+     "error": {
+      "meanDeg": 8.297,
+      "p99Deg": 28.204,
+      "maxDeg": 149.755
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.351,
+     "p99Deg": 3.404,
+     "maxDeg": 84.206
+    }
+   },
+   {
+    "file": "floor_tiles_01_Normal",
+    "avifMixedBytes": 594156,
+    "at512": {
+     "bytes": 112973,
+     "error": {
+      "meanDeg": 4.695,
+      "p99Deg": 25.918,
+      "maxDeg": 90.791
+     }
+    },
+    "rg1k": {
+     "bytes": 561461,
+     "error": {
+      "meanDeg": 1.379,
+      "p99Deg": 4.84,
+      "maxDeg": 38.972
+     }
+    },
+    "rg512": {
+     "bytes": 108392,
+     "error": {
+      "meanDeg": 4.693,
+      "p99Deg": 25.769,
+      "maxDeg": 88.193
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.282,
+     "p99Deg": 3.256,
+     "maxDeg": 10.267
+    }
+   },
+   {
+    "file": "lionhead_01_Normal",
+    "avifMixedBytes": 947126,
+    "at512": {
+     "bytes": 216253,
+     "error": {
+      "meanDeg": 8.81,
+      "p99Deg": 29.369,
+      "maxDeg": 110.053
+     }
+    },
+    "rg1k": {
+     "bytes": 779966,
+     "error": {
+      "meanDeg": 1.671,
+      "p99Deg": 6.734,
+      "maxDeg": 84.284
+     }
+    },
+    "rg512": {
+     "bytes": 188529,
+     "error": {
+      "meanDeg": 8.823,
+      "p99Deg": 29.378,
+      "maxDeg": 109.218
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.28,
+     "p99Deg": 3.406,
+     "maxDeg": 14.216
+    }
+   },
+   {
+    "file": "col_head_2ndfloor_02_Normal",
+    "avifMixedBytes": 827344,
+    "at512": {
+     "bytes": 194457,
+     "error": {
+      "meanDeg": 8.32,
+      "p99Deg": 33.718,
+      "maxDeg": 99.702
+     }
+    },
+    "rg1k": {
+     "bytes": 682565,
+     "error": {
+      "meanDeg": 1.856,
+      "p99Deg": 10.291,
+      "maxDeg": 60.838
+     }
+    },
+    "rg512": {
+     "bytes": 167681,
+     "error": {
+      "meanDeg": 8.359,
+      "p99Deg": 33.906,
+      "maxDeg": 100.16
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.255,
+     "p99Deg": 3.503,
+     "maxDeg": 10.866
+    }
+   },
+   {
+    "file": "col_brickwall_01_Normal",
+    "avifMixedBytes": 543322,
+    "at512": {
+     "bytes": 135742,
+     "error": {
+      "meanDeg": 4.564,
+      "p99Deg": 28.553,
+      "maxDeg": 151.422
+     }
+    },
+    "rg1k": {
+     "bytes": 507170,
+     "error": {
+      "meanDeg": 1.385,
+      "p99Deg": 4.389,
+      "maxDeg": 153.897
+     }
+    },
+    "rg512": {
+     "bytes": 130747,
+     "error": {
+      "meanDeg": 4.57,
+      "p99Deg": 28.537,
+      "maxDeg": 152.806
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.253,
+     "p99Deg": 3.287,
+     "maxDeg": 38.582
+    }
+   },
+   {
+    "file": "col_head_2ndfloor_03_Normal",
+    "avifMixedBytes": 750586,
+    "at512": {
+     "bytes": 172204,
+     "error": {
+      "meanDeg": 7.326,
+      "p99Deg": 31.751,
+      "maxDeg": 149.527
+     }
+    },
+    "rg1k": {
+     "bytes": 606621,
+     "error": {
+      "meanDeg": 1.726,
+      "p99Deg": 9.034,
+      "maxDeg": 151.502
+     }
+    },
+    "rg512": {
+     "bytes": 151632,
+     "error": {
+      "meanDeg": 7.37,
+      "p99Deg": 31.887,
+      "maxDeg": 152.766
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.139,
+     "p99Deg": 3.536,
+     "maxDeg": 16.465
+    }
+   },
+   {
+    "file": "roof_tiles_01_Normal",
+    "avifMixedBytes": 936757,
+    "at512": {
+     "bytes": 205684,
+     "error": {
+      "meanDeg": 8.735,
+      "p99Deg": 35.501,
+      "maxDeg": 105.256
+     }
+    },
+    "rg1k": {
+     "bytes": 801987,
+     "error": {
+      "meanDeg": 1.679,
+      "p99Deg": 9.268,
+      "maxDeg": 86.856
+     }
+    },
+    "rg512": {
+     "bytes": 185745,
+     "error": {
+      "meanDeg": 8.735,
+      "p99Deg": 35.512,
+      "maxDeg": 106.037
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.328,
+     "p99Deg": 3.409,
+     "maxDeg": 28.399
+    }
+   },
+   {
+    "file": "ornament_01_Normal",
+    "avifMixedBytes": 1000279,
+    "at512": {
+     "bytes": 196984,
+     "error": {
+      "meanDeg": 9.131,
+      "p99Deg": 29.794,
+      "maxDeg": 87.203
+     }
+    },
+    "rg1k": {
+     "bytes": 812618,
+     "error": {
+      "meanDeg": 1.728,
+      "p99Deg": 7.052,
+      "maxDeg": 52.482
+     }
+    },
+    "rg512": {
+     "bytes": 178250,
+     "error": {
+      "meanDeg": 9.137,
+      "p99Deg": 29.797,
+      "maxDeg": 87.24
+     }
+    },
+    "avifMixedError": {
+     "meanDeg": 1.317,
+     "p99Deg": 3.458,
+     "maxDeg": 7.669
+    }
+   }
+  ],
+  "rgLoaderNote": "three.js r187 (WebGPU, src/nodes/accessors/MaterialNode.js) rebuilds z only when the normal map texture format is RGFormat, RED_GREEN_RGTC2_Format or RG11_EAC_Format. An AVIF/WebP/PNG image loads as RGBA, so GLTFLoader would need a small hook that sets normalMap.format = RGFormat after load (not tried here; nothing rendered). A KTX2 file with BC5 / EAC RG data would take the z rebuild path directly. glTF itself has no two-channel normal map convention, so other loaders would shade such a file wrongly."
+ }
+}
