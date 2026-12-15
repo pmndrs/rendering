@@ -26,7 +26,8 @@ export async function validateGltf(path: string, options: { loadImages?: boolean
   const loadImages = options.loadImages ?? true
   const report = await validateBytes(new Uint8Array(readFileSync(path)), {
     uri: path,
-    format: 'gltf',
+    // A .glb is read as binary (the hand-off exporter writes those); every other file as JSON glTF, as before.
+    format: /\.glb$/i.test(path) ? 'glb' : 'gltf',
     maxIssues: 0,
     writeTimestamp: false,
     externalResourceFunction: (uri: string) => {

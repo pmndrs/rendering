@@ -10,14 +10,15 @@
 // 4. One glTF per texture set (dist/budget/<name>/<set>/sponza-base.gltf) that reads the meshopt .bin and
 //    the set's files in dist/textures/<set>/textures.
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { basename, join, relative } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import type { Document, Primitive } from '@gltf-transform/core'
 import { EXTMeshoptCompression } from '@gltf-transform/extensions'
 import { reorder } from '@gltf-transform/functions'
 import { MeshoptEncoder } from 'meshoptimizer'
 import { buildStandard } from '../build/standard.ts'
 import type { BuildPrimitive } from '../build/types.ts'
+import { linkDirectory } from '../build/link.ts'
 import { validateGltf } from '../build/validate.ts'
 import { createIo, readWithoutImages } from '../build/write-meshopt.ts'
 import type { GltfJson } from '../inspect/types.ts'
@@ -239,13 +240,7 @@ export async function writeBudgetMeshopt(document: Document, plainGltf: string, 
 }
 
 function linkTo(link: string, target: string): void {
-  try {
-    lstatSync(link)
-    rmSync(link, { force: true })
-  } catch {
-    // no earlier link
-  }
-  symlinkSync(relative(join(link, '..'), target), link)
+  linkDirectory(link, target)
 }
 
 export interface TexturedGltf {

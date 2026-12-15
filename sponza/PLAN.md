@@ -131,9 +131,9 @@ Goal of the hand work: for the parts that hold most of the triangles, make a low
 
 - `git pull`, then `pnpm install` at the repo root. Node 22.
 - Intel's source is not in git. `node src/source/cli.ts verify base` (run in `sponza/`) says where it expects the package (`sponza/.cache/source/base`, or `$SPONZA_SOURCE_DIR/base`) and prints the `curl` command to fetch it (4.0 GB; Intel's host rejects Node's fetch, and may want a browser).
-- **Gap:** the builds read `base-1k`, a copy of the base glTF that points at 1024 px textures. It was made by hand on the Mac and no script creates it. Until one exists, copy `sponza/.cache/source/base-1k` from the Mac.
+- The builds read `base-1k`, a copy of the base glTF that points at 1024 px textures. `node src/source/make-1k.ts` creates it from `base` (pixels and glTF identical to the Mac's copy; the PNG file bytes match only when Python's zlib is used, which the script picks when `python3` / `python` / `py` runs).
 - Build order, each from `sponza/`: `node src/build/standard.ts base`, `node src/build/standard.ts base --snap`, `node src/textures/cli.ts base --format avif-mixed`, `node src/budget/cli.ts base`, `node src/bake/cli.ts base --uv-check`. Then `pnpm viewer` and open the printed URL in Chrome.
-- The repo uses symlinks for the `textures` folders; on Windows that needs Developer Mode or an elevated shell. Untested.
+- The `textures` folders are links. On Windows the build falls back to a directory junction when a symlink is refused (`src/build/link.ts`). Not yet run on Windows.
 
 **2. What to work on, in this order** (triangles drawn, from `data/bake.base.json`, which lists every part with its UV verdict and the reason)
 
@@ -156,16 +156,14 @@ Work on masters, not copies: the snap build (`data/snap.base.json`, `data/snap.d
 - **Tangent convention:** our web files carry no TANGENT. three.js derives the frame per pixel from the UVs and the path tracer per triangle from positions and UVs. MikkTSpace bakes will be slightly off on curved low-poly surfaces. Either bake in Marmoset with per-pixel (derivative) tangents if the preset allows it, or bake an object-space normal map and let our script convert it to the UV-derived frame (`src/bake/frame.ts` has the convention; the converter is not written). glTF normal maps are +Y (OpenGL).
 - Keep the Toolbag scene; the plan stores authored files in a release, not in git.
 
-**4. What comes back** (proposed layout, the importer is not written yet)
+**4. The loop** (built 2026-12-15; proven on the Mac with the scripted bake standing in for hand work, never run with a real Marmoset folder or on Windows)
 
-`sponza/authored/<master mesh name>/low.glb` (low mesh with the new UVs, same position and scale as Intel's master), `normal.png`, `basecolor.png`, `metalrough.png`, and a `notes.json` with the tool, bake settings and tangent convention used. One folder per master.
-
-**5. Script tools still to build before the hand loop is smooth**
-
-- An exporter: one file per master with Intel's full mesh and full-size textures, ready to open in Marmoset or Blender (today the masters only exist inside the scene glTF).
-- An importer: reads `authored/`, swaps each master and its copies, writes a viewer variant and runs the benches against Standard.
-- A script that makes `base-1k` from `base`.
-- The object-space to UV-frame normal converter, if Marmoset cannot bake derivative tangents.
+- Export: `node src/bake/export.ts base [--group column_2ndfloor] [--only <mesh,...>]` writes `dist/handoff/<master>/high.glb` (Intel's full mesh in the master's own space, full-size 4096 textures embedded, no TANGENT) and `info.json`, plus `dist/handoff/index.json` in priority order. 58 masters, 9.3 GB for all of them (78-190 MB each): export only the group being worked on. Blender 5.1 opens them with textures; Marmoset not tried.
+- Author into `sponza/authored/<master>/`:
+  - required: `low.glb` (POSITION, NORMAL, TEXCOORD_0, at high.glb's place and scale), `normal.png` (square, 256 to 4096, 8-bit RGB), `notes.json` with `tangentSpace`: `"uv-derivative"`, `"mikktspace"` (accepted with a warning) or `"object"` (converted by `src/bake/object-space.ts`; optional `objectSpaceAxes`: `"gltf"` or `"blender-z-up"`). Optional `normalGreen` (`"+Y"` default, `"-Y"`), `normalMapMaterials`, `tool`, `bakeSettings`.
+  - optional, both or neither: `basecolor.png` and `metalrough.png`. With both, the part gets one new material and the UVs must be inside 0 to 1 with no overlap. With neither, the low mesh must keep Intel's material names and UV layout.
+- Check, then build: `node src/bake/import.ts base --check`, then `node src/bake/import.ts base [--name lite-authored]`. It checks scale and position, UVs, image sizes and that open borders stayed within 1 mm, with plain error messages; then it swaps the master and its copies into `snap-q8-nouv2-notan`, writes `dist/budget/<name>/`, records the parts in `data/authored.base.json`, and the viewer lists `budget-<name>`.
+- Round trip on the Mac (5 capitals): the imported build's geometry file is byte-identical to the scripted bake test's, and 35 of 36 views match pixel for pixel (18 pixels differ in one close view at the capital-shaft joint, cause not confirmed). `data/authored.base.json` currently holds that self-test, not hand work.
 
 ## Open questions
 

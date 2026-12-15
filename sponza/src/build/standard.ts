@@ -16,13 +16,14 @@
 // EXT_meshopt_compression), both pointing at Intel's 1K PNGs through a `textures` link, and
 // <out>/report.json. Intel's source is only read.
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mat4Multiply, type Mat4 } from '../instances/math.ts'
 import { getSource, loadRegister, locateSource, PACKAGE_ROOT } from '../source/sources.ts'
 import { assembleOutput, type OutputScene } from './assemble.ts'
 import { dropWhiteColours, type ColourDecision } from './colours.ts'
+import { linkDirectory } from './link.ts'
 import { planInstancing, type InstancesFile } from './instancing.ts'
 import { loadSource } from './load.ts'
 import { clampRoundingOvershoots } from './materials.ts'
@@ -170,14 +171,8 @@ function linkTextures(dir: string): void {
   const link = join(dir, 'textures')
   const target = join(locateSource('base-1k').dir, 'textures')
   if (!existsSync(target)) throw new Error(`Intel's 1K textures are missing at ${target}`)
-  // lstat, not existsSync: a dangling link from an earlier build must be replaced too.
-  try {
-    lstatSync(link)
-    rmSync(link, { force: true })
-  } catch {
-    // no earlier link
-  }
-  symlinkSync(relative(dir, target), link)
+  // linkDirectory replaces a dangling link from an earlier build too.
+  linkDirectory(link, target)
 }
 
 function counts(scene: OutputScene) {

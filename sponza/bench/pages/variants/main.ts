@@ -35,6 +35,7 @@ const DESCRIPTIONS: Record<string, string> = {
   'budget-lite-nobake-test': 'Ultra-light test control: row 5 with the second-floor column capitals simplified to about 3% of their triangles (1 cm), still with Intel\'s normal maps.',
   'budget-lite-bake-test': 'Ultra-light test: the same simplified column capitals, each with its own normal map baked from the full-detail capital (flip with the row above to see what the bake brings back).',
   'budget-lite-bake-test-4mm': 'Ultra-light test, milder: column capitals simplified at 4 mm, with baked normal maps.',
+  'budget-lite-authored': 'Hand-made low-poly masters (sponza/authored/, imported with src/bake/import.ts): each authored part and all its copies drawn from the low mesh with its own baked normal map. Shown only after an import.',
   'budget-lite-nobake-test-4mm': 'Ultra-light test control, milder: column capitals simplified at 4 mm, Intel\'s normal maps.',
   'standard-base-meshopt':'Standard before any size lever (the plain Standard build, compressed).',
 };

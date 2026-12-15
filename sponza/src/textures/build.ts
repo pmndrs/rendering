@@ -1,8 +1,9 @@
 // Builds one texture variant of the Standard base: encodes all 72 textures, measures what each one lost, and writes
 // a glTF that uses them. Output: dist/textures/<variant>/{sponza-base.gltf, sponza-base.bin, textures/, variant.json}.
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { linkDirectory } from '../build/link.ts'
 import { PACKAGE_ROOT, locateSource } from '../source/sources.ts'
 import { decodeRgba, encodeTexture, readRgba, type CodecSpec } from './codecs.ts'
 import { rewriteImages, type ImageFile } from './gltf.ts'
@@ -80,13 +81,7 @@ async function measure(kind: TextureKind, reference: Awaited<ReturnType<typeof r
 }
 
 function linkIfMissing(link: string, target: string): void {
-  try {
-    lstatSync(link)
-    rmSync(link, { force: true })
-  } catch {
-    // none yet
-  }
-  symlinkSync(relative(dirname(link), target), link)
+  linkDirectory(link, target)
 }
 
 export interface BuildOptions {

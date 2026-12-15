@@ -2,8 +2,9 @@
 // through a parametrised copy of src/build/write-meshopt.ts. The copy exists only so the study can
 // vary what the build fixes (reorder target, normal / position bits, the 0.1 mm f32 fallback);
 // with DEFAULT_WRITE it must give the build's bytes exactly (checked by the CLI on the reference).
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { linkDirectory } from '../build/link.ts'
 import { Accessor, type Document, type Node } from '@gltf-transform/core'
 import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'
 import { reorder } from '@gltf-transform/functions'
@@ -120,13 +121,7 @@ export function linkTextures(dir: string): void {
   const link = join(dir, 'textures')
   const target = join(locateSource('base-1k').dir, 'textures')
   if (!existsSync(target)) return
-  try {
-    lstatSync(link)
-    rmSync(link, { force: true })
-  } catch {
-    // no earlier link
-  }
-  symlinkSync(relative(dir, target), link)
+  linkDirectory(link, target)
 }
 
 export async function writeVariant(scene: OutputScene, dir: string, options: WriteOptions = DEFAULT_WRITE, name = 'sponza-base'): Promise<WrittenVariant> {

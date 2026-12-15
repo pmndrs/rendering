@@ -25,6 +25,8 @@ const DEFAULT_VARIANTS = [
   'budget-quick-etc1s',
   'budget-lite-nobake-test',
   'budget-lite-bake-test',
+  // Hand-made low-poly masters (node src/bake/import.ts base): listed only once an import has written it.
+  ...(existsSync(join(SPONZA_ROOT, 'dist/budget/lite-authored/avif-mixed/sponza-base.gltf')) ? ['budget-lite-authored'] : []),
 ];
 
 function argument(name: string): string | undefined {

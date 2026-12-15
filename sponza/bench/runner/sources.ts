@@ -3,7 +3,7 @@
  * Intel's sources are symlinks into another checkout, and the 1k glTF points at `../main_sponza/*.bin`, so
  * the URL has to use the REAL path (`/@fs/...`): a path through the symlink would resolve `..` wrongly.
  */
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RECIPE_NAMES } from '../../src/textures/recipes.ts';
@@ -47,6 +47,22 @@ SOURCE_FILES[QUICK.source] = `dist/budget/${QUICK.variant}/${QUICK.set}/sponza-b
 for (const variant of ['lite-bake-test', 'lite-nobake-test', 'lite-bake-test-4mm', 'lite-nobake-test-4mm']) {
   SOURCE_FILES[`budget-${variant}`] = `dist/budget/${variant}/avif-mixed/sponza-base.gltf`;
   SOURCE_FILES[`budget-${variant}-png`] = `dist/budget/${variant}/meshopt/sponza-base.gltf`;
+}
+// Hand-made low-poly masters (`node src/bake/import.ts base [--name <variant>]`): `lite-authored` by default, plus every
+// other name the importer recorded in data/authored.base.json. The files exist only after an import has run.
+for (const variant of new Set(['lite-authored', ...authoredVariantNames()])) {
+  SOURCE_FILES[`budget-${variant}`] = `dist/budget/${variant}/avif-mixed/sponza-base.gltf`;
+  SOURCE_FILES[`budget-${variant}-png`] = `dist/budget/${variant}/meshopt/sponza-base.gltf`;
+}
+
+function authoredVariantNames(): string[] {
+  const file = join(SPONZA_ROOT, 'data/authored.base.json');
+  if (!existsSync(file)) return [];
+  try {
+    return Object.keys((JSON.parse(readFileSync(file, 'utf8')) as { variants?: Record<string, unknown> }).variants ?? {});
+  } catch {
+    return [];
+  }
 }
 
 export interface ResolvedSource {

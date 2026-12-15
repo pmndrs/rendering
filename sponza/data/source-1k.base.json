@@ -1,0 +1,479 @@
+{
+ "about": "node src/source/make-1k.ts --compare <existing 1K folder>: the script's 1K set against the hand-made one, per zlib used for the PNGs",
+ "runs": {
+  "python zlib 1.2.12": {
+   "out": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/src1k/base-1k",
+   "gltf": {
+    "file": "NewSponza_Main_1k.gltf",
+    "bytes": 661402,
+    "sha256": "005aa1b66d7d1f01cd96d1e0903e0964a1f0ac2aebd142edc91ce0e5daf8395c",
+    "matchesRegister": true
+   },
+   "deflate": "python zlib 1.2.12",
+   "clampedEmissive": 1,
+   "comparedWith": {
+    "folder": ".cache/source/base-1k",
+    "files": 72,
+    "byteIdentical": 72,
+    "pixelIdentical": 72,
+    "maxAbsDiff": 0,
+    "differing": []
+   },
+   "date": "2026-12-15"
+  },
+  "node zlib 1.3.1-e00f703": {
+   "out": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/src1k-node/base-1k",
+   "gltf": {
+    "file": "NewSponza_Main_1k.gltf",
+    "bytes": 661402,
+    "sha256": "005aa1b66d7d1f01cd96d1e0903e0964a1f0ac2aebd142edc91ce0e5daf8395c",
+    "matchesRegister": true
+   },
+   "deflate": "node zlib 1.3.1-e00f703",
+   "clampedEmissive": 1,
+   "bufferLink": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/src1k-node/main_sponza",
+   "comparedWith": {
+    "folder": ".cache/source/base-1k",
+    "files": 72,
+    "byteIdentical": 0,
+    "pixelIdentical": 72,
+    "maxAbsDiff": 0,
+    "differing": [
+     {
+      "file": "arch_stone_wall_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "arch_stone_wall_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "arch_stone_wall_01_Roughnessarch_stone_wall_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_trims_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_trims_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_trims_01_Roughnessstone_trims_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "metal_door_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "metal_door_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "metal_door_01_Roughnessmetal_door_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "brickwall_02_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "brickwall_02_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "brickwall_02_Roughnessbrickwall_02_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stones_2ndfloor_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stones_2ndfloor_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stones_2ndfloor_01_Roughnessstones_2ndfloor_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_trims_02_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_trims_02_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_trims_02_Roughnessstone_trims_02_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "ceiling_plaster_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "ceiling_plaster_02_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "ceiling_plaster_02_Roughnessceiling_plaster_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "window_frame_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "window_frame_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "window_frame_01_Roughnesswindow_frame_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_01_tile_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_01_tile_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "stone_01_tile_Roughnessstone_01_tile_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_1stfloor_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_1stfloor_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_1stfloor_Roughnesscol_1stfloor_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_1stfloor_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_1stfloor_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_1stfloor_Roughnesscol_head_1stfloor_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "door_stoneframe_02_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "door_stoneframe_02_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "door_stoneframe_02_Roughnessdoor_stoneframe_02_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "door_stoneframe_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "door_stoneframe_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "door_stoneframe_01_Roughnessdoor_stoneframe_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "brickwall_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "brickwall_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "brickwall_01_Roughnessbrickwall_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "wood_door_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "wood_door_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "wood_door_01_Roughnesswood_door_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "wood_tile_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "wood_tile_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "wood_tile_01_Roughnesswood_tile_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "floor_tiles_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "floor_tiles_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "floor_tiles_01_Roughnessfloor_tiles_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "lionhead_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "lionhead_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "lionhead_01_Roughnesslionhead_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "dirt_decal_01_dirt_decal_01_mask_gltf_alpha_dirt_decal_Opacity.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_2ndfloor_02_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_2ndfloor_02_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_2ndfloor_02_Roughnesscol_head_2ndfloor_02_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_brickwall_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_brickwall_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_brickwall_01_Roughnesscol_brickwall_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_2ndfloor_03_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_2ndfloor_03_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "col_head_2ndfloor_03_Roughnesscol_head_2ndfloor_03_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "ceiling_plaster_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "ceiling_plaster_01_Roughnessceiling_plaster_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "roof_tiles_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "roof_tiles_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "roof_tiles_01_Roughnessroof_tiles_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "ornament_01_Normal.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "ornament_01_BaseColor.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     },
+     {
+      "file": "ornament_01_Roughnessornament_01_Metalness.png",
+      "sameBytes": false,
+      "differingValues": 0,
+      "maxAbsDiff": 0
+     }
+    ]
+   },
+   "date": "2026-12-15"
+  }
+ }
+}

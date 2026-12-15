@@ -1,0 +1,431 @@
+{
+ "about": "node src/bake/import.ts base: variants built from hand-made low-poly masters (sponza/authored/ or --from), per part: triangles before / after, bytes, validation results.",
+ "variants": {
+  "lite-authored": {
+   "variant": "lite-authored",
+   "from": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/authored",
+   "description": "snap-q8-nouv2-notan with 5 master(s) replaced by hand-made low-poly masters from authored/",
+   "date": "2026-12-15",
+   "storedTriangles": 2132767,
+   "drawnTriangles": 3035243,
+   "meshoptBinBytes": 17088280,
+   "meshoptGltfBytes": 381004,
+   "meshoptBinSha256Prefix": "55c02eb7371566fa",
+   "textureBytes": 35284431,
+   "textureBytesByKind": {
+    "normal": 22563815,
+    "colour": 3267164,
+    "metalRoughness": 9453452
+   },
+   "totalBytes": 52756580,
+   "semanticBytes": {
+    "INDICES": 2447855,
+    "POSITION": 7427754,
+    "NORMAL": 2999580,
+    "TEXCOORD_0": 4211981
+   },
+   "validator": {
+    "meshopt": {
+     "errors": 0,
+     "warnings": 206,
+     "infos": 25,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x1",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x206",
+      "UNUSED_OBJECT x17",
+      "NODE_EMPTY x7"
+     ]
+    },
+    "textured": {
+     "errors": 0,
+     "warnings": 360,
+     "infos": 103,
+     "hints": 0,
+     "codes": [
+      "UNSUPPORTED_EXTENSION x2",
+      "VALUE_NOT_IN_LIST x77",
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE x206",
+      "UNUSED_OBJECT x94",
+      "NODE_EMPTY x7",
+      "IMAGE_UNRECOGNIZED_FORMAT x77"
+     ]
+    }
+   },
+   "parts": [
+    {
+     "mesh": "column_2ndfloor_01__p2",
+     "group": "column_2ndfloor",
+     "folder": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/authored/column_2ndfloor_01__p2",
+     "mode": "intel-maps",
+     "tangentSpace": "uv-derivative",
+     "normalMap": "used as is",
+     "copies": 6,
+     "trianglesBefore": 38380,
+     "trianglesAfter": 1496,
+     "drawnTrianglesBefore": 230280,
+     "drawnTrianglesAfter": 8976,
+     "geometryBytesBefore": 241745,
+     "geometryBytesAfter": 11921,
+     "textures": {
+      "normal": {
+       "png": "dist/budget/lite-authored/meshopt/authored/column_2ndfloor_01__p2__normal.png",
+       "pngBytes": 1668071,
+       "avifBytes": 548674,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_03"
+       ],
+       "triangles": {
+        "high": 38380,
+        "low": 1496
+       },
+       "boundingBox": {
+        "worstMetres": 0.002337038516998291,
+        "toleranceMetres": 0.030586715974681926
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.008449787274003029,
+         "maxU": 0.8358931541442871,
+         "minV": 0.004498004913330078,
+         "maxV": 0.9909170269966125
+        },
+        "overlapFraction": 0.0008278215055961739,
+        "stackedFraction": 0,
+        "coveredFraction": 0.5691022872924805
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_03": {
+         "vertices": 834,
+         "medianTexels": 0,
+         "p95Texels": 149.55562985972367,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 82,
+        "lowEdges": 82,
+        "toleranceMetres": 0.001,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_09__p1",
+     "group": "column_2ndfloor",
+     "folder": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/authored/column_2ndfloor_09__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "uv-derivative",
+     "normalMap": "used as is",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 1363,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 5452,
+     "geometryBytesBefore": 301040,
+     "geometryBytesAfter": 10671,
+     "textures": {
+      "normal": {
+       "png": "dist/budget/lite-authored/meshopt/authored/column_2ndfloor_09__p1__normal.png",
+       "pngBytes": 1855394,
+       "avifBytes": 621067,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 1363
+       },
+       "boundingBox": {
+        "worstMetres": 0.0019259750843048096,
+        "toleranceMetres": 0.05676075602832063
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.02110147476196289,
+         "maxU": 0.9958977699279785,
+         "minV": 0.0031064748764038086,
+         "maxV": 0.9975899457931519
+        },
+        "overlapFraction": 0.004029483873325484,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6002054214477539
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 881,
+         "medianTexels": 0,
+         "p95Texels": 0,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 317,
+        "toleranceMetres": 0.001,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_13__p1",
+     "group": "column_2ndfloor",
+     "folder": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/authored/column_2ndfloor_13__p1",
+     "mode": "intel-maps",
+     "tangentSpace": "uv-derivative",
+     "normalMap": "used as is",
+     "copies": 4,
+     "trianglesBefore": 50389,
+     "trianglesAfter": 1315,
+     "drawnTrianglesBefore": 201556,
+     "drawnTrianglesAfter": 5260,
+     "geometryBytesBefore": 300107,
+     "geometryBytesAfter": 10340,
+     "textures": {
+      "normal": {
+       "png": "dist/budget/lite-authored/meshopt/authored/column_2ndfloor_13__p1__normal.png",
+       "pngBytes": 1854577,
+       "avifBytes": 615697,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50389,
+        "low": 1315
+       },
+       "boundingBox": {
+        "worstMetres": 0.003077387809753418,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.02110147476196289,
+         "maxU": 0.9958977699279785,
+         "minV": 0.0031064748764038086,
+         "maxV": 0.9975899457931519
+        },
+        "overlapFraction": 0.0030665873921766253,
+        "stackedFraction": 0,
+        "coveredFraction": 0.5998973846435547
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 856,
+         "medianTexels": 0,
+         "p95Texels": 0,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 317,
+        "lowEdges": 317,
+        "toleranceMetres": 0.001,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_14",
+     "group": "column_2ndfloor",
+     "folder": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/authored/column_2ndfloor_14",
+     "mode": "intel-maps",
+     "tangentSpace": "uv-derivative",
+     "normalMap": "used as is",
+     "copies": 1,
+     "trianglesBefore": 50735,
+     "trianglesAfter": 1735,
+     "drawnTrianglesBefore": 50735,
+     "drawnTrianglesAfter": 1735,
+     "geometryBytesBefore": 303599,
+     "geometryBytesAfter": 13539,
+     "textures": {
+      "normal": {
+       "png": "dist/budget/lite-authored/meshopt/authored/column_2ndfloor_14__normal.png",
+       "pngBytes": 1856601,
+       "avifBytes": 620427,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50735,
+        "low": 1735
+       },
+       "boundingBox": {
+        "worstMetres": 0.001594841480255127,
+        "toleranceMetres": 0.056760755875584164
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.02110147476196289,
+         "maxU": 0.9958977699279785,
+         "minV": 0.0031064748764038086,
+         "maxV": 0.9975899457931519
+        },
+        "overlapFraction": 0.0013109210170087252,
+        "stackedFraction": 0,
+        "coveredFraction": 0.6023569107055664
+       },
+       "uvLayout": {
+        "stones_01_tile": {
+         "vertices": 209,
+         "medianTexels": 0,
+         "p95Texels": 591.0003051757812,
+         "notFound": 0
+        },
+        "column_head_2ndfloor_02": {
+         "vertices": 889,
+         "medianTexels": 0,
+         "p95Texels": 0,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 353,
+        "lowEdges": 353,
+        "toleranceMetres": 0.001,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0
+       }
+      }
+     }
+    },
+    {
+     "mesh": "column_2ndfloor_20",
+     "group": "column_2ndfloor",
+     "folder": "/private/tmp/claude-502/s/898246362514/scratchpad/handoff/authored/column_2ndfloor_20",
+     "mode": "intel-maps",
+     "tangentSpace": "uv-derivative",
+     "normalMap": "used as is",
+     "copies": 1,
+     "trianglesBefore": 50385,
+     "trianglesAfter": 1309,
+     "drawnTrianglesBefore": 50385,
+     "drawnTrianglesAfter": 1309,
+     "geometryBytesBefore": 300008,
+     "geometryBytesAfter": 10380,
+     "textures": {
+      "normal": {
+       "png": "dist/budget/lite-authored/meshopt/authored/column_2ndfloor_20__normal.png",
+       "pngBytes": 1841718,
+       "avifBytes": 610894,
+       "size": "1024x1024"
+      }
+     },
+     "validation": {
+      "mode": "intel-maps",
+      "errors": [],
+      "warnings": [],
+      "checks": {
+       "mode": "intel-maps",
+       "images": {
+        "normal": "1024x1024"
+       },
+       "normalMapMaterials": [
+        "column_head_2ndfloor_02"
+       ],
+       "triangles": {
+        "high": 50385,
+        "low": 1309
+       },
+       "boundingBox": {
+        "worstMetres": 0.003093898296356201,
+        "toleranceMetres": 0.056760751288773656
+       },
+       "uv": {
+        "bounds": {
+         "minU": 0.02110147476196289,
+         "maxU": 0.9958977699279785,
+         "minV": 0.0031064748764038086,
+         "maxV": 0.9975899457931519
+        },
+        "overlapFraction": 0.0011131244732250382,
+        "stackedFraction": 0,
+        "coveredFraction": 0.5963010787963867
+       },
+       "uvLayout": {
+        "column_head_2ndfloor_02": {
+         "vertices": 852,
+         "medianTexels": 0,
+         "p95Texels": 0,
+         "notFound": 0
+        }
+       },
+       "border": {
+        "highEdges": 313,
+        "lowEdges": 313,
+        "toleranceMetres": 0.001,
+        "lowVerticesOff": 0,
+        "lowWorstMetres": 0,
+        "highVerticesOff": 0,
+        "highWorstMetres": 0
+       }
+      }
+     }
+    }
+   ],
+   "skipped": []
+  }
+ }
+}
