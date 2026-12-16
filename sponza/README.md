@@ -103,7 +103,35 @@ Ultra-light also uses the hand-made parts in `authored/`. To change one, make an
 | Standard | `dist/budget/std/avif-mixed/` |
 | Add-ons | `dist/addons/<name>/` |
 
-In the base versions some files are links to other folders in `dist/`. Copy the real files when you publish or move them; npm leaves links out.
+These folders share files with each other, so don't copy them by hand. Make the package instead.
+
+### The npm package
+
+`node src/package/build.ts --version 0.1.0` collects both versions and the add-ons into `dist/package/`: real files, one folder per model, a `manifest.json` and Intel's licence. It checks every model with the glTF validator and publishes nothing. The package is 98.5 MB, and its own README is [src/package/README.md](src/package/README.md).
+
+### Releasing
+
+GitHub can't build the models, because they need Intel's source files. So the package is built on your machine and attached to a GitHub release, and [publish-sponza.yml](../.github/workflows/publish-sponza.yml) puts that file on npm. No npm token is involved. In `sponza/`, with the version you want:
+
+```sh
+node src/package/build.ts --version 0.1.1
+npm pack ./dist/package --pack-destination dist
+gh release create sponza-v0.1.1 dist/pmndrs-sponza-0.1.1.tgz --target main --title "Sponza 0.1.1" --generate-notes
+```
+
+A version with a dash, such as `0.2.0-beta.1`, goes out under the `next` tag. If a run fails, start it again from the Actions tab with the release's tag.
+
+**Once, to set this up:** publish the first version by hand (`npm publish --access public` in `dist/package/`). Then open the package on npmjs.com, Settings, Trusted publishing, pick GitHub Actions and enter:
+
+| Field | Value |
+|---|---|
+| Organization or user | `pmndrs` |
+| Repository | `rendering` |
+| Workflow filename | `publish-sponza.yml` |
+| Environment name | leave empty |
+| Allowed actions | allow `npm publish` |
+
+npm drops a new setup that has not published anything within 2 days, so do this when the next release is ready. After that release works, choose "Require two-factor authentication and disallow tokens" under Publishing access.
 
 ## Licence and credits
 

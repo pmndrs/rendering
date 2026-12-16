@@ -1,0 +1,61 @@
+# Publishes @pmndrs/sponza to npm through trusted publishing (OIDC, no token).
+#
+# The models cannot be built here: they need Intel's source files, several GB. So the package is built and packed
+# on a person's machine and attached to a GitHub release tagged sponza-v<version>; this checks that file and
+# publishes it as it is. Steps are in sponza/README.md, "Releasing".
+name: Publish Sponza
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, such as sponza-v0.1.1
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing
+
+concurrency:
+  group: publish-sponza
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: startsWith(inputs.tag || github.event.release.tag_name, 'sponza-v')
+    runs-on: ubuntu-latest # npm accepts GitHub's own runners only
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24 # trusted publishing needs npm 11.5.1 or later
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Download the package from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "pmndrs-sponza-${TAG#sponza-v}.tgz"
+
+      - name: Check that it is the version in the tag
+        run: |
+          version="${TAG#sponza-v}"
+          file="pmndrs-sponza-$version.tgz"
+          found="$(tar -xzOf "$file" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0)); p.name + "@" + p.version')"
+          if [ "$found" != "@pmndrs/sponza@$version" ]; then
+            echo "::error::$file holds $found, but the tag says $version"
+            exit 1
+          fi
+
+      - name: Publish
+        run: |
+          version="${TAG#sponza-v}"
+          if npm view "@pmndrs/sponza@$version" version 2>/dev/null | grep -q .; then
+            echo "$version is already on npm, nothing to do"
+            exit 0
+          fi
+          case "$version" in *-*) dist_tag=next ;; *) dist_tag=latest ;; esac
+          npm publish "./pmndrs-sponza-$version.tgz" --access public --tag "$dist_tag"
