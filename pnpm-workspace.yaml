@@ -1,5 +1,6 @@
 packages:
   - sponza
+  - demo
 # One sharp only: Windows cannot load two native versions in one process (gltf-transform's
 # ndarray-pixels asks for a newer one, and the importer then fails with ERR_DLOPEN_FAILED).
 overrides:

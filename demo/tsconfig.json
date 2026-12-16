@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "lib": ["ES2023", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "bundler",
+    "jsx": "react-jsx", "strict": true, "noEmit": true, "skipLibCheck": true, "types": ["vite/client"],
+    "paths": { "@react-three/fiber/webgpu": ["./node_modules/@react-three/fiber"] }
+  },
+  "include": ["src", "vite.config.ts"]
+}
