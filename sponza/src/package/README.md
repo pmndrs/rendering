@@ -22,14 +22,13 @@ Pick one base, then any add-ons. They all line up.
 
 | File | Download | Triangles drawn | Use it for |
 |---|---|---|---|
-| `ultra-light/sponza.gltf` | 13.2 MB | 0.70 M | The default: demos, examples, websites |
-| `standard/sponza.gltf` | 78.9 MB | 3.75 M | Judging a renderer, close-ups, Intel's exact geometry |
+| `ultra-light/sponza.gltf` | 13.2 MB | 0.70 M | The default: demos, examples, websites. About 300 MB of GPU memory for textures |
+| `standard/sponza.gltf` | 78.9 MB | 3.75 M | Judging a renderer, close-ups, Intel's exact geometry. About 400 MB of GPU memory for textures |
 | `curtains/curtains.gltf` | 3.1 MB | 0.52 M | Add-on |
 | `ivy/ivy.gltf` | 0.9 MB | 0.46 M | Add-on |
 | `tree/tree.gltf` | 2.2 MB | 0.82 M | Add-on: one cypress in the courtyard |
 | `candles/candles.gltf` | 0.1 MB | 2.12 M | Add-on: 10,000 floating candles, heavy to draw |
 
-- Decoded textures take about 300 MB of GPU memory in Ultra-light and 400 MB in Standard.
 - `manifest.json` lists every file with its size, triangle count and the glTF extensions it needs.
 - To host the files yourself, copy a whole folder: each `.gltf` points to the `.bin` and textures beside it.
 - The candles give no light. The node's `extras.lightPerCopy` has the light's colour and its offset from each candle.
@@ -37,7 +36,7 @@ Pick one base, then any add-ons. They all line up.
 ## Changes from Intel's files
 
 - **Standard:** geometry and textures compressed (textures 1024), wrong tangents repaired, a light leak behind the east door closed.
-- **Ultra-light:** also simplified, with some parts rebuilt as low-poly meshes with baked normal maps.
+- **Ultra-light:** geometry simplified and compressed, textures cut to 512 to 1024, some parts rebuilt as low-poly meshes with baked normal maps, tangents removed, a light leak behind the east door closed.
 - **Add-ons:** simplified, repeated parts stored once and instanced. The tree's leaves are cut out instead of blended, and its smallest sprigs are dropped. The candles' 10,000 point lights are left out.
 
 How they were made: [pmndrs/rendering](https://github.com/pmndrs/rendering/tree/main/sponza).

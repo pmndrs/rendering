@@ -1,6 +1,6 @@
 // Assembles the npm package @pmndrs/sponza in dist/package from the finished builds. Publishes nothing.
 //
-//   node src/package/build.ts [--version 0.1.0]
+//   node src/package/build.ts [--version 0.1.0] [--without standard]
 //   cd dist/package && npm pack --dry-run      (look first; a person runs `npm publish --access public`)
 //
 // The builds share files through links and paths such as `../meshopt/sponza-base.bin`. Here every model gets a
@@ -34,12 +34,15 @@ interface Gltf {
 
 const args = process.argv.slice(2)
 const version = args.includes('--version') ? args[args.indexOf('--version') + 1] : '0.1.0'
+const without = args.includes('--without') ? args[args.indexOf('--without') + 1].split(',') : []
+for (const name of without) if (!MODELS.some((m) => m.name === name)) throw new Error(`--without ${name}: no such model`)
+const included = MODELS.filter((m) => !without.includes(m.name))
 const out = join(PACKAGE_ROOT, 'dist/package')
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 
 const models = []
-for (const { name, file, kind, from } of MODELS) {
+for (const { name, file, kind, from } of included) {
   const source = join(PACKAGE_ROOT, from), folder = join(out, name)
   const gltf = JSON.parse(readFileSync(source, 'utf8')) as Gltf
   if (!gltf.asset.copyright) throw new Error(`${from} does not credit Intel (asset.copyright)`)
@@ -88,7 +91,10 @@ if (total > CDN_LIMIT) throw new Error(`${(total / 1e6).toFixed(0)} MB is over j
 writeFileSync(join(out, 'manifest.json'), JSON.stringify({ version, models }, null, 2) + '\n')
 // Intel's own credits and the full CC BY 4.0 text, unchanged.
 copyFileSync(join(PACKAGE_ROOT, '.cache/source/base/credits_license.txt'), join(out, 'LICENSE.txt'))
-writeFileSync(join(out, 'README.md'), readFileSync(join(PACKAGE_ROOT, 'src/package/README.md'), 'utf8').replaceAll('{version}', version))
+// A model that is left out loses its README lines: those naming its folder or starting `- **Name:**`.
+const readme = readFileSync(join(PACKAGE_ROOT, 'src/package/README.md'), 'utf8').split('\n')
+  .filter((line) => !without.some((name) => line.includes(`\`${name}/`) || line.toLowerCase().startsWith(`- **${name}:**`)))
+writeFileSync(join(out, 'README.md'), readme.join('\n').replaceAll('{version}', version))
 writeFileSync(join(out, 'package.json'), JSON.stringify({
   name: '@pmndrs/sponza',
   version,
@@ -96,7 +102,7 @@ writeFileSync(join(out, 'package.json'), JSON.stringify({
   keywords: ['sponza', 'gltf', 'three', 'webgpu', 'webgl', '3d-model'],
   license: 'CC-BY-4.0',
   repository: { type: 'git', url: 'git+https://github.com/pmndrs/rendering.git', directory: 'sponza' },
-  files: [...MODELS.map((m) => m.name), 'manifest.json'],
+  files: [...included.map((m) => m.name), 'manifest.json'],
   exports: { './*': './*' },
   publishConfig: { access: 'public' },
 }, null, 2) + '\n')
