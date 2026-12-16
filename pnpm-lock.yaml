@@ -19,15 +19,30 @@ importers:
       '@fontsource/marcellus':
         specifier: ^5.2.0
         version: 5.3.1
+      '@pmndrs/bvh':
+        specifier: 0.1.3
+        version: 0.1.3(three@0.187.0)
+      '@pmndrs/raytracer':
+        specifier: 0.1.0
+        version: 0.1.0(three@0.187.0)
+      '@pmndrs/reflections':
+        specifier: 0.1.0
+        version: 0.1.0(@pmndrs/bvh@0.1.3(three@0.187.0))(@pmndrs/raytracer@0.1.0(three@0.187.0))(three@0.187.0)
       '@pmndrs/sky':
         specifier: 0.6.0
-        version: 0.6.0(@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1)
+        version: 0.6.0(@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0)
+      '@pmndrs/upscaler':
+        specifier: 0.6.1
+        version: 0.6.1(three@0.187.0)
       '@react-three/fiber':
         specifier: 10.0.0-beta.1
-        version: 10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1)
+        version: 10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0)
       '@react-three/tsl':
         specifier: 10.0.0-beta.1
-        version: 10.0.0-beta.1(@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1))(@types/react@19.2.18)(react@19.2.9)(three@0.186.1)(use-sync-external-store@1.7.0(react@19.2.9))
+        version: 10.0.0-beta.1(@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0))(@types/react@19.2.18)(react@19.2.9)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.2.9))
+      denoiser:
+        specifier: 2.1.0
+        version: 2.1.0(three@0.187.0)
       react:
         specifier: ~19.2.0
         version: 19.2.9
@@ -35,8 +50,8 @@ importers:
         specifier: ~19.2.0
         version: 19.2.9(react@19.2.9)
       three:
-        specifier: 0.186.1
-        version: 0.186.1
+        specifier: 0.187.0
+        version: 0.187.0
       zustand:
         specifier: ^5.0.0
         version: 5.1.0(@types/react@19.2.18)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))
@@ -48,11 +63,14 @@ importers:
         specifier: ~19.2.0
         version: 19.2.7(@types/react@19.2.18)
       '@types/three':
-        specifier: '*'
+        specifier: 0.187.0
         version: 0.187.0
       '@vitejs/plugin-react':
         specifier: ^5.0.0
         version: 5.2.0(vite@7.3.8(@types/node@22.20.8))
+      '@webgpu/types':
+        specifier: ^0.1.71
+        version: 0.1.74
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
@@ -736,8 +754,31 @@ packages:
   '@pmndrs/pathtracer@0.2.0':
     resolution: {integrity: sha512-VOvCJlnoW2CPjbk8/pyUKnrIF/1yOGG5itzIpS23eTUSgT1iDQYpHyYYrDkk0+QZtRzpL/q8DL8UUZI31qAfPQ==}
 
+  '@pmndrs/raytracer@0.1.0':
+    resolution: {integrity: sha512-MqSddR0bsbwlZ58/9+yeuLO8LQADocEXsy4jobnh1amEfImPHiB9WjERGoS+mUzL/jlJg7vyE3O3N2jaJkHYBA==}
+
   '@pmndrs/raytracer@0.2.0':
     resolution: {integrity: sha512-WDQVScw97M2h7rXOpDU7CymUIQgMT6Y8f70sY1ELAvlnaqoVf/oUC81WfEPkkThkkM92c7Xrh6lgXBUL34a3Kg==}
+
+  '@pmndrs/reflections@0.1.0':
+    resolution: {integrity: sha512-ENlXE9+8rpvLvHkxChbz5b8OexKw6hdw9GJJlxHnf37pyFrR0daYxOf3m3WDlxzxLPK6eFK4bNmLqm42DVyMIQ==}
+    peerDependencies:
+      '@babylonjs/core': '>=9.35.0 <10'
+      '@pmndrs/bvh': ^0.1.0
+      '@pmndrs/raytracer': ^0.1.0
+      pixi.js: '>=8.22.0 <9'
+      three: '>=0.187.0'
+    peerDependenciesMeta:
+      '@babylonjs/core':
+        optional: true
+      '@pmndrs/bvh':
+        optional: true
+      '@pmndrs/raytracer':
+        optional: true
+      pixi.js:
+        optional: true
+      three:
+        optional: true
 
   '@pmndrs/scheduler@0.3.1':
     resolution: {integrity: sha512-DjdsWF650hqpalvEoxAKM8OYwh1gsJhpeKunySIJb4a2AtN/hOaghliAo9XtlQPwZ7PT74ctA9m27qjlgLteJA==}
@@ -763,6 +804,20 @@ packages:
       react:
         optional: true
       react-dom:
+        optional: true
+
+  '@pmndrs/upscaler@0.6.1':
+    resolution: {integrity: sha512-xUkoI1gPldP+oYYH+KL2too6cm3Sb6MN51eEVYjTyDSQuA5Nk3+eyw0yeHGnGTpjvnm2HRaFOvHlogpkOqn2Wg==}
+    peerDependencies:
+      '@babylonjs/core': '>=9.31.0 <10'
+      pixi.js: '>=8.22.0 <9'
+      three: '>=0.184.0'
+    peerDependenciesMeta:
+      '@babylonjs/core':
+        optional: true
+      pixi.js:
+        optional: true
+      three:
         optional: true
 
   '@react-three/fiber@10.0.0-beta.1':
@@ -1069,6 +1124,20 @@ packages:
     resolution: {integrity: sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q==}
     engines: {node: '>=6'}
 
+  denoiser@2.1.0:
+    resolution: {integrity: sha512-zUE+xl8VXBDIQ1b30+h97hyotBsSq2xc2iiZz3ODAacvPtNPXls8D+X3WJ6nKpyQ1DcCwEimDs3dV7GALWHwlA==}
+    peerDependencies:
+      '@huggingface/kernels': 0.0.1-preview.3
+      onnxruntime-web: ^1.27.0
+      three: '>=0.187.0'
+    peerDependenciesMeta:
+      '@huggingface/kernels':
+        optional: true
+      onnxruntime-web:
+        optional: true
+      three:
+        optional: true
+
   dequal@2.0.3:
     resolution: {integrity: sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==}
     engines: {node: '>=6'}
@@ -1306,9 +1375,6 @@ packages:
     resolution: {integrity: sha512-aqldKgX9aZqpoDp3e8/BZ8Dm7x1pJl+qI3ZKxDN0i/IQTWUwBx/ManmlVJ3wowqbno6c2bmiIfs+Um6LbsjJyQ==}
     peerDependencies:
       react: '>=17.0'
-
-  three@0.186.1:
-    resolution: {integrity: sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==}
 
   three@0.187.0:
     resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
@@ -1930,6 +1996,14 @@ snapshots:
       - '@babylonjs/core'
       - three
 
+  '@pmndrs/raytracer@0.1.0(three@0.187.0)':
+    dependencies:
+      '@pmndrs/bvh': 0.1.3(three@0.187.0)
+      '@pmndrs/downsampler': 0.1.1(three@0.187.0)
+    transitivePeerDependencies:
+      - '@babylonjs/core'
+      - three
+
   '@pmndrs/raytracer@0.2.0(three@0.187.0)':
     dependencies:
       '@pmndrs/bvh': 0.1.3(three@0.187.0)
@@ -1938,20 +2012,32 @@ snapshots:
       - '@babylonjs/core'
       - three
 
+  '@pmndrs/reflections@0.1.0(@pmndrs/bvh@0.1.3(three@0.187.0))(@pmndrs/raytracer@0.1.0(three@0.187.0))(three@0.187.0)':
+    optionalDependencies:
+      '@pmndrs/bvh': 0.1.3(three@0.187.0)
+      '@pmndrs/raytracer': 0.1.0(three@0.187.0)
+      three: 0.187.0
+
   '@pmndrs/scheduler@0.3.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     optionalDependencies:
       react: 19.2.9
       react-dom: 19.2.9(react@19.2.9)
 
-  '@pmndrs/sky@0.6.0(@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1)':
+  '@pmndrs/sky@0.6.0(@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0)':
     dependencies:
-      three: 0.186.1
+      three: 0.187.0
     optionalDependencies:
-      '@react-three/fiber': 10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1)
+      '@react-three/fiber': 10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0)
       react: 19.2.9
       react-dom: 19.2.9(react@19.2.9)
 
-  '@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1)':
+  '@pmndrs/upscaler@0.6.1(three@0.187.0)':
+    dependencies:
+      '@pmndrs/downsampler': 0.1.1(three@0.187.0)
+    optionalDependencies:
+      three: 0.187.0
+
+  '@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0)':
     dependencies:
       '@babel/runtime': 7.29.20
       '@pmndrs/scheduler': 0.3.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -1961,7 +2047,7 @@ snapshots:
       react-use-measure: 2.1.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       scheduler: 0.28.0
       suspend-react: 0.1.3(react@19.2.9)
-      three: 0.186.1
+      three: 0.187.0
       use-sync-external-store: 1.7.0(react@19.2.9)
       zustand: 5.1.0(@types/react@19.2.18)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))
     optionalDependencies:
@@ -1970,12 +2056,12 @@ snapshots:
       - '@types/react'
       - immer
 
-  '@react-three/tsl@10.0.0-beta.1(@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1))(@types/react@19.2.18)(react@19.2.9)(three@0.186.1)(use-sync-external-store@1.7.0(react@19.2.9))':
+  '@react-three/tsl@10.0.0-beta.1(@react-three/fiber@10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0))(@types/react@19.2.18)(react@19.2.9)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.2.9))':
     dependencies:
-      '@react-three/fiber': 10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.186.1)
+      '@react-three/fiber': 10.0.0-beta.1(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(three@0.187.0)
       dequal: 2.0.3
       react: 19.2.9
-      three: 0.186.1
+      three: 0.187.0
       zustand: 5.1.0(@types/react@19.2.18)(react@19.2.9)(use-sync-external-store@1.7.0(react@19.2.9))
     transitivePeerDependencies:
       - '@types/react'
@@ -2220,6 +2306,10 @@ snapshots:
       ms: 2.1.3
 
   deep-eql@5.0.2: {}
+
+  denoiser@2.1.0(three@0.187.0):
+    optionalDependencies:
+      three: 0.187.0
 
   dequal@2.0.3: {}
 
@@ -2501,8 +2591,6 @@ snapshots:
   suspend-react@0.1.3(react@19.2.9):
     dependencies:
       react: 19.2.9
-
-  three@0.186.1: {}
 
   three@0.187.0: {}
 

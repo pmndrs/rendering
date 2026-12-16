@@ -16,7 +16,7 @@ const REACH = 0.1
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 const lookOf = (shot: Shot) => new Vector3(...shot.target).sub(new Vector3(...shot.position)).normalize()
 
-/** Drag to look around, WASD or the wheel to walk, and flights between the guide's views. */
+/** Drag to look around, WASD or the wheel to walk, and flights between the saved views. */
 export function CameraRig() {
   const camera = useThree((s) => s.camera)
   const renderer = useThree((s) => s.renderer)
@@ -26,7 +26,7 @@ export function CameraRig() {
   const held = useRef(new Set<string>())
   const wheel = useRef(0)
   const flight = useRef<{ t: number; from: [Vector3, Vector3]; to: [Vector3, Vector3] } | null>(null)
-  const frames = useRef({ count: 0, seconds: 0, slow: 0 })
+  const frames = useRef({ count: 0, seconds: 0 })
 
   useEffect(() => {
     const canvas = renderer.domElement as HTMLCanvasElement
@@ -80,6 +80,12 @@ export function CameraRig() {
   useFrame(({ delta }) => {
     const orbit = controls.current
     if (!orbit) return
+    // A comparison is of two still pictures, so the camera waits.
+    orbit.enabled = !useDemo.getState().compare
+    if (!orbit.enabled) {
+      wheel.current = 0
+      return
+    }
     const go = flight.current
     if (go) {
       go.t = Math.min(1, go.t + Math.min(delta, 0.1) / 1.8)
@@ -111,16 +117,8 @@ export function CameraRig() {
     f.count++
     f.seconds += delta
     if (f.seconds > 0.5) {
-      const { set, auto, quality } = useDemo.getState()
-      const fps = f.count / f.seconds
-      set({ fps })
+      useDemo.getState().set({ fps: f.count / f.seconds })
       f.count = f.seconds = 0
-      // Eight half-seconds in a row, so that loading and compiling do not count as slow.
-      f.slow = fps < 24 ? f.slow + 1 : 0
-      if (auto && f.slow === 8 && quality !== 'low') {
-        set({ quality: quality === 'high' ? 'medium' : 'low' })
-        f.slow = 0
-      }
     }
   })
   return null

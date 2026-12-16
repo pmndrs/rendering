@@ -1,0 +1,194 @@
+import { DDGIVolume } from '@pmndrs/gi/three'
+import { Reflections, ReflectionProbe, ReflectionProbes, installCubeArraySupport } from '@pmndrs/reflections/three'
+import { useSky } from '@pmndrs/sky/react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { FfxReflectionDenoiser } from 'denoiser/ffx'
+import { useEffect, useRef } from 'react'
+import { AgXToneMapping, BlendMode, MaterialBlending, type PerspectiveCamera, RenderPipeline, RenderTarget, SRGBColorSpace, Vector2, Vector3, type WebGPURenderer } from 'three/webgpu'
+import { renderOutput, screenUV, select, texture, uniform, vec4 } from 'three/tsl'
+import { useDemo } from '../store'
+import { changes, PHOTOGRAPHS, WORK } from './changes'
+import { Upscale } from './upscale'
+
+type Any = any
+
+/** Scene units are the sky's own: noon sun is about 37, and the shaded court about 1. This exposes for the shade. */
+const EXPOSURE = 3.5
+
+/** The difference view is this much brighter than the real difference, or most of it would look black. */
+export const DIFFERENCE_GAIN = 8
+/** Frames the upscaler gets to finish the second picture, after its version has appeared. */
+const EXPOSE = 100
+
+/** Centre and size of each reflection probe: the court, and the arcade and the gallery above it on either side. */
+const ROOMS: [number[], number[]][] = [
+  [[1.9, 7, 0], [35, 18, 8]],
+  [[1.9, 2.4, -5.2], [35, 5.6, 3.2]],
+  [[1.9, 2.4, 5.2], [35, 5.6, 3.2]],
+  [[1.9, 8, -5.2], [35, 5.4, 3.2]],
+  [[1.9, 8, 5.2], [35, 5.4, 3.2]],
+]
+
+async function build(renderer: WebGPURenderer, scene: Any, camera: Any, sky: Any, report: (text: string) => void) {
+  const t0 = performance.now()
+  const log = (what: string) => { console.info(`[stage] ${what} ${(performance.now() - t0).toFixed(0)} ms`) }
+  await sky.compileAsync()
+  log('sky')
+  report('Lighting the court')
+  // One probe a metre, only inside the walls and above the floor: probes outside see the open sky and leak it in.
+  const volume = DDGIVolume.fromSettings({ center: [1.9, 9.4, 0], size: [36, 18, 14], spacing: 1 } as Any)
+  scene.add(volume)
+  await volume.start(renderer, scene, { sky, camera, preset: 'medium' })
+  log('gi')
+  report('Placing the reflections')
+  await installCubeArraySupport(renderer)
+  const probes = new ReflectionProbes()
+  for (const [centre, size] of ROOMS) {
+    // At the edge of its box a probe fades into the open sky, so the box reaches past the room it describes.
+    const probe = new ReflectionProbe(size[0] + 4, size[1] + 4, size[2] + 1)
+    probe.projectionSize = new Vector3().fromArray(size)
+    probe.blendDistance = 0.5
+    probe.position.fromArray(centre)
+    probes.add(probe)
+  }
+  scene.add(probes)
+  probes.bake(renderer, scene)
+  log('probes')
+  const reflections = await Reflections.create(renderer, scene, {
+    probes,
+    denoiser: (device, { roughnessThreshold }) => new FfxReflectionDenoiser(device, { roughnessThreshold: roughnessThreshold ** 2 }) as Any,
+    gbufferOptions: { width: 8, height: 8 },
+  })
+  log('reflections')
+  // @pmndrs/reflections 0.1.0 leaves this off, and then anything transparent, like the dirt on the walls, is painted solid.
+  ;(reflections.ssr.gbuffer as Any).mrt.setBlendMode('lit', new BlendMode(MaterialBlending))
+  const upscale = new Upscale(renderer, reflections.ssr.gbuffer as Any)
+  await upscale.init()
+
+  const uReflections = uniform(1)
+  const uExposure = uniform(EXPOSURE)
+  const parts: Any = reflections.hybrid.composite()
+  reflections.pipeline.outputColorTransform = false
+  reflections.pipeline.outputNode = vec4((select((uReflections as Any).equal(1), parts.final.rgb, parts.lit.rgb) as Any).mul(uExposure), 1)
+  reflections.pipeline.needsUpdate = true
+
+  const present = new RenderPipeline(renderer)
+  present.outputColorTransform = false
+  const picture: Any = texture(upscale.input.texture)
+  present.outputNode = vec4((renderOutput(picture, AgXToneMapping, SRGBColorSpace) as Any).rgb, 1)
+
+  // A comparison: two finished pictures, kept and shown without drawing the building again.
+  const pictures = [0, 1].map(() => new RenderTarget(1, 1, { depthBuffer: false }))
+  const uSplit = uniform(0.5)
+  const uDifference = uniform(0)
+  const [left, right]: Any[] = pictures.map((p) => texture(p.texture))
+  const compared = new RenderPipeline(renderer)
+  compared.outputColorTransform = false
+  const difference = left.rgb.sub(right.rgb).abs().mul(DIFFERENCE_GAIN)
+  const sideBySide = select((screenUV as Any).x.lessThan(uSplit), left.rgb, right.rgb) as Any
+  compared.outputNode = vec4(select((uDifference as Any).equal(1), difference, sideBySide) as Any, 1)
+  return { pictures, compared, uSplit, uDifference, volume, probes, reflections, upscale, present, picture, uReflections, uExposure }
+}
+type Stage = Awaited<ReturnType<typeof build>>
+
+export function Stage() {
+  const sky = useSky()
+  const { renderer, scene, camera } = useThree() as Any
+  const loaded = useDemo((s) => s.loaded)
+  const stage = useRef<Stage | null>(null)
+
+  useEffect(() => {
+    if (!sky || !loaded) return
+    let dropped = false
+    const { set } = useDemo.getState()
+    const drop = (s: Stage) => {
+      s.reflections.dispose()
+      s.upscale.dispose()
+      s.volume.removeFromParent()
+      s.volume.dispose()
+      s.probes.removeFromParent()
+      for (const p of s.pictures) p.dispose()
+    }
+    build(renderer, scene, camera, sky, (progress) => set({ progress })).then(
+      (made) => {
+        if (dropped) return drop(made)
+        stage.current = made
+        set({ ready: true, progress: '' })
+        if (import.meta.env.DEV) Object.assign(window, { stage: made, renderer })
+      },
+      (error) => {
+        console.error(error)
+        set({ progress: `This device could not set up the lighting: ${error.message}` })
+      },
+    )
+    return () => {
+      dropped = true
+      if (stage.current) drop(stage.current)
+      stage.current = null
+      set({ ready: false })
+    }
+  }, [sky, loaded, renderer, scene, camera])
+
+  // A job in the render phase takes the place of R3F's own render call.
+  const size = useRef(new Vector2())
+  const frozen = useRef({ on: false, frames: 0 })
+  useFrame(({ delta }) => {
+    const s = stage.current
+    if (!s) return
+    const { gi, bounce, reflections, ratio, exposure, compare, taking, split, against, arrived, set } = useDemo.getState()
+    const f = frozen.current
+    const keep = (picture: RenderTarget) => {
+      picture.setSize(size.current.x, size.current.y)
+      renderer.setRenderTarget(picture)
+      s.present.render()
+      renderer.setRenderTarget(null)
+    }
+    if (compare && !f.on) {
+      // The first picture is what is on screen now. Then the other version takes its place, in the same light.
+      keep(s.pictures[0])
+      changes.hold = true
+      Object.assign(f, { on: true, frames: 0 })
+      set({ taking: true })
+    } else if (f.on && !compare) {
+      f.on = false
+      if (taking) set({ taking: false })
+    }
+    if (f.on && !taking && f.frames > EXPOSE) {
+      s.uSplit.value = split
+      s.uDifference.value = compare === 'difference' ? 1 : 0
+      s.compared.render()
+      return
+    }
+    // The first version comes back while the pictures are up; only then may changes count again.
+    if (!f.on && changes.hold) changes.hold = false
+    renderer.getDrawingBufferSize(size.current)
+    const changed = s.upscale.resize(size.current.x, size.current.y, ratio)
+    if (changed) {
+      if (compare) set({ compare: null })
+      s.reflections.ssr.gbuffer.setSize(changed.width, changed.height)
+      s.reflections.ssr.resetHistory()
+      s.reflections.hybrid.resetHistory()
+    }
+    if (changes.settling > 0) {
+      const before = changes.settling
+      changes.settling = Math.max(0, before - Math.min(delta, 0.1))
+      if (PHOTOGRAPHS.some((at) => before > at && changes.settling <= at)) s.probes.bake(renderer, scene)
+    }
+    s.volume.threeGI!.budget = { gpuMs: changes.settling > 0 ? WORK.settling : WORK.settled }
+    s.volume.intensity = gi ? bounce : 0
+    s.uReflections.value = reflections ? 1 : 0
+    s.uExposure.value = exposure * EXPOSURE
+    const jitter = s.upscale.begin(camera as PerspectiveCamera)
+    renderer.setRenderTarget(s.upscale.input)
+    s.reflections.render(camera, jitter)
+    renderer.setRenderTarget(null)
+    s.upscale.end(camera as PerspectiveCamera, Math.min(delta, 0.1))
+    s.picture.value = s.upscale.output
+    s.present.render()
+    if (f.on && arrived.includes(against) && ++f.frames > EXPOSE) {
+      keep(s.pictures[1])
+      set({ taking: false })
+    }
+  }, { phase: 'render' } as Any)
+  return null
+}
