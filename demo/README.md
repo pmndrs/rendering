@@ -1,5 +1,7 @@
 # Sponza, side by side
 
+**[Open the demo](https://pmndrs.github.io/rendering/sponza/)**
+
 Swap between versions of the [web-friendly Sponza](../sponza) in the same light and from the same spot, and see what changes. Flip with Space, or compare two still pictures with a divider or a difference view. The curtains, ivy and tree can be switched on and off.
 
 ```sh

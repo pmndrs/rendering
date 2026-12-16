@@ -35,7 +35,7 @@ Ultra-light with everything is **19.6 MB**; without candles, 19.5 MB.
 
 ## Loading in three.js
 
-For a full scene with sun, sky, bounced light and reflections, see [the demo](../demo).
+For a full scene with sun, sky, bounced light and reflections, see [the demo](https://pmndrs.github.io/rendering/sponza/) ([source](../demo)).
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
