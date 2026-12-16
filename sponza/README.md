@@ -2,7 +2,7 @@
 
 Intel's 2022 Sponza, rebuilt small enough to load in a browser. Intel's building is 2 GB of textures and 3.7 million triangles; ours starts at **13 MB**.
 
-> **Not published yet.** This folder holds the scripts that build the files. The finished models are not in git; see [Hosting](#hosting).
+**On npm as [`@pmndrs/sponza`](https://www.npmjs.com/package/@pmndrs/sponza)**, ready to load from a CDN. Standard is in 0.2.0 and later. This folder holds the scripts that build the files; the finished models are not in git.
 
 ## Which version to use
 
@@ -39,13 +39,15 @@ Ultra-light with everything is **19.6 MB**; without candles, 19.5 MB.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
+const sponza = 'https://cdn.jsdelivr.net/npm/@pmndrs/sponza@0.2.0/'
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 
-for (const url of ['sponza/sponza-base.gltf', 'curtains/curtains.gltf', 'ivy/ivy.gltf']) {
-  scene.add((await loader.loadAsync(url)).scene)
+for (const file of ['ultra-light/sponza.gltf', 'curtains/curtains.gltf', 'ivy/ivy.gltf']) {
+  scene.add((await loader.loadAsync(sponza + file)).scene)
 }
 ```
 
+- **The other files** are `standard/sponza.gltf`, `tree/tree.gltf` and `candles/candles.gltf`.
 - **Add your own lights.** Intel's sun and lamps are in the base file, but with their brightness at 0, as Intel ships them.
 - **Other engines** need support for these glTF extensions: `EXT_meshopt_compression`, `KHR_mesh_quantization`, `EXT_texture_avif`, and for the ivy, tree and candles `EXT_mesh_gpu_instancing`.
 - **Keep each folder together.** A `.gltf` points to the `.bin` and images beside it.
@@ -121,7 +123,7 @@ gh release create sponza-v0.1.1 dist/pmndrs-sponza-0.1.1.tgz --target main --tit
 
 A version with a dash, such as `0.2.0-beta.1`, goes out under the `next` tag. If a run fails, start it again from the Actions tab with the release's tag.
 
-**Once, to set this up:** publish the first version by hand (`npm publish --access public` in `dist/package/`). Then open the package on npmjs.com, Settings, Trusted publishing, pick GitHub Actions and enter:
+**Once, to set this up** (0.1.0 went up by hand, because npm needs the package to exist): open the package on npmjs.com, Settings, Trusted publishing, pick GitHub Actions and enter:
 
 | Field | Value |
 |---|---|
