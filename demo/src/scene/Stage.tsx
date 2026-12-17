@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react'
 import { AgXToneMapping, BlendMode, MaterialBlending, type PerspectiveCamera, RenderPipeline, RenderTarget, SRGBColorSpace, Vector2, Vector3, type WebGPURenderer } from 'three/webgpu'
 import { renderOutput, screenUV, select, texture, uniform, vec4 } from 'three/tsl'
 import { useDemo } from '../store'
-import { changes, PHOTOGRAPHS, WORK } from './changes'
+import { changes, PHOTOGRAPHS, SETTLE, WORK } from './changes'
 import { Upscale } from './upscale'
 
 type Any = any
@@ -67,12 +67,15 @@ async function build(renderer: WebGPURenderer, scene: Any, camera: Any, sky: Any
   const upscale = new Upscale(renderer, reflections.ssr.gbuffer as Any)
   await upscale.init()
 
-  const uReflections = uniform(1)
   const uExposure = uniform(EXPOSURE)
   const parts: Any = reflections.hybrid.composite()
   reflections.pipeline.outputColorTransform = false
-  reflections.pipeline.outputNode = vec4((select((uReflections as Any).equal(1), parts.final.rgb, parts.lit.rgb) as Any).mul(uExposure), 1)
+  reflections.pipeline.outputNode = vec4(parts.final.rgb.mul(uExposure), 1)
   reflections.pipeline.needsUpdate = true
+  // With reflections off: the building as three lit it, with nothing traced or denoised.
+  const plain = new RenderPipeline(renderer)
+  plain.outputColorTransform = false
+  plain.outputNode = vec4(parts.lit.rgb.mul(uExposure), 1)
 
   const present = new RenderPipeline(renderer)
   present.outputColorTransform = false
@@ -89,7 +92,7 @@ async function build(renderer: WebGPURenderer, scene: Any, camera: Any, sky: Any
   const difference = left.rgb.sub(right.rgb).abs().mul(DIFFERENCE_GAIN)
   const sideBySide = select((screenUV as Any).x.lessThan(uSplit), left.rgb, right.rgb) as Any
   compared.outputNode = vec4(select((uDifference as Any).equal(1), difference, sideBySide) as Any, 1)
-  return { pictures, compared, uSplit, uDifference, volume, probes, reflections, upscale, present, picture, uReflections, uExposure }
+  return { pictures, compared, uSplit, uDifference, volume, probes, reflections, upscale, present, plain, picture, uExposure }
 }
 type Stage = Awaited<ReturnType<typeof build>>
 
@@ -115,6 +118,7 @@ export function Stage() {
       (made) => {
         if (dropped) return drop(made)
         stage.current = made
+        running.current = { gi: true, reflections: true }
         set({ ready: true, progress: '' })
         if (import.meta.env.DEV) Object.assign(window, { stage: made, renderer })
       },
@@ -134,6 +138,7 @@ export function Stage() {
   // A job in the render phase takes the place of R3F's own render call.
   const size = useRef(new Vector2())
   const frozen = useRef({ on: false, frames: 0 })
+  const running = useRef({ gi: true, reflections: true })
   const meter = useRef({ count: 0, seconds: 0 })
   useFrame(({ delta }) => {
     const s = stage.current
@@ -185,12 +190,30 @@ export function Stage() {
       if (PHOTOGRAPHS.some((at) => before > at && changes.settling <= at)) s.probes.bake(renderer, scene)
     }
     s.volume.threeGI!.budget = { gpuMs: changes.settling > 0 ? WORK.settling : WORK.settled }
+    const was = running.current
     s.volume.intensity = gi ? bounce : 0
-    s.uReflections.value = reflections ? 1 : 0
+    if (was.gi !== gi) {
+      // Paused, the GI no longer copies the strength to its light, and at zero its shader skips the lookup too.
+      s.volume.threeGI!.updateOnRender = gi
+      s.volume.light.intensity = s.volume.intensity
+      // Back on, it has to catch up; either way the reflection probes should see the new light.
+      changes.settling = SETTLE
+      was.gi = gi
+    }
+    if (was.reflections !== reflections) {
+      // What they remember is from before the pause.
+      s.reflections.ssr.resetHistory()
+      s.reflections.hybrid.resetHistory()
+      was.reflections = reflections
+    }
     s.uExposure.value = exposure * EXPOSURE
     const jitter = s.upscale.begin(camera as PerspectiveCamera)
     renderer.setRenderTarget(s.upscale.input)
-    s.reflections.render(camera, jitter)
+    if (reflections) s.reflections.render(camera, jitter)
+    else {
+      s.reflections.ssr.gbuffer.render(scene, camera, jitter)
+      s.plain.render()
+    }
     renderer.setRenderTarget(null)
     s.upscale.end(camera as PerspectiveCamera, Math.min(delta, 0.1))
     s.picture.value = s.upscale.output
