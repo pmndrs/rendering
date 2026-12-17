@@ -19,6 +19,8 @@ const EXPOSURE = 3.5
 export const DIFFERENCE_GAIN = 8
 /** Frames the upscaler gets to finish the second picture, after its version has appeared. */
 const EXPOSE = 100
+/** The most frames a second. Fast screens would otherwise have the building drawn 144 times or more, only to heat the GPU. */
+const FPS = 60
 
 /** Centre and size of each reflection probe: the court, and the arcade and the gallery above it on either side. */
 const ROOMS: [number[], number[]][] = [
@@ -132,10 +134,18 @@ export function Stage() {
   // A job in the render phase takes the place of R3F's own render call.
   const size = useRef(new Vector2())
   const frozen = useRef({ on: false, frames: 0 })
+  const meter = useRef({ count: 0, seconds: 0 })
   useFrame(({ delta }) => {
     const s = stage.current
     if (!s) return
     const { gi, bounce, reflections, ratio, exposure, compare, taking, split, against, arrived, set } = useDemo.getState()
+    const m = meter.current
+    m.count++
+    m.seconds += delta
+    if (m.seconds > 0.5) {
+      set({ fps: m.count / m.seconds })
+      m.count = m.seconds = 0
+    }
     const f = frozen.current
     const keep = (picture: RenderTarget) => {
       picture.setSize(size.current.x, size.current.y)
@@ -189,6 +199,7 @@ export function Stage() {
       keep(s.pictures[1])
       set({ taking: false })
     }
-  }, { phase: 'render' } as Any)
+    // The scheduler waits for a whole number of screen refreshes: 60 at 120 Hz, 55 at 165 Hz, 48 at 144 Hz.
+  }, { phase: 'render', fps: FPS } as Any)
   return null
 }
