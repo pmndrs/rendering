@@ -26,7 +26,6 @@ export function CameraRig() {
   const held = useRef(new Set<string>())
   const wheel = useRef(0)
   const flight = useRef<{ t: number; from: [Vector3, Vector3]; to: [Vector3, Vector3] } | null>(null)
-  const frames = useRef({ count: 0, seconds: 0 })
 
   useEffect(() => {
     const canvas = renderer.domElement as HTMLCanvasElement
@@ -112,14 +111,6 @@ export function CameraRig() {
       orbit.target.add(move)
     }
     orbit.update()
-
-    const f = frames.current
-    f.count++
-    f.seconds += delta
-    if (f.seconds > 0.5) {
-      useDemo.getState().set({ fps: f.count / f.seconds })
-      f.count = f.seconds = 0
-    }
   })
   return null
 }
