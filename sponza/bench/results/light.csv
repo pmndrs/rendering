@@ -1,0 +1,23 @@
+date,light,view,width,height,rmse_to_path_traced,frame_ms_best,frame_ms_median,bytes,adapter,note
+2026-12-18,baked-4cm,0,1280,720,0.0595,5.07,9.26,1719839,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-4cm-direction,0,1280,720,0.0595,5.68,11.59,3276440,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-8cm,0,1280,720,0.0602,,,1570111,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-8cm-direction,0,1280,720,0.0602,,,3056008,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,live,0,1280,720,0.0757,16.19,18.12,0,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-4cm,1,1280,720,0.0306,,,1719839,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-4cm-direction,1,1280,720,0.0305,,,3276440,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-8cm,1,1280,720,0.0317,,,1570111,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-8cm-direction,1,1280,720,0.0316,,,3056008,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,live,1,1280,720,0.0564,,,0,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-4cm,2,1280,720,0.0206,4.37,8.43,1719839,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-4cm-direction,2,1280,720,0.0198,7.64,8.48,3276440,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-8cm,2,1280,720,0.0230,,,1570111,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-8cm-direction,2,1280,720,0.0223,,,3056008,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,live,2,1280,720,0.0390,14.18,15.67,0,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-4cm,5,1280,720,0.0378,,,1719839,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-4cm-direction,5,1280,720,0.0373,,,3276440,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-8cm,5,1280,720,0.0392,,,1570111,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,baked-8cm-direction,5,1280,720,0.0387,,,3056008,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,live,5,1280,720,0.0573,,,0,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,sun-only,0,1280,720,,4.79,8.78,0,nvidia rtx 3060 laptop,gpu shared and throttled
+2026-12-18,sun-only,2,1280,720,,4.08,7.57,0,nvidia rtx 3060 laptop,gpu shared and throttled

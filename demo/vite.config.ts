@@ -16,5 +16,7 @@ export default defineConfig({
   },
   // The sky must share R3F's copy of three, and the BVH starts its workers from its own files.
   optimizeDeps: { exclude: ['@pmndrs/sky', '@pmndrs/bvh'] },
+  // Where light-test.html, which is for development only, finds the bake of sponza/src/light.
+  define: { __LIGHT_DATA__: JSON.stringify(fileURLToPath(new URL('../sponza/dist/light', import.meta.url)).replaceAll('\\', '/')) },
   build: { target: 'esnext' },
 })

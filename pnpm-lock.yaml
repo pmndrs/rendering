@@ -140,6 +140,9 @@ importers:
       vitest:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@22.20.8)
+      watlas:
+        specifier: ^1.0.1
+        version: 1.0.1
 
 packages:
 
@@ -1539,6 +1542,9 @@ packages:
       jsdom:
         optional: true
 
+  watlas@1.0.1:
+    resolution: {integrity: sha512-TmB++BFqEQY19cPNby5iszACZd8t6uauB7YdObkqhWarhed79OMPS8wufoDSo0p85A/8QW/aqZwEJf+nD4emSw==}
+
   why-is-node-running@2.3.0:
     resolution: {integrity: sha512-hUrmaWBdVDcxvYqnyh09zunKzROWjbZTiNy8dBEjkS7ehEDQibXJ7XvlmtbwuTclUiIyN+CyXQD4Vmko8fNm8w==}
     engines: {node: '>=8'}
@@ -2713,6 +2719,8 @@ snapshots:
       - terser
       - tsx
       - yaml
+
+  watlas@1.0.1: {}
 
   why-is-node-running@2.3.0:
     dependencies:
