@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Box3, type DirectionalLight, Vector3 } from 'three/webgpu'
 import { useDemo } from '../store'
-import { changes, sceneChanged } from './changes'
+import { changes, sceneChanged, wake } from './changes'
 
 /** Degrees. Turned so that the late-morning sun comes down the length of the court and reaches the floor. */
 const NORTH = 290
@@ -46,6 +46,7 @@ function Sun() {
     if (!light || !changes.shadows) return
     light.shadow.needsUpdate = true
     changes.shadows = false
+    wake()
   })
   return null
 }

@@ -17,9 +17,10 @@ To add Intel's own file as a third version, give the address of a local copy: `h
 ## How it works
 
 - **Light** comes from `@pmndrs/sky`, with sun shadows, bounced light from `@pmndrs/gi` (DDGI, one probe a metre) and `@pmndrs/reflections`. [Stage.tsx](src/scene/Stage.tsx) sets it all up and draws each frame.
-- **Everything goes through `@pmndrs/upscaler`**, at 1.5x unless you choose otherwise.
+- **Everything goes through `@pmndrs/upscaler`**, at 2x unless you choose otherwise: a quarter of the pixels, rebuilt at full size from the last frames.
 - **Lighting work happens after a change.** The building stands still, so the bounced light works hard for eight seconds after something changes and then almost stops, which also keeps it from shimmering. See [changes.ts](src/scene/changes.ts).
 - **It draws at most 60 frames a second**, through the `fps` option of `useFrame` (from `@pmndrs/scheduler`). Uncapped, a fast screen only heats the GPU until it slows down.
+- **It stops drawing when nothing moves.** Once the light has settled and the upscaler has gathered its frames, the last picture stays up and the GPU rests until the camera, a control or the window changes. Code that changes anything visible has to call `wake()` or `sceneChanged()` from [changes.ts](src/scene/changes.ts).
 - **Bounced light and Reflections stop their work when switched off**, so the frame rate shows what each one costs.
 - **A comparison never lights two buildings.** It keeps the picture on screen, shows the other version for 100 frames in the same light, keeps that too, and then shows the two.
 - **Two things are not true to life:** the bounced light is 2.5 times stronger than it would be, so that the shade is easy to see into, and the floor is more polished than Intel made it, so that it reflects. Both have a slider.

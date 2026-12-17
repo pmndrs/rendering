@@ -29,6 +29,8 @@ interface State {
   split: number
   shot: Shot & { id: number }
   fps: number
+  /** Nothing has moved or changed for a while, so the last picture stays up and the GPU rests. */
+  resting: boolean
   loaded: boolean
   ready: boolean
   progress: string
@@ -45,7 +47,7 @@ export const useDemo = create<State>((set) => ({
   addons: { curtains: true, ivy: true, tree: false },
   gi: true,
   reflections: true,
-  ratio: 1.5,
+  ratio: 2,
   time: 11.6,
   exposure: 1,
   bounce: 2.5,
@@ -55,6 +57,7 @@ export const useDemo = create<State>((set) => ({
   split: 0.5,
   shot: { ...VIEWS[0].shot, id: 0 },
   fps: 0,
+  resting: false,
   loaded: false,
   ready: false,
   progress: `Loading the building, ${VERSIONS['ultra-light'].megabytes} MB`,
