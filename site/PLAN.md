@@ -19,6 +19,11 @@ Status: main choices decided with Dennis on 2026-12-18. Nothing is built.
 | Text | A friendly museum: short, accurate, sourced, a dry joke now and then |
 | Also released | The lit building: second UV set, both lightmaps, reflection captures, a small loader |
 | First launch | Small and finished: door, afternoon, sound, pedestal, three arches |
+| Evening | One lantern by the pedestal is unlit. Light it and evening comes; put it out for afternoon |
+| Getting the model | A "Get Sponza" button is on screen at all times. "Next" also ends there |
+| Far wall | The Latin inscription with our translation, and the credits |
+| Sound | No size budget. Best experience first; only the door, steps and room sound load before the door opens, the rest streams in |
+| Counting | npm download numbers, plus a count of install-line copies without cookies |
 
 ## The idea
 
@@ -33,7 +38,7 @@ Two sites, one set of content:
 
 Every fact, date, size and link lives in one content folder that both sites read. The text in an arch on sponza.dev is the same text as on the library page, so it can't drift.
 
-**A motto, already carved into the real building.** An arch in the Sponza Palace atrium carries a Latin inscription from its days as a customs house: *"Our weights do not permit cheating. When I measure goods, God measures with me."* For a home of benchmark models that is hard to beat. It can be the library's tagline and the text of the pmndrs stone plaque.
+**A motto, already carved into the real building.** An arch in the Sponza Palace atrium carries a Latin inscription from its days as a customs house: *"Our weights forbid cheating and being cheated. When I weigh goods, God himself weighs me."* (*Fallere nostra vetant et falli pondera. Meque pondero cum merces, ponderat ipse Deus.*) For a home of benchmark models that is hard to beat. It can be the library's tagline and the text of the pmndrs stone plaque.
 
 ## The visit
 
@@ -42,7 +47,7 @@ Every fact, date, size and link lives in one content folder that both sites read
 3. **The court.** Late afternoon, strings, birds above, a muffled square outside. The open dollhouse stands on a pedestal ahead of you.
 4. **The arches.** The ground floor has four on each side. Each holds a tapestry with one picture and a short title. Click it, the camera glides over, and a normal React panel opens beside it.
 5. **The far wall.** The lion fountain, the plaque and the credits.
-6. **Evening.** The arcade lamps burn all day, so one lantern by the pedestal is left unlit. Light it and the sun fades over a few seconds, until only the lamps are left. Put it out for afternoon. A small label on the first visit makes sure people find it. *(The lantern is my proposal, not decided.)*
+6. **Evening.** The arcade lamps burn all day, so one lantern by the pedestal is left unlit. Light it and the sun fades over a few seconds, until only the lamps are left. Put it out for afternoon. A small label on the first visit makes sure people find it.
 
 ### The eight arches
 
@@ -52,8 +57,8 @@ The palace, ours and which one to use open at launch, hung near left, middle rig
 
 | # | Tapestry | What it says |
 |---|---|---|
-| 1 | The palace | Built 1516 to 1522 as customs house, mint and more. Survived the 1667 earthquake undamaged. Now the state archive |
-| 2 | 2002, Dabrovic | Marko Dabrovic's model, posted for a CGTechniques rendering challenge, then used in the book *Physically Based Rendering* |
+| 1 | The palace | Begun 1516 as customs house, mint and more; finished 1520 by the archive's account, 1522 by others. Came through the 1667 earthquake in its original form. Now the state archive |
+| 2 | 2002, Dabrovic | Marko Dabrovic's model, made in Lightwave and posted for a CGTechniques radiosity contest, then used in the book *Physically Based Rendering* |
 | 3 | 2010, Crytek | Frank Meinl's rebuild: the one most people picture. Morgan McGuire's fixes in 2011 |
 | 4 | 2022, Intel | Meinl again, matched to photographs of the real atrium. 3.75 million triangles and 2 GB of textures |
 | 5 | Ours | How 2.2 GB became 13 MB, and what we repaired on the way |
@@ -101,7 +106,7 @@ The building doesn't move and the sun can stand still, so nearly all the light c
 | Part | How |
 |---|---|
 | Afternoon: bounced light, sky and lit lamps | Baked into the first lightmap |
-| Evening: lamps and night sky | Baked whole into the second, direct light included. 23 live lamps would be far too slow |
+| Evening: lamps and night sky | Baked whole into the second, direct light included. 22 live lamps would be far too slow |
 | Afternoon: the sun itself | One shadow map, drawn once and kept. Baked, its edges would blur at the sizes below |
 | Reflections | A few probes captured in advance; the polished floor is where they show |
 | Ivy, dollhouse, statues | Light read from a small baked grid of probes, or baked into their vertices |
@@ -199,7 +204,7 @@ Keep the walker separate from the camera: the walker has a position, speed and s
 
 - Everything goes through one stone-room echo, so it sounds like one place.
 - Mute is always visible and remembered. No sound carries information you can't also see.
-- Generate with ElevenLabs, keep the generation ids in a manifest as the shadow game does, and serve local files. Aim for under 2 MB in total. Check that our plan's terms allow the files in a public repo.
+- Generate with ElevenLabs, keep the generation ids in a manifest as the shadow game does, and serve local files. There is no size budget (decided): quality first, with the music and the long beds streamed after the door opens. Dennis's ElevenLabs account is paid with commercial use, so the files can be served from the site. He also has a paid Suno account, which could make the music.
 
 ## The library
 
@@ -255,7 +260,8 @@ Letters to Marko Dabrovic and Frank Meinl are drafted in [LETTERS.md](LETTERS.md
 
 ## Sources
 
-- History of the building and the inscription: [Wikipedia, Sponza Palace](https://en.wikipedia.org/wiki/Sponza_Palace). One source, so check it against the state archive before carving it in stone.
+- History of the building and the inscription: the [State Archives in Dubrovnik](https://dad.hr/palaca-sponza-2/), with [Wikipedia](https://en.wikipedia.org/wiki/Sponza_Palace) beside it. The Latin is confirmed; the English is our own, because Wikipedia's drops "and being cheated". Which arch carries it is still not found.
+- Everything checked, with sources and confidence: [content/research/sponza-history.md](../content/research/sponza-history.md).
 - The first model: [Matt Pharr, "Sponza Atrium"](https://pharr.org/matt/blog/2023/07/10/sponza-atrium). He says "early 2000s"; 2002 is from our issue 1 and the [Enlighten documentation](https://documentation.enlighten.siliconstudio.co.jp/wiki/spaces/UEF309/pages/598377104/Sponza+Model).
 - Intel's scene: [Intel graphics research samples](https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-research/samples.html).
 - Sizes of our versions: [sponza/README.md](../sponza/README.md) and [sponza/PLAN.md](../sponza/PLAN.md). Surface area and mesh counts: measured from `@pmndrs/sponza@0.2.0` for this plan.
