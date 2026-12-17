@@ -198,5 +198,7 @@ function Divider() {
 function Status() {
   const fps = useDemo((s) => s.fps)
   const compare = useDemo((s) => s.compare)
+  const resting = useDemo((s) => s.resting)
+  if (resting && !compare) return <p className="status">Resting until something moves</p>
   return <p className="status">{compare || !fps ? '' : `${Math.round(fps)} frames a second`}</p>
 }

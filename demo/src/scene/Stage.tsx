@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react'
 import { AgXToneMapping, BlendMode, MaterialBlending, type PerspectiveCamera, RenderPipeline, RenderTarget, SRGBColorSpace, Vector2, Vector3, type WebGPURenderer } from 'three/webgpu'
 import { renderOutput, screenUV, select, texture, uniform, vec4 } from 'three/tsl'
 import { useDemo } from '../store'
-import { changes, PHOTOGRAPHS, SETTLE, WORK } from './changes'
+import { changes, FINISH, PHOTOGRAPHS, SETTLE, sceneChanged, wake, WORK } from './changes'
 import { Upscale } from './upscale'
 
 type Any = any
@@ -96,6 +96,18 @@ async function build(renderer: WebGPURenderer, scene: Any, camera: Any, sky: Any
 }
 type Stage = Awaited<ReturnType<typeof build>>
 
+/** Says whether the camera has moved since it last said so. Small steps add up, so a slow drift is not missed. */
+function watch() {
+  let last: number[] = []
+  return ({ position: p, quaternion: q, fov, aspect }: PerspectiveCamera) => {
+    const now = [p.x, p.y, p.z, q.x, q.y, q.z, q.w, fov, aspect]
+    // A hundredth of a pixel or less: the controls glide to a stop and never quite arrive.
+    if (last.length && now.every((n, i) => Math.abs(n - last[i]) < 1e-5)) return false
+    last = now
+    return true
+  }
+}
+
 export function Stage() {
   const sky = useSky()
   const { renderer, scene, camera } = useThree() as Any
@@ -135,6 +147,17 @@ export function Stage() {
     }
   }, [sky, loaded, renderer, scene, camera])
 
+  // Anything the controls change may show, and a canvas is cleared when its size is set.
+  const canvasSize = useThree((s) => s.size)
+  const dpr = useThree((s) => s.viewport.dpr)
+  useEffect(wake, [canvasSize, dpr])
+  useEffect(() => useDemo.subscribe((now, before) => {
+    if ((Object.keys(now) as (keyof typeof now)[]).some((key) => key !== 'fps' && key !== 'resting' && now[key] !== before[key])) wake()
+    // Every bounce lights the next one, so a new strength takes as long to settle as a new sun.
+    if (now.bounce !== before.bounce) sceneChanged()
+  }), [])
+  const moved = useRef(watch())
+
   // A job in the render phase takes the place of R3F's own render call.
   const size = useRef(new Vector2())
   const frozen = useRef({ on: false, frames: 0 })
@@ -143,8 +166,18 @@ export function Stage() {
   useFrame(({ delta }) => {
     const s = stage.current
     if (!s) return
-    const { gi, bounce, reflections, ratio, exposure, compare, taking, split, against, arrived, set } = useDemo.getState()
+    const { gi, bounce, reflections, ratio, exposure, compare, taking, split, against, arrived, resting, set } = useDemo.getState()
     const m = meter.current
+    // Once the light has settled and the picture is finished, it stays up and nothing is drawn until something changes.
+    // While a comparison is up the light waits too.
+    if (moved.current(camera) || taking || (changes.settling > 0 && !compare)) wake()
+    const rest = changes.still >= FINISH
+    if (rest !== resting) {
+      set({ resting: rest })
+      m.count = m.seconds = 0
+    }
+    if (rest) return
+    changes.still++
     m.count++
     m.seconds += delta
     if (m.seconds > 0.5) {
