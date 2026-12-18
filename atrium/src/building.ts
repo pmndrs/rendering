@@ -9,7 +9,7 @@ import {
   Box3, BufferAttribute, BufferGeometry, CubeCamera, CubeRenderTarget, DoubleSide, Group, HalfFloatType, LightingNode, LinearFilter, LinearMipmapLinearFilter, LoadingManager, Mesh,
   MeshStandardNodeMaterial, PMREMGenerator, type Object3D, type PerspectiveCamera, PlaneGeometry, RepeatWrapping, type Scene, Texture, Vector3, type WebGPURenderer,
 } from 'three/webgpu'
-import { attribute, cameraWorldMatrix, exp2, float, frontFacing, normalView, pmremTexture, positionViewDirection, positionWorld, roughness, select, smoothstep, texture, uniform, uv, vec3 } from 'three/tsl'
+import { attribute, cameraWorldMatrix, exp2, float, frontFacing, mix, normalView, pmremTexture, positionViewDirection, positionWorld, renderGroup, roughness, select, smoothstep, texture, uniform, uv, vec3 } from 'three/tsl'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
@@ -24,7 +24,9 @@ const BUILDING = new Box3(new Vector3(-17, -1.5, -11), new Vector3(24, 19.5, 11)
 const DOOR_X = 19.5
 export const DOOR = { x: 19.5, meet: 0.03, hinges: [-1.22, 1.28], top: 3.75, ground: -0.87 }
 /** Light on the paving outside, which is ours and in no bake: sky and what the street throws back, by eye. */
-const OUTDOORS = uniform(new Vector3(7.8, 9.1, 11.4))
+const OUTDOORS = (uniform(new Vector3(7.8, 9.1, 11.4)) as Any).setGroup(renderGroup)
+/** The same at dusk. */
+const DUSK = new Vector3(0.25, 0.34, 0.55)
 /**
  * Where reflections are captured from, and the room each stands for: a reflection is looked up as if it came from
  * the walls of that box, so it stays put as the visitor walks. The court's box has no lid.
@@ -35,6 +37,8 @@ const PROBES = [
   { name: 'south arcade', at: [0, 1.6, 4.6], min: [-11.3, 0, 3.2], max: [14.4, 4.75, 6.1] },
   { name: 'passage', at: [16, 0.95, -1.2], min: [12.5, -0.65, -3.9], max: [19.55, 5, 1.45] },
 ]
+/** The sky's clock: the afternoon the light was baked for, and the evening, when the sun is a little under the roofs' horizon. */
+export const HOURS = [14.9, 20.1]
 /** Baked light this dim or dimmer is a crevice, and a crevice reflects no open court. */
 const OPEN = 2.5
 
@@ -61,23 +65,35 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
   const manager = new LoadingManager()
   // The model's own files report themselves; ours are counted by hand above.
   manager.onProgress = (_url, loaded, all) => progress(done + loaded, (total = 5 + all))
-  const [gltf, info, colourBytes] = await Promise.all([
+  const lightmap = async (name: string) => {
+    const bytes = await get(name).then((r) => r.arrayBuffer())
+    const image = await createImageBitmap(new Blob([bytes], { type: 'image/avif' }), { colorSpaceConversion: 'none' })
+    const map = new Texture(image as Any)
+    map.flipY = false
+    map.channel = 1
+    map.magFilter = LinearFilter
+    map.minFilter = LinearMipmapLinearFilter
+    map.generateMipmaps = true
+    map.needsUpdate = true
+    return map
+  }
+  const [gltf, info, colourMap] = await Promise.all([
     new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).loadAsync(`${DATA}/sponza-lit.gltf`),
     get('light.json').then((r) => r.json()),
-    get('light.avif').then((r) => r.arrayBuffer()).then((b) => (tick(), b)),
+    lightmap('light.avif').then((map) => (tick(), map)),
   ])
-  const image = await createImageBitmap(new Blob([colourBytes], { type: 'image/avif' }), { colorSpaceConversion: 'none' })
-  const colourMap = new Texture(image as Any)
-  colourMap.flipY = false
-  colourMap.channel = 1
-  colourMap.magFilter = LinearFilter
-  colourMap.minFilter = LinearMipmapLinearFilter
-  colourMap.generateMipmaps = true
-  colourMap.needsUpdate = true
+  // A building packed before there was an evening has only the afternoon, and stays there.
+  const lateMap = info.evening ? await lightmap('light-evening.avif') : undefined
+  /** 0 is the afternoon, 1 the evening. Light adds up, so anything between is a true mix of the two bakes. */
+  // Three sends a material's own uniforms again only when it sees the material change, and nothing here does. The
+  // render group is sent every frame, so what changes while the visitor watches lives there.
+  const uEvening = (uniform(0) as Any).setGroup(renderGroup)
 
-  const sky: Any = new Sky(renderer as Any, { latitude: 42.64, dayOfYear: 172, timeOfDay: 14.9, north: 8 } as Any)
+  const sky: Any = new Sky(renderer as Any, { latitude: 42.64, dayOfYear: 172, timeOfDay: HOURS[0], north: 8 } as Any)
   sky.attach(scene, { environment: false })
   await sky.compileAsync()
+  // Stars, for the evening. They are there all day and the daylight hides them, so nothing is built when night falls.
+  if (info.evening) await sky.enableStars()
   sky.update(camera)
   const sun: Any = sky.createSun({ physical: true, castShadow: true, shadowMapSize: 4096, distance: 60, shadowNormalBias: 0.03, shadowBias: -0.0002, shadowRadius: 2 })
   sun.attach(scene)
@@ -91,7 +107,7 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
   const unpack = (v: Any) => exp2(v.mul(Math.log2(1 + info.range * info.stretch))).sub(1).div(info.stretch)
 
   // Reflections. Each probe is a small cube picture of the lit building, blurred by roughness when it is read.
-  const uMirror = uniform(0)
+  const uMirror = (uniform(0) as Any).setGroup(renderGroup)
   const targets = PROBES.map(() => new CubeRenderTarget(256, { type: HalfFloatType }))
   // Blurred copies, one level per roughness. Made empty now and filled after the captures, so that no shader has to
   // make its own in the middle of a frame.
@@ -113,6 +129,7 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
   const mirror = mirrors[0].mul(rest.sub(north).sub(south)).add(mirrors[1].mul(north)).add(mirrors[2].mul(south)).add(mirrors[3].mul(passage)).mul(uMirror)
 
   const materials = new Map<string, MeshStandardNodeMaterial>()
+  const lit: MeshStandardNodeMaterial[] = []
   const prepare = (object: Object3D) => {
     const mesh = object as Mesh
     if (!mesh.isMesh) return
@@ -128,13 +145,19 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
     mesh.receiveShadow = true
     const glow = from.name === 'light_bulb' ? 6 : from.name.startsWith('lamp_glass') ? 0.5 : 0
     const most = Math.max(...info.lamps)
-    if (glow) material.emissive.setRGB(...(info.lamps.map((x: number) => (x / most) * glow) as [number, number, number]))
+    if (glow) {
+      material.emissive.setRGB(...(info.lamps.map((x: number) => (x / most) * glow) as [number, number, number]))
+      lit.push(material)
+    }
     // glTF's _LIGHT and _LIGHT_BACK, as three names them.
     const kind = mesh.geometry.attributes.uv1 ? 'map' : mesh.geometry.attributes._light_back ? 'cloth' : 'points'
-    let colour: Any = kind === 'map' ? (texture(colourMap, uv(1)) as Any).rgb : (attribute('_light', 'vec4') as Any).rgb
-    // Cloth seen from behind has that side's own light.
-    if (kind === 'cloth') colour = select(frontFacing, colour, (attribute('_light_back', 'vec4') as Any).rgb)
-    colour = unpack(colour)
+    const read = (map: Texture, front: string, back: string) => {
+      const colour: Any = kind === 'map' ? (texture(map, uv(1)) as Any).rgb : (attribute(front, 'vec4') as Any).rgb
+      // Cloth seen from behind has that side's own light.
+      return unpack(kind === 'cloth' ? select(frontFacing, colour, (attribute(back, 'vec4') as Any).rgb) : colour)
+    }
+    let colour: Any = read(colourMap, '_light', '_light_back')
+    if (lateMap) colour = (mix as Any)(colour, read(lateMap, '_light_evening', '_light_back_evening'), uEvening)
     const open = colour.dot(vec3(0.2126, 0.7152, 0.0722)).div(OPEN).clamp(0, 1)
     ;(material as Any).setupLightMap = () => new Baked(colour, mirror.mul(open))
     // three shares one compiled shader between materials whose own properties read alike, and it cannot see inside
@@ -186,22 +209,47 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
   scene.add(ground)
 
   sun.light.shadow.needsUpdate = true
-  // The captures, with the door shut and no reflections yet in what they see.
+  // The captures, with the door shut and no reflections in what they see.
   const eye = new CubeCamera(0.05, 200, targets[0] as Any)
-  scene.add(eye)
-  PROBES.forEach((probe, i) => {
-    eye.renderTarget = targets[i] as Any
-    eye.position.set(...(probe.at as [number, number, number]))
-    eye.update(renderer as Any, scene)
-    blur.fromCubemap(targets[i].texture as Any, blurred[i])
-  })
-  scene.remove(eye)
-  uMirror.value = 1
+  const capture = () => {
+    uMirror.value = 0
+    scene.add(eye)
+    PROBES.forEach((probe, i) => {
+      eye.renderTarget = targets[i] as Any
+      eye.position.set(...(probe.at as [number, number, number]))
+      eye.update(renderer as Any, scene)
+      blur.fromCubemap(targets[i].texture as Any, blurred[i])
+    })
+    scene.remove(eye)
+    uMirror.value = 1
+  }
+  capture()
   tick()
 
-  let angle = 0
+  let angle = 0, evening = 0, captured = 0
+  const day = OUTDOORS.value.clone()
   return {
     sky, sun, mirror: uMirror,
+    /** 0 is the afternoon, 1 the evening; as a node, for whatever else in the court has to follow. */
+    evening: uEvening,
+    hasEvening: !!lateMap,
+    /**
+     * Turn the day on: the baked light mixes, the sun goes down the sky and takes its shadow with it, and the lamps
+     * come up as the eye gets used to the dark. Reflections are taken again when it arrives.
+     */
+    setEvening(t: number) {
+      if (!lateMap || t === evening) return false
+      evening = t
+      uEvening.value = t
+      sky.setTimeOfDay(HOURS[0] + (HOURS[1] - HOURS[0]) * t)
+      sun.light.shadow.needsUpdate = true
+      for (const material of lit) material.emissiveIntensity = 1 + (info.evening.gain - 1) * t
+      OUTDOORS.value.copy(day).multiplyScalar(1 - t).addScaledVector(DUSK, t)
+      // Until they are, the old ones dim with the room.
+      uMirror.value = t === captured ? 1 : 1 - Math.abs(t - captured) * 0.85
+      if ((t === 0 || t === 1) && t !== captured) { captured = t; capture() }
+      return true
+    },
     /** 0 is shut, 1 is open. The shadow follows, so the sun comes in with the visitor. */
     setDoor(open: number) {
       const next = open * 1.5

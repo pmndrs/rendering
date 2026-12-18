@@ -4,13 +4,15 @@
  * The lettering is drawn here, in the page's own face; every word of it is also in the panel (content/stops.ts).
  */
 import { BoxGeometry, CanvasTexture, Mesh, MeshStandardNodeMaterial, SRGBColorSpace, Vector3, type Raycaster, type Scene } from 'three/webgpu'
-import { uniform } from 'three/tsl'
+import { mix, uniform } from 'three/tsl'
 import type { Building } from './building'
 
 /** The alcove's back wall is at x -15.6 and the lion fills its middle two metres. */
 const AT = { x: -15.585, y: 1.55, z: 1.72 }, WIDE = 0.95, TALL = 1.3
 /** The alcove's light: the sky off pale stone. */
 const LIGHT = uniform(new Vector3(1.05, 1.0, 0.95))
+/** The same in the evening, by the lamp over the fountain. */
+const LATE = uniform(new Vector3(0.5, 0.27, 0.11))
 const LINES: [string, string][] = [
   ['Marko Dabrovic', 'the first atrium, 2002'],
   ['Frank Meinl', 'Crytek, 2010 · Intel, 2022'],
@@ -61,8 +63,9 @@ export async function loadPlaque(scene: Scene, building: Building) {
 
   const face = new MeshStandardNodeMaterial({ map, roughness: 0.45, metalness: 0.6 })
   const edge = new MeshStandardNodeMaterial({ color: 0x3a2c1a, roughness: 0.5, metalness: 0.6 })
-  building.light(face, LIGHT, 'plaque')
-  building.light(edge, LIGHT, 'plaque-edge')
+  const light = mix(LIGHT, LATE, building.evening)
+  building.light(face, light, 'plaque')
+  building.light(edge, light, 'plaque-edge')
   // A box's fifth side looks along +z, which a quarter turn points at the court.
   const plaque = new Mesh(new BoxGeometry(WIDE, TALL, 0.03).rotateY(Math.PI / 2), [face, edge, edge, edge, edge, edge])
   plaque.geometry.groups.forEach((group, i) => (group.materialIndex = i === 4 ? 0 : 1))

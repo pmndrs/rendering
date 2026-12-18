@@ -16,10 +16,13 @@ export const TABLE = { x: 0.9, z: 0, room: 1.1 }
 const BELOW = uniform(new Vector3(0.5, 0.44, 0.38)), ABOVE = uniform(new Vector3(0.95, 1.0, 1.12))
 /** Past this many metres the house is drawn with a quarter of its triangles. */
 const FAR = 7
+/** The same in the evening: lamps from the arcades below, a little blue from the sky above. */
+const BELOW_LATE = uniform(new Vector3(0.1, 0.06, 0.035)), ABOVE_LATE = uniform(new Vector3(0.035, 0.05, 0.09))
 
 export async function loadDollhouse(scene: Scene, building: Building) {
   const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}props/dollhouse.glb`)
-  const light = mix(BELOW, ABOVE, (normalWorld as Any).y.mul(0.5).add(0.5))
+  const up = (normalWorld as Any).y.mul(0.5).add(0.5)
+  const light = mix(mix(BELOW, ABOVE, up), mix(BELOW_LATE, ABOVE_LATE, up), building.evening)
   const levels: Object3D[][] = [[], []]
   gltf.scene.traverse((object) => {
     const mesh = object as Mesh

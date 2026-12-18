@@ -32,7 +32,7 @@ export class Sound {
     for (const name of names) for (const { file } of sounds[name]?.files ?? []) {
       if (!this.bytes.has(file)) this.bytes.set(file, fetch(url(file), { signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r.arrayBuffer() : undefined)).catch(() => undefined))
     }
-    return Promise.all(names.flatMap((name) => sounds[name].files.map(({ file }) => this.bytes.get(file))))
+    return Promise.all(names.flatMap((name) => (sounds[name]?.files ?? []).map(({ file }) => this.bytes.get(file))))
   }
 
   /** Call from the visitor's click. */
@@ -53,6 +53,8 @@ export class Sound {
   }
 
   get ready() { return !!this.ctx }
+  /** Whether there is a sound of this name. */
+  has(name: string) { return name in sounds }
   get now() { return this.ctx?.currentTime ?? 0 }
 
   setMuted(muted: boolean) {

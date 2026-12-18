@@ -101,12 +101,14 @@ All of these come after launch.
 
 The building doesn't move and the sun can stand still, so nearly all the light can be worked out in advance.
 
-**Going from day to night is nearly free.** Light adds up, so the fade mixes the two lightmaps and every moment of it is correct. Outside the fade only one is read. The evening files load after the door opens.
+**Going from day to night is nearly free.** Light adds up, so the fade mixes the two lightmaps and every moment of it is correct. The evening adds about 0.5 MB and loads with the building.
+
+**The evening needed no second render.** The bake keeps the sun, the sky and the lamps as three separate layers, so the evening is the same layers mixed again: no sun, a little blue sky, the lamps turned up (`combine.py --flat --sun 0 --sky 0.025 --sky-colour 0.35,0.55,1 --lamps 12`, then `pack.ts` and `pnpm building`; a minute or two). It is stored as an eye used to the dark would see it, not at its true brightness, which would be black next to the afternoon.
 
 | Part | How |
 |---|---|
 | Afternoon: bounced light, sky and lit lamps | Baked into the first lightmap |
-| Evening: lamps and night sky | Baked whole into the second, direct light included. 22 live lamps would be far too slow |
+| Evening: lamps and night sky | The second lightmap, mixed from the first bake's layers, direct light included. 22 live lamps would be far too slow |
 | Afternoon: the sun itself | One shadow map, drawn once and kept. Baked, its edges would blur at the sizes below |
 | Reflections | A few probes captured in advance; the polished floor is where they show |
 | Ivy, dollhouse, statues | Light read from a small baked grid of probes, or baked into their vertices |
@@ -198,7 +200,7 @@ Keep the walker separate from the camera: the walker has a position, speed and s
 | Town square: talk, children | The entrance door | Muffled; clearer as you come near |
 | Birds, a distant bell | The open roof | Seldom and irregular |
 | Water | The lion fountain | Gives the far end a pull |
-| Evening: crickets, quiet square, lamp flames | Roof, door, lamps | Replaces the birds and children as the light fades |
+| Evening: crickets, quiet square | Roof, door | Replaces the birds and children as the light fades. A match and a puff of breath at the lantern |
 | Music | Nowhere in particular | Slow strings, quiet, loops cleanly, dips when a panel opens |
 | Interface | The tapestry | Cloth rustle to open, soft wooden click to close |
 
@@ -247,7 +249,7 @@ Each step ends in something you can judge.
 
 Then, as updates, each worth announcing:
 
-7. **Evening**, on the site and in the package.
+7. **Evening**, on the site and in the package. *Built on the site:* click the lantern by the table, press L, or use the moon button; the light fades over six seconds. Not yet in the npm package.
 8. **The other five arches**, with the creators' words if they reply.
 9. **The frame, photo mode and easter eggs.**
 10. **Live GI** as a switch, and Bistro in the library.

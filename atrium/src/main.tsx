@@ -60,6 +60,10 @@ function App() {
   const panel = at !== null
   const [walked, setWalked] = useState(0)
   const [waited, setWaited] = useState(false)
+  // The evening: whether the lantern is lit, and whether this visitor has ever found it.
+  const [late, setLate] = useState(false)
+  const [found, setFound] = useState(() => localStorage.getItem('sponza-lantern') === '1')
+  const [nudge, setNudge] = useState(false)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   useEffect(() => {
@@ -74,6 +78,7 @@ function App() {
           progress: (done, total) => live && setProgress([done, total]),
           walked: (metres) => live && setWalked(metres),
           picked: (id) => live && pick.current(id),
+          evening: (on) => { if (!live) return; setLate(on); setFound(true); localStorage.setItem('sponza-lantern', '1') },
         })
         stage.current = made
         Object.assign(window, { stage: made, sound })
@@ -88,13 +93,15 @@ function App() {
   useEffect(() => {
     if (phase !== 'inside') return
     const timer = setTimeout(() => setWaited(true), 12000)
-    return () => clearTimeout(timer)
+    const later = setTimeout(() => setNudge(true), 40000)
+    return () => { clearTimeout(timer); clearTimeout(later) }
   }, [phase])
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && menu) setMenu(false)
       else if (event.key === 'Escape' && panel) close()
       if (event.code === 'KeyM' && !(event.target as HTMLElement).closest?.('input, textarea')) mute()
+      if (event.code === 'KeyL' && !(event.target as HTMLElement).closest?.('input, textarea')) stage.current?.setEvening(!stage.current.evening)
     }
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
@@ -122,6 +129,9 @@ function App() {
   const shown = stops[Math.max(index, 0)], back = stops[index - 1], next = stops[index + 1]
 
   const loading = phase === 'loading' || phase === 'compiling'
+  const walking = walked < 3 && !waited
+  // Said once, to a visitor who has had a look round and not found it.
+  const lamp = !walking && !found && (nudge || walked > 25)
   const outside = loading || phase === 'ready'
   return (
     <>
@@ -142,10 +152,13 @@ function App() {
         </button>
       )}
       <div className="bar">
+        {phase === 'inside' && stage.current?.building.hasEvening && (
+          <button type="button" className="chip icon" aria-pressed={late} aria-label={late ? 'Put the lantern out: back to the afternoon' : 'Light the lantern: bring on the evening'} title="Lantern (L)" onClick={() => stage.current?.setEvening(!late)}>{late ? '☀' : '☾'}</button>
+        )}
         <button type="button" className="chip icon" aria-pressed={muted} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} title="Sound (M)" onClick={mute}>{muted ? '🔇' : '🔊'}</button>
       </div>
-      <p className={'hint' + (phase === 'inside' && walked < 3 && !waited && !panel ? '' : ' gone')} role="status">
-        {touch ? 'Drag to look around. Tap the floor to walk.' : 'Drag to look around. WASD or click the floor to walk.'}
+      <p className={'hint' + (phase === 'inside' && !panel && (walking || lamp) ? '' : ' gone')} role="status">
+        {walking ? (touch ? 'Drag to look around. Tap the floor to walk.' : 'Drag to look around. WASD or click the floor to walk.') : 'One lantern by the table is not lit. Light it, and evening comes.'}
       </p>
       <nav className={'foot' + (panel ? ' aside' : '')} aria-label="Sponza">
         <button ref={opener} type="button" className="chip main" aria-expanded={at === 'get'} onClick={() => (at === 'get' ? close() : open('get'))}>Get the model</button>

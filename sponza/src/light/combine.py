@@ -1,6 +1,9 @@
 # Step 4 of the lit building: from the eight raw bakes to the two maps a page reads. Needs only numpy.
 #
-#   python src/light/combine.py <raw folder> <out folder> <scene folder> [--sun 1] [--sky 1] [--lamps 0] [--lamp-colour 1,0.5,0.17] [--flat]
+#   python src/light/combine.py <raw folder> <out folder> <scene folder> [--sun 1] [--sky 1] [--sky-colour 1,1,1] [--lamps 0] [--lamp-colour 1,0.5,0.17] [--flat]
+#
+# The evening is the same bake mixed another way: no sun, a little blue sky, and the lamps turned up to what an eye
+# used to the dark would see. Ours: --flat --sun 0 --sky 0.025 --sky-colour 0.35,0.55,1 --lamps 12
 #
 # --flat is for a bake made with --flat: colour only.
 #
@@ -14,7 +17,8 @@ raw, out, scene = sys.argv[1:4]
 opt = lambda name, fallback: float(sys.argv[sys.argv.index('--' + name) + 1]) if '--' + name in sys.argv else fallback
 os.makedirs(out, exist_ok=True)
 lamps = opt('lamps', 0)  # candela
-tint = np.array([float(x) for x in (sys.argv[sys.argv.index('--lamp-colour') + 1] if '--lamp-colour' in sys.argv else '1,0.5,0.17').split(',')], np.float32)
+colour = lambda name, fallback: np.array([float(x) for x in (sys.argv[sys.argv.index('--' + name) + 1] if '--' + name in sys.argv else fallback).split(',')], np.float32)
+tint, dusk = colour('lamp-colour', '1,0.5,0.17'), colour('sky-colour', '1,1,1')
 info = json.load(open(f'{raw}/bake.json')); size = info['size']
 
 def normals(name, shape):
@@ -65,7 +69,7 @@ for name in ('broad', 'fine'):
     shape = (size, size, 3) if name == 'broad' else (-1, 3)
     read = lambda light, mode: np.fromfile(f'{raw}/{name}-{light}-{mode}.f16', np.float16).reshape(shape).astype(np.float32)
     flat = '--flat' in sys.argv
-    E = [read('sun', m) * opt('sun', 1) + read('sky', m) * opt('sky', 1) + (read('lamps', m) * lamps * tint if lamps else 0) for m in range(1 if flat else 4)]
+    E = [read('sun', m) * opt('sun', 1) + read('sky', m) * opt('sky', 1) * dusk + (read('lamps', m) * lamps * tint if lamps else 0) for m in range(1 if flat else 4)]
     n = normals(name, shape)
     if flat:
         if name == 'fine': E[0] = smooth_points(E[0], n, 2)
@@ -104,7 +108,7 @@ for name in ('broad', 'fine'):
 # The other side of the cloth: the same points, lit from behind. Nothing else is seen from its back.
 if os.path.exists(f'{raw}/back-sun-0.f16'):
     read = lambda light: np.fromfile(f'{raw}/back-{light}-0.f16', np.float16).reshape(-1, 3).astype(np.float32)
-    E = read('sun') * opt('sun', 1) + read('sky') * opt('sky', 1) + (read('lamps') * lamps * tint if lamps else 0)
+    E = read('sun') * opt('sun', 1) + read('sky') * opt('sky', 1) * dusk + (read('lamps') * lamps * tint if lamps else 0)
     E = smooth_points(E, -normals('fine', (-1, 3)), 2) * np.concatenate(cloth)[:, None]
     np.concatenate([E, np.ones((len(E), 1), np.float32)], -1).astype(np.float16).tofile(f'{out}/back-colour.f16')
     print('back mean irradiance', E[np.concatenate(cloth)].mean(0))

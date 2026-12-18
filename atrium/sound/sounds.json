@@ -564,5 +564,50 @@
     "generation": "jPVNq1jonAo1Tyb5Cj8U"
    }
   ]
+ },
+ "evening-crickets": {
+  "loop": true,
+  "files": [
+   {
+    "file": "evening-crickets-1.webm",
+    "seconds": 24.0,
+    "bytes": 274508,
+    "generation": "xv1dpvz1uiIewCLtcnQz"
+   }
+  ]
+ },
+ "lantern-light": {
+  "loop": false,
+  "files": [
+   {
+    "file": "lantern-light-1.webm",
+    "seconds": 1.55,
+    "bytes": 11158,
+    "generation": "Cf7QhcC8vA27z0fOtiPC"
+   },
+   {
+    "file": "lantern-light-2.webm",
+    "seconds": 1.93,
+    "bytes": 13360,
+    "generation": "nZ6aPiHgkVNFTuEaryFQ"
+   }
+  ]
+ },
+ "lantern-out": {
+  "loop": false,
+  "files": [
+   {
+    "file": "lantern-out-1.webm",
+    "seconds": 1.36,
+    "bytes": 9694,
+    "generation": "LAh19U77EgAfgKOw38oN"
+   },
+   {
+    "file": "lantern-out-2.webm",
+    "seconds": 1.4,
+    "bytes": 9773,
+    "generation": "iVQFTrapwhxhEJD1DYnk"
+   }
+  ]
  }
 }

@@ -7,6 +7,7 @@ import { BlendCurves, HardLockToTargetBody, Klipp, RotateWithFollowTargetAim, Vi
 import { AgXToneMapping, Euler, Mesh, MeshBasicNodeMaterial, PerspectiveCamera, Plane, Quaternion, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGPURenderer } from 'three/webgpu'
 import { DOOR, loadBuilding } from './building'
 import { TABLE, loadDollhouse } from './dollhouse'
+import { LANTERN, loadLantern } from './lantern'
 import { loadPlaque } from './plaque'
 import { loadTapestries } from './tapestries'
 import type { StopId } from '@content/stops'
@@ -15,7 +16,7 @@ import { createWalker } from './walker'
 
 type Any = any
 export type Phase = 'loading' | 'compiling' | 'ready' | 'entering' | 'inside' | 'failed'
-export type Events = { phase(phase: Phase, detail?: string): void; progress(done: number, total: number): void; walked(metres: number): void; picked(stop: StopId): void }
+export type Events = { phase(phase: Phase, detail?: string): void; progress(done: number, total: number): void; walked(metres: number): void; picked(stop: StopId): void; evening(on: boolean): void }
 
 /** Where things are heard from. */
 const PLACES = { door: [DOOR.x, 1.2, 0] as [number, number, number], fountain: [-15.2, 1.4, 0] as [number, number, number], roof: [0, 16, 0] as [number, number, number] }
@@ -59,6 +60,8 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
   })
   const dollhouse = await loadDollhouse(scene, building)
   walker.blocks.push(TABLE)
+  const lantern = loadLantern(scene, building)
+  walker.blocks.push(LANTERN)
   const plaque = await loadPlaque(scene, building)
   const tapestries = await loadTapestries(scene, building)
 
@@ -82,6 +85,9 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
   let phase: Phase = 'compiling'
   let entered = 0, clock = 0, door = 0, doorGoal = 0, doorSpeed = 1, shut = false, skipped = false
   let beds: { air?: Loop; square?: Loop; fountain?: Loop } = {}
+  let night: { crickets?: Loop } = {}
+  let birds: (() => void) | undefined, music: GainNode | undefined
+  const MUSIC = 0.3, DUSK = 6
   const stops: (() => void)[] = []
   const set = (next: Phase, detail?: string) => { phase = next; events.phase(next, detail) }
 
@@ -129,16 +135,31 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     beds.air = sound.loop('court-air', { gain: 0.5, send: -24, fadeIn: 2 })
     void sound.fetch('fountain', 'bird-pigeon', 'bird-swifts', 'bird-gull', 'bird-wings', 'shoe-pivot', 'step-brisk', 'bell-far', 'music-afternoon', 'ui-open', 'ui-close')
     beds.fountain = sound.loop('fountain', { gain: 0.55, send: -24, at: PLACES.fountain, reach: 3, fadeIn: 3 })
-    // One bird at a time, never the same call twice running, the swifts seldom.
-    let lastSwifts = -99
-    stops.push(sound.every([5, 12], [8, 25], () => {
-      let name = ['bird-pigeon', 'bird-pigeon', 'bird-wings', 'bird-gull', 'bird-swifts'][Math.floor(Math.random() * 5)]
-      if (name === 'bird-swifts') { if (sound.now - lastSwifts < 60) name = 'bird-pigeon'; else lastSwifts = sound.now }
-      const at: [number, number, number] = [-12 + Math.random() * 22, 9 + Math.random() * 7, (Math.random() - 0.5) * 9]
-      sound.play(name, { gain: 0.3 * 10 ** ((Math.random() * 4 - 2) / 20), rate: 0.97 + Math.random() * 0.06, at, reach: 9, send: -16 })
-    }))
+    birds = birdsong()
     stops.push(sound.every([90, 150], [180, 360], () => sound.play('bell-far', { gain: 0.3, at: [-40, 25, 30], reach: 40 })))
-    sound.music('music-afternoon', 0.3, 8)
+    music = sound.music('music-afternoon', MUSIC, 8)
+    void sound.fetch('lantern-light', 'lantern-out', 'evening-crickets')
+  }
+  // One bird at a time, never the same call twice running, the swifts seldom.
+  let lastSwifts = -99
+  const birdsong = (first: [number, number] = [5, 12]) => sound.every(first, [8, 25], () => {
+    let name = ['bird-pigeon', 'bird-pigeon', 'bird-wings', 'bird-gull', 'bird-swifts'][Math.floor(Math.random() * 5)]
+    if (name === 'bird-swifts') { if (sound.now - lastSwifts < 60) name = 'bird-pigeon'; else lastSwifts = sound.now }
+    const at: [number, number, number] = [-12 + Math.random() * 22, 9 + Math.random() * 7, (Math.random() - 0.5) * 9]
+    sound.play(name, { gain: 0.3 * 10 ** ((Math.random() * 4 - 2) / 20), rate: 0.97 + Math.random() * 0.06, at, reach: 9, send: -16 })
+  })
+  /** What the evening sounds like: the birds go to roost and the square empties; crickets take over. */
+  const nightfall = (on: boolean) => {
+    birds?.()
+    birds = on ? undefined : birdsong([DUSK, DUSK + 8])
+    if (music) sound.fade(music.gain, on ? MUSIC * 0.6 : MUSIC, DUSK)
+    if (beds.square) sound.fade(beds.square.level.gain, 0.38 * 10 ** ((on ? -22 : -10) / 20), DUSK)
+    night.crickets?.stop(DUSK)
+    night = on && sound.has('evening-crickets')
+      ? {
+          crickets: sound.loop('evening-crickets', { gain: 0.32, at: PLACES.roof, reach: 30, send: -20, fadeIn: DUSK + 2 }),
+        }
+      : {}
   }
   const thud = () => {
     if (shut) return
@@ -202,6 +223,24 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     const [distance, stop] = found.sort((a, b) => a[0] - b[0])[0]
     return distance > 12 ? null : stop
   }
+  const lanternUnder = (event: { clientX: number; clientY: number }) => {
+    const box = canvas.getBoundingClientRect()
+    pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2)
+    ray.setFromCamera(pointer, camera)
+    const far = lantern.under(ray) ?? 99
+    return far < 9 && far <= (dollhouse.under(ray) ?? 99)
+  }
+  // The evening. Lighting the lantern is the visitor's doing; the sun going down after it takes a few seconds.
+  let late = false, dusk = 0
+  const setEvening = (on: boolean) => {
+    if (on === late || !building.hasEvening || phase !== 'inside') return
+    late = on
+    if (sound.has('lantern-light')) sound.play(on ? 'lantern-light' : 'lantern-out', { gain: 0.5, send: -14, at: lantern.at.toArray() as [number, number, number], reach: 3 })
+    lantern.set(on, smooth(dusk))
+    nightfall(on)
+    events.evening(on)
+    dirty = 3
+  }
   let drag: { id: number; x: number; y: number; far: number; at: number } | undefined
   canvas.addEventListener('pointerdown', (event) => {
     if (phase !== 'inside') return
@@ -219,7 +258,7 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
       const scale = ((camera.fov * Math.PI) / 180 / canvas.clientHeight) * 1.15
       if (drag.far > 6) walker.turn(dx * scale, dy * scale)
     } else if (event.pointerType === 'mouse') {
-      const model = stopUnder(event), spot = model ? null : floorUnder(event)
+      const model = lanternUnder(event) || stopUnder(event), spot = model ? null : floorUnder(event)
       canvas.style.cursor = model ? 'pointer' : ''
       ring.visible = !!spot
       if (spot) ring.position.set(spot.x, walker.floor(spot.x, spot.z) + 0.012, spot.z)
@@ -231,6 +270,7 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     const click = drag.far <= 6 && performance.now() - drag.at < 500
     drag = undefined
     if (!click) return
+    if (lanternUnder(event)) return setEvening(!late)
     const stop = stopUnder(event)
     if (stop) return events.picked(stop)
     const spot = floorUnder(event)
@@ -287,6 +327,13 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
       building.setDoor(doorGoal ? smooth(door) : door * door)
       dirty = Math.max(dirty, 0.3)
     }
+    if (dusk !== (late ? 1 : 0)) {
+      dusk = reduced.matches ? (late ? 1 : 0) : late ? Math.min(1, dusk + dt / DUSK) : Math.max(0, dusk - dt / DUSK)
+      building.setEvening(smooth(dusk))
+      lantern.set(late, smooth(dusk))
+      dirty = Math.max(dirty, 0.5)
+    }
+    if (lantern.update(dt)) dirty = Math.max(dirty, 0.2)
     if (phase === 'inside') {
       if (bound?.round && Math.hypot(bound.round.x - walker.at.x, bound.round.z - walker.at.z) < 0.5) { bound.round = undefined; walker.walkTo(bound.x, bound.z) }
       if (bound && (Math.hypot(bound.x - walker.at.x, bound.z - walker.at.z) < 0.3 || clock - bound.since > 14)) { face(bound.yaw, bound.pitch); bound = undefined }
@@ -307,6 +354,11 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     /** For tests: stand somewhere and look a way. */
     stand(x: number, z: number, yaw: number, pitch = 0) { walker.at.x = x; walker.at.z = z; walker.stop(); walker.turn(yaw - walker.yaw, pitch - walker.pitch); walker.update(1, true); dirty = 3 },
     kick() { dirty = 3 },
+    /** Light the lantern or put it out. */
+    setEvening,
+    get evening() { return late },
+    /** For tests: the light of a moment between afternoon (0) and evening (1). */
+    dusk(t: number) { late = t > 0.5; dusk = late ? 1 : 0; building.setEvening(t); lantern.set(late, t); dirty = 3 },
     /** Take the visitor to a place and turn them to face it. With reduced motion they are simply there. */
     visit(place: { x: number; z: number; yaw: number; pitch: number }) {
       if (phase !== 'inside') return

@@ -7,7 +7,7 @@ import json, os, subprocess, sys, tempfile, wave
 import numpy as np
 
 RATE = 48000
-LOOPS = {'court-air': 2, 'square-day': 1, 'fountain': 1}  # channels
+LOOPS = {'court-air': 2, 'square-day': 1, 'fountain': 1, 'evening-crickets': 2}  # channels
 # Music is not a seamless loop: it plays through, rests a while, and starts again.
 MUSIC = {'music-afternoon'}
 STEPS = {'step-walk', 'step-brisk'}

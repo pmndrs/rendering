@@ -3,7 +3,7 @@
  * each seen through its arch from the court. Clicking one opens its stop. The pictures are in public/tapestries.
  */
 import { CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardNodeMaterial, PlaneGeometry, SRGBColorSpace, SphereGeometry, TextureLoader, Vector3, type Raycaster, type Scene } from 'three/webgpu'
-import { float, normalWorld, uniform, vec3 } from 'three/tsl'
+import { float, mix, normalWorld, uniform, vec3 } from 'three/tsl'
 import type { StopId } from '@content/stops'
 import type { Building } from './building'
 
@@ -16,11 +16,14 @@ const HUNG: { id: StopId; x: number; top: number; z: number; faces: 1 | -1 }[] =
   { id: 'which', x: -5.78, top: 3.12, z: 5.84, faces: -1 },
 ]
 /** The arcade's light at its back wall: lamp and bounce, warm and low. */
-const LIGHT = uniform(new Vector3(0.62, 0.5, 0.36))
+const DAY = uniform(new Vector3(0.62, 0.5, 0.36))
+/** The same in the evening, when the arcade's lamps are all there is. */
+const LATE = uniform(new Vector3(0.75, 0.4, 0.15))
 
 export async function loadTapestries(scene: Scene, building: Building) {
   const loader = new TextureLoader()
   const iron = new MeshStandardNodeMaterial({ color: 0x1c1a18, roughness: 0.6, metalness: 0.8 })
+  const LIGHT = mix(DAY, LATE, building.evening)
   building.light(iron, LIGHT, 'tapestry-rod')
   const cloths: Mesh[] = []
   await Promise.all(HUNG.map(async (hung) => {
