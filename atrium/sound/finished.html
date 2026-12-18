@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sponza sounds: the finished files</title>
+<style>
+  :root { font: 16px/1.5 system-ui, sans-serif; color: #1b2136; background: #f4f0e8; }
+  body { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 0 0 10px; }
+  section { margin-top: 22px; padding: 18px 20px; background: #fffdf8; border: 1px solid #d9d1c0; border-radius: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; padding: 7px 13px; border: 1px solid #d9d1c0; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+  button:hover { border-color: #8a5f0c; }
+  button.main { background: #1b2136; border-color: #1b2136; color: #e7e9f0; }
+  small { color: #5d6379; }
+</style>
+<h1>The finished files</h1>
+<p>These are the files the site will play: trimmed, levelled and converted. Footsteps are cut into single steps; "Walk" plays them as the site would, never the same one twice in a row. Loops repeat until you stop them, so listen for the seam. <a href="audition.html">Back to the takes</a>.</p>
+<main id="list"></main>
+<script type="module">
+  const sounds = await (await fetch('sounds.json', { cache: 'no-store' })).json()
+  const context = new AudioContext()
+  const buffers = new Map()
+  const load = async (file) => buffers.get(file) ?? buffers.set(file, await context.decodeAudioData(await (await fetch('files/' + file)).arrayBuffer())).get(file)
+  let playing = []
+  const stop = () => { playing.forEach((source) => source.stop()); playing = []; clearInterval(stop.timer) }
+  const play = async (file, loop = false) => {
+    await context.resume()
+    const source = new AudioBufferSourceNode(context, { buffer: await load(file), loop })
+    source.connect(context.destination); source.start(); playing.push(source)
+  }
+  const list = document.getElementById('list')
+  for (const [id, sound] of Object.entries(sounds)) {
+    const section = document.createElement('section')
+    const total = sound.files.reduce((sum, file) => sum + file.bytes, 0)
+    section.innerHTML = `<h2>${id} <small>${sound.files.length} file${sound.files.length > 1 ? 's' : ''}, ${(total / 1000).toFixed(0)} KB${sound.loop ? ', loops' : ''}</small></h2><div class="row"></div>`
+    const row = section.querySelector('.row')
+    const button = (label, action, main) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (main) b.className = 'main'; b.onclick = action; row.append(b) }
+    if (id.startsWith('step-')) {
+      button('Walk', () => {
+        stop(); let last = -1
+        const step = () => { let i; do i = Math.floor(Math.random() * sound.files.length); while (i === last || i % 2 === last % 2); last = i; play(sound.files[i].file) }
+        step(); stop.timer = setInterval(step, id === 'step-brisk' ? 400 : 550)
+      }, true)
+    }
+    sound.files.forEach((file, i) => button(sound.loop ? `Loop ${i + 1}` : `${i + 1}`, () => { if (sound.loop) stop(); play(file.file, sound.loop) }))
+    if (sound.loop || id.startsWith('step-') || sound.files[0].seconds > 10) button('Stop', stop)
+    list.append(section)
+  }
+</script>
+</html>

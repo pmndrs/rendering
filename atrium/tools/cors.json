@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": ["https://sponza.dev", "https://www.sponza.dev", "https://pmndrs.github.io", "http://localhost:5370", "http://localhost:4173"],
+        "methods": ["GET", "HEAD"],
+        "headers": ["*"]
+      },
+      "maxAgeSeconds": 86400
+    }
+  ]
+}

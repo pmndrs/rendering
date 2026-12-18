@@ -1,7 +1,11 @@
 node_modules/
 dist/
 demo/vendor/
+# The lit building, copied in by `pnpm --filter @pmndrs/sponza-atrium building`.
+atrium/public/lit/
 .cache/
 .claude/worktrees/
 .DS_Store
 *.log
+atrium/tools/dollhouse-preview/
+site/tapestry-samples/

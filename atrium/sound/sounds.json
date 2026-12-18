@@ -1,0 +1,613 @@
+{
+ "bell-far": {
+  "loop": false,
+  "files": [
+   {
+    "file": "bell-far-1.webm",
+    "seconds": 6.55,
+    "bytes": 49423,
+    "generation": "FKK1NHxQ7i95447c3vy3"
+   },
+   {
+    "file": "bell-far-2.webm",
+    "seconds": 5.87,
+    "bytes": 44053,
+    "generation": "aXcFHhkrre0BT81iSmVW"
+   }
+  ]
+ },
+ "bird-gull": {
+  "loop": false,
+  "files": [
+   {
+    "file": "bird-gull-1.webm",
+    "seconds": 3.0,
+    "bytes": 23605,
+    "generation": "AA8vgRzYZLEXQ3qP111V"
+   },
+   {
+    "file": "bird-gull-2.webm",
+    "seconds": 3.0,
+    "bytes": 24329,
+    "generation": "N9J20p6iDn5JHBkbHW7N"
+   }
+  ]
+ },
+ "bird-pigeon": {
+  "loop": false,
+  "files": [
+   {
+    "file": "bird-pigeon-1.webm",
+    "seconds": 2.27,
+    "bytes": 16961,
+    "generation": "GKwJPXBWgINOWBB0Wwbl"
+   },
+   {
+    "file": "bird-pigeon-2.webm",
+    "seconds": 2.32,
+    "bytes": 17513,
+    "generation": "jbhZ0ZBWlOk7JjrnaXuH"
+   },
+   {
+    "file": "bird-pigeon-3.webm",
+    "seconds": 2.34,
+    "bytes": 17795,
+    "generation": "zUkrefb7dHNBCNmvpYzd"
+   }
+  ]
+ },
+ "bird-swifts": {
+  "loop": false,
+  "files": [
+   {
+    "file": "bird-swifts-1.webm",
+    "seconds": 2.98,
+    "bytes": 25244,
+    "generation": "7PIH2wD32V2buCu1nmWc"
+   },
+   {
+    "file": "bird-swifts-2.webm",
+    "seconds": 2.99,
+    "bytes": 24540,
+    "generation": "HwojfDMzm8JbbXkqA0d4"
+   },
+   {
+    "file": "bird-swifts-3.webm",
+    "seconds": 2.97,
+    "bytes": 24747,
+    "generation": "jSzPBMTgemYlNmwCtHa2"
+   }
+  ]
+ },
+ "bird-wings": {
+  "loop": false,
+  "files": [
+   {
+    "file": "bird-wings-1.webm",
+    "seconds": 1.48,
+    "bytes": 12429,
+    "generation": "ZB52zZiw5OU8dfuvHv8i"
+   },
+   {
+    "file": "bird-wings-2.webm",
+    "seconds": 1.48,
+    "bytes": 13841,
+    "generation": "pJwznFNY1piVRPVQjJ62"
+   }
+  ]
+ },
+ "court-air": {
+  "loop": true,
+  "files": [
+   {
+    "file": "court-air-1.webm",
+    "seconds": 30.0,
+    "bytes": 331922,
+    "generation": "XrywGKZzShc1W1k2trKn"
+   }
+  ]
+ },
+ "door-creak": {
+  "loop": false,
+  "files": [
+   {
+    "file": "door-creak-1.webm",
+    "seconds": 2.87,
+    "bytes": 20004,
+    "generation": "EYvjg4Gqt6TyfppPXOgR"
+   }
+  ]
+ },
+ "door-latch": {
+  "loop": false,
+  "files": [
+   {
+    "file": "door-latch-1.webm",
+    "seconds": 0.84,
+    "bytes": 6820,
+    "generation": "KV7oFykPTX1VDGOkROVY"
+   }
+  ]
+ },
+ "door-thud": {
+  "loop": false,
+  "files": [
+   {
+    "file": "door-thud-1.webm",
+    "seconds": 2.6,
+    "bytes": 18621,
+    "generation": "rlFUq6brM1WKsNMVq9hy"
+   }
+  ]
+ },
+ "fountain": {
+  "loop": true,
+  "files": [
+   {
+    "file": "fountain-1.webm",
+    "seconds": 23.0,
+    "bytes": 182298,
+    "generation": "eNbLHUrQv2y3yI1kYuNS"
+   }
+  ]
+ },
+ "shoe-pivot": {
+  "loop": false,
+  "files": [
+   {
+    "file": "shoe-pivot-1.webm",
+    "seconds": 0.51,
+    "bytes": 5053,
+    "generation": "GPVzfOiU2lSjLp55Y8am"
+   },
+   {
+    "file": "shoe-pivot-2.webm",
+    "seconds": 0.52,
+    "bytes": 5464,
+    "generation": "XPbNAR1arDxsOyl0uAoQ"
+   },
+   {
+    "file": "shoe-pivot-3.webm",
+    "seconds": 0.53,
+    "bytes": 5547,
+    "generation": "ZbB9NVUjdlC0PAzXODHB"
+   },
+   {
+    "file": "shoe-pivot-4.webm",
+    "seconds": 0.58,
+    "bytes": 5396,
+    "generation": "hVea7coFKhY0fGgKoWu8"
+   }
+  ]
+ },
+ "square-day": {
+  "loop": true,
+  "files": [
+   {
+    "file": "square-day-1.webm",
+    "seconds": 30.0,
+    "bytes": 223764,
+    "generation": "ISTlL7u5HySHboQYNvek"
+   },
+   {
+    "file": "square-day-2.webm",
+    "seconds": 30.0,
+    "bytes": 225586,
+    "generation": "f2UsKLxJgZ8Ycer7zAIw"
+   }
+  ]
+ },
+ "step-brisk": {
+  "loop": false,
+  "files": [
+   {
+    "file": "step-brisk-01.webm",
+    "seconds": 0.44,
+    "bytes": 3776,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-02.webm",
+    "seconds": 0.5,
+    "bytes": 4256,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-03.webm",
+    "seconds": 0.5,
+    "bytes": 4351,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-04.webm",
+    "seconds": 0.5,
+    "bytes": 4452,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-05.webm",
+    "seconds": 0.5,
+    "bytes": 4720,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-06.webm",
+    "seconds": 0.5,
+    "bytes": 4217,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-07.webm",
+    "seconds": 0.5,
+    "bytes": 4384,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-08.webm",
+    "seconds": 0.5,
+    "bytes": 4241,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-09.webm",
+    "seconds": 0.5,
+    "bytes": 4232,
+    "generation": "IopiHwJfrM0vD89D5uFL",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-10.webm",
+    "seconds": 0.5,
+    "bytes": 4104,
+    "generation": "PjyOdfxQ2HhFRM52qqQ2",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-11.webm",
+    "seconds": 0.5,
+    "bytes": 4570,
+    "generation": "PjyOdfxQ2HhFRM52qqQ2",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-12.webm",
+    "seconds": 0.5,
+    "bytes": 4414,
+    "generation": "PjyOdfxQ2HhFRM52qqQ2",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-13.webm",
+    "seconds": 0.5,
+    "bytes": 4353,
+    "generation": "PjyOdfxQ2HhFRM52qqQ2",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-14.webm",
+    "seconds": 0.5,
+    "bytes": 4590,
+    "generation": "PjyOdfxQ2HhFRM52qqQ2",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-15.webm",
+    "seconds": 0.5,
+    "bytes": 4396,
+    "generation": "PjyOdfxQ2HhFRM52qqQ2",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-16.webm",
+    "seconds": 0.5,
+    "bytes": 4578,
+    "generation": "PjyOdfxQ2HhFRM52qqQ2",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-17.webm",
+    "seconds": 0.5,
+    "bytes": 4453,
+    "generation": "PjyOdfxQ2HhFRM52qqQ2",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-18.webm",
+    "seconds": 0.5,
+    "bytes": 4603,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-19.webm",
+    "seconds": 0.5,
+    "bytes": 4534,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-20.webm",
+    "seconds": 0.5,
+    "bytes": 4442,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-21.webm",
+    "seconds": 0.49,
+    "bytes": 4299,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-22.webm",
+    "seconds": 0.5,
+    "bytes": 4455,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-23.webm",
+    "seconds": 0.45,
+    "bytes": 4432,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-24.webm",
+    "seconds": 0.47,
+    "bytes": 4329,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "right"
+   },
+   {
+    "file": "step-brisk-25.webm",
+    "seconds": 0.43,
+    "bytes": 3958,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "left"
+   },
+   {
+    "file": "step-brisk-26.webm",
+    "seconds": 0.5,
+    "bytes": 4399,
+    "generation": "oZ9BBDkahB9JYdJiorwM",
+    "foot": "right"
+   }
+  ]
+ },
+ "step-walk": {
+  "loop": false,
+  "files": [
+   {
+    "file": "step-walk-01.webm",
+    "seconds": 0.5,
+    "bytes": 4446,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "left"
+   },
+   {
+    "file": "step-walk-02.webm",
+    "seconds": 0.5,
+    "bytes": 4349,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "right"
+   },
+   {
+    "file": "step-walk-03.webm",
+    "seconds": 0.5,
+    "bytes": 4442,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "left"
+   },
+   {
+    "file": "step-walk-04.webm",
+    "seconds": 0.5,
+    "bytes": 4172,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "right"
+   },
+   {
+    "file": "step-walk-05.webm",
+    "seconds": 0.5,
+    "bytes": 4307,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "left"
+   },
+   {
+    "file": "step-walk-06.webm",
+    "seconds": 0.5,
+    "bytes": 4209,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "right"
+   },
+   {
+    "file": "step-walk-07.webm",
+    "seconds": 0.5,
+    "bytes": 4294,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "left"
+   },
+   {
+    "file": "step-walk-08.webm",
+    "seconds": 0.5,
+    "bytes": 4200,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "right"
+   },
+   {
+    "file": "step-walk-09.webm",
+    "seconds": 0.5,
+    "bytes": 4278,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "left"
+   },
+   {
+    "file": "step-walk-10.webm",
+    "seconds": 0.48,
+    "bytes": 3744,
+    "generation": "5xuXyYUcwZwEBQMmNcI2",
+    "foot": "right"
+   },
+   {
+    "file": "step-walk-11.webm",
+    "seconds": 0.5,
+    "bytes": 4487,
+    "generation": "cFH9jvir08pouKOnLsfh",
+    "foot": "left"
+   },
+   {
+    "file": "step-walk-12.webm",
+    "seconds": 0.5,
+    "bytes": 4518,
+    "generation": "cFH9jvir08pouKOnLsfh",
+    "foot": "right"
+   },
+   {
+    "file": "step-walk-13.webm",
+    "seconds": 0.5,
+    "bytes": 4417,
+    "generation": "cFH9jvir08pouKOnLsfh",
+    "foot": "left"
+   },
+   {
+    "file": "step-walk-14.webm",
+    "seconds": 0.5,
+    "bytes": 4430,
+    "generation": "cFH9jvir08pouKOnLsfh",
+    "foot": "right"
+   },
+   {
+    "file": "step-walk-15.webm",
+    "seconds": 0.5,
+    "bytes": 4603,
+    "generation": "cFH9jvir08pouKOnLsfh",
+    "foot": "left"
+   },
+   {
+    "file": "step-walk-16.webm",
+    "seconds": 0.5,
+    "bytes": 4477,
+    "generation": "cFH9jvir08pouKOnLsfh",
+    "foot": "right"
+   },
+   {
+    "file": "step-walk-17.webm",
+    "seconds": 0.5,
+    "bytes": 4282,
+    "generation": "cFH9jvir08pouKOnLsfh",
+    "foot": "left"
+   }
+  ]
+ },
+ "ui-close": {
+  "loop": false,
+  "files": [
+   {
+    "file": "ui-close-1.webm",
+    "seconds": 0.36,
+    "bytes": 4083,
+    "generation": "oVZZ4Y9QMMkoVmdFhU8b"
+   },
+   {
+    "file": "ui-close-2.webm",
+    "seconds": 0.38,
+    "bytes": 4486,
+    "generation": "qmZPigKCweTNCilJfTJR"
+   },
+   {
+    "file": "ui-close-3.webm",
+    "seconds": 0.36,
+    "bytes": 4247,
+    "generation": "vbVSh2CGM8rpfPduKt63"
+   }
+  ]
+ },
+ "ui-open": {
+  "loop": false,
+  "files": [
+   {
+    "file": "ui-open-1.webm",
+    "seconds": 0.74,
+    "bytes": 6684,
+    "generation": "69dCSkwTBIqQtpStQ9ZR"
+   },
+   {
+    "file": "ui-open-2.webm",
+    "seconds": 0.74,
+    "bytes": 6871,
+    "generation": "SfG2a2mewbYC6eOjVx5t"
+   },
+   {
+    "file": "ui-open-3.webm",
+    "seconds": 0.71,
+    "bytes": 6836,
+    "generation": "bIjEFz3ib6UsUHqde0VK"
+   }
+  ]
+ },
+ "music-afternoon": {
+  "loop": false,
+  "files": [
+   {
+    "file": "music-afternoon-1.webm",
+    "seconds": 118.82,
+    "bytes": 2114264,
+    "generation": "jPVNq1jonAo1Tyb5Cj8U"
+   }
+  ]
+ },
+ "evening-crickets": {
+  "loop": true,
+  "files": [
+   {
+    "file": "evening-crickets-1.webm",
+    "seconds": 24.0,
+    "bytes": 274508,
+    "generation": "xv1dpvz1uiIewCLtcnQz"
+   }
+  ]
+ },
+ "lantern-light": {
+  "loop": false,
+  "files": [
+   {
+    "file": "lantern-light-1.webm",
+    "seconds": 1.55,
+    "bytes": 11158,
+    "generation": "Cf7QhcC8vA27z0fOtiPC"
+   },
+   {
+    "file": "lantern-light-2.webm",
+    "seconds": 1.93,
+    "bytes": 13360,
+    "generation": "nZ6aPiHgkVNFTuEaryFQ"
+   }
+  ]
+ },
+ "lantern-out": {
+  "loop": false,
+  "files": [
+   {
+    "file": "lantern-out-1.webm",
+    "seconds": 1.36,
+    "bytes": 9694,
+    "generation": "LAh19U77EgAfgKOw38oN"
+   },
+   {
+    "file": "lantern-out-2.webm",
+    "seconds": 1.4,
+    "bytes": 9773,
+    "generation": "iVQFTrapwhxhEJD1DYnk"
+   }
+  ]
+ }
+}
