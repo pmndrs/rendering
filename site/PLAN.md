@@ -309,6 +309,8 @@ The model is three times Ultra-light's, because merging by material for the bake
 
 **Also in:** panels for all five stops with Back, Next, a list of stops and an address each (`#palace` and so on); choosing one walks the visitor to its spot. The tapestries are not modelled yet.
 
+**The far wall** has a bronze plaque beside the lion fountain, "With thanks", naming the people each Sponza passed through. Clicking it or the lion opens that stop. The palace's motto needed no carving: Intel's model already has it on the arch above, as the real building does. The plaque's lettering is drawn in the page (`atrium/src/plaque.ts`), so it costs no download.
+
 **The dollhouse** stands in the middle of the court on a round stone table, and clicking it opens Get Sponza. It is the real building at 1:40, made by `atrium/tools/dollhouse.py` (about 40 seconds, from the bake's merged scene):
 
 - **Open for good.** It is cut down the court's axis and the two halves stand 30 degrees each way from a hinge at the fountain end, facing the entrance. Nothing swings: a half that opened hung off any table of a sensible size.

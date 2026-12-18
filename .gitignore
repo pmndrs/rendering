@@ -8,3 +8,4 @@ atrium/public/lit/
 .DS_Store
 *.log
 atrium/tools/dollhouse-preview/
+site/tapestry-samples/

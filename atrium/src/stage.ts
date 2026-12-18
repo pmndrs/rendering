@@ -7,12 +7,13 @@ import { BlendCurves, HardLockToTargetBody, Klipp, RotateWithFollowTargetAim, Vi
 import { AgXToneMapping, Euler, Mesh, MeshBasicNodeMaterial, PerspectiveCamera, Plane, Quaternion, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGPURenderer } from 'three/webgpu'
 import { DOOR, loadBuilding } from './building'
 import { TABLE, loadDollhouse } from './dollhouse'
+import { loadPlaque } from './plaque'
 import type { Loop, Sound } from './sound'
 import { createWalker } from './walker'
 
 type Any = any
 export type Phase = 'loading' | 'compiling' | 'ready' | 'entering' | 'inside' | 'failed'
-export type Events = { phase(phase: Phase, detail?: string): void; progress(done: number, total: number): void; walked(metres: number): void; picked(stop: 'get'): void }
+export type Events = { phase(phase: Phase, detail?: string): void; progress(done: number, total: number): void; walked(metres: number): void; picked(stop: 'get' | 'far-wall'): void }
 
 /** Where things are heard from. */
 const PLACES = { door: [DOOR.x, 1.2, 0] as [number, number, number], fountain: [-15.2, 1.4, 0] as [number, number, number], roof: [0, 16, 0] as [number, number, number] }
@@ -56,6 +57,7 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
   })
   const dollhouse = await loadDollhouse(scene, building)
   walker.blocks.push(TABLE)
+  const plaque = await loadPlaque(scene, building)
 
   // Two cameras: one on the street looking at the door, one in the visitor's head. Klipp moves between them.
   const rig = new Klipp({ defaultBlend: { curve: BlendCurves.easeInOut, time: 1.7 } })
@@ -187,12 +189,13 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     }
     return walker.free(hit.x, hit.z) ? hit : null
   }
-  /** Whether the dollhouse is under a point of the picture, near enough to mean it. */
-  const dollhouseUnder = (event: { clientX: number; clientY: number }) => {
+  /** The stop whose object is under a point of the picture, if it is near enough to mean it. */
+  const stopUnder = (event: { clientX: number; clientY: number }) => {
     const box = canvas.getBoundingClientRect()
     pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2)
     ray.setFromCamera(pointer, camera)
-    return (dollhouse.under(ray) ?? 99) < 12
+    const model = dollhouse.under(ray) ?? 99, thanks = plaque.under(ray) ?? 99
+    return Math.min(model, thanks) > 12 ? null : model < thanks ? 'get' : 'far-wall'
   }
   let drag: { id: number; x: number; y: number; far: number; at: number } | undefined
   canvas.addEventListener('pointerdown', (event) => {
@@ -211,7 +214,7 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
       const scale = ((camera.fov * Math.PI) / 180 / canvas.clientHeight) * 1.15
       if (drag.far > 6) walker.turn(dx * scale, dy * scale)
     } else if (event.pointerType === 'mouse') {
-      const model = dollhouseUnder(event), spot = model ? null : floorUnder(event)
+      const model = stopUnder(event), spot = model ? null : floorUnder(event)
       canvas.style.cursor = model ? 'pointer' : ''
       ring.visible = !!spot
       if (spot) ring.position.set(spot.x, walker.floor(spot.x, spot.z) + 0.012, spot.z)
@@ -223,7 +226,8 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     const click = drag.far <= 6 && performance.now() - drag.at < 500
     drag = undefined
     if (!click) return
-    if (dollhouseUnder(event)) return events.picked('get')
+    const stop = stopUnder(event)
+    if (stop) return events.picked(stop)
     const spot = floorUnder(event)
     if (spot) walker.walkTo(spot.x, spot.z)
   }
