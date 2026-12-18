@@ -1,124 +1,115 @@
 # Getting sponza.dev online
 
-The code deploys from git through GitHub Pages. The lit building (24 MB of baked model, textures and lightmaps) is too big and too changeable for git, so it lives in a Cloudflare R2 bucket and the site reads it from there.
+The walk is live on a temporary address. What is left is the domain.
 
 ```
-git (main)  ->  pmndrs/sponza.dev's workflow  ->  its GitHub Pages   sponza.dev      the walk
-git (main)  ->  this repo's workflow          ->  its GitHub Pages   pmndrs.github.io/rendering/sponza/ and /library/
-this laptop ->  upload script   ->  Cloudflare R2  assets.sponza.dev/lit/v1/   the lit building
+pmndrs/rendering (main)  ->  pmndrs/sponza.dev's Deploy workflow  ->  its GitHub Pages   the walk
+pmndrs/rendering (main)  ->  this repo's Pages workflow           ->  its GitHub Pages   the demo and the library
+this laptop              ->  upload script                        ->  Cloudflare R2      the lit building
 ```
 
-Everything on the code side is already in the branch. The steps below are the parts that need your accounts. Run commands from the repo root.
+| What | Today | After the domain is set up |
+| --- | --- | --- |
+| The walk | https://pmndrs.github.io/sponza.dev/ | https://sponza.dev |
+| The lit building | `https://pub-9cef25fd2b484444a84f4b1a76befcaf.r2.dev/lit/v1` | `https://assets.sponza.dev/lit/v1` |
+| The demo | https://pmndrs.github.io/rendering/sponza/ | unchanged |
+| The library | https://pmndrs.github.io/rendering/library/ (once the branch is merged) | unchanged |
+| The shadow game | https://shadow.sponza.dev (Vercel) | unchanged |
 
-## Where it stands (19 December 2026)
+## What is already done
 
-Part 1 is done, on the bucket's `r2.dev` address for now:
+- **The bucket.** `sponza` in the Poimandres Cloudflare account: public `r2.dev` address on, CORS applied from `atrium/tools/cors.json`, and the 81 files of the building uploaded under `lit/v1/`.
+- **The walk's repository.** [pmndrs/sponza.dev](https://github.com/pmndrs/sponza.dev) holds no source. Its **Deploy** workflow checks out pmndrs/rendering, builds `atrium/`, and publishes it to that repository's Pages. Its `LIT_URL` variable holds the building's address.
+- **This repository's Pages** publishes the demo and the library. It builds the walk on pull requests as a check and does not publish it.
 
-- Bucket `sponza` in the Poimandres account, public address on, CORS applied, `v1` uploaded.
-- The building is at `https://pub-9cef25fd2b484444a84f4b1a76befcaf.r2.dev/lit/v1`. Use that as `LIT_URL` until the custom domain exists.
-- Still to do in Part 1: the custom domain `assets.sponza.dev`, once sponza.dev's DNS has moved to Cloudflare. Then change `LIT_URL` on pmndrs/sponza.dev to it and run the deploy in step 9. No re-upload is needed; both addresses serve the same bucket.
+## Setting up the domains
 
-In Part 3, the repository and a first deploy are done: the walk is live at https://pmndrs.github.io/sponza.dev/. The DNS and the custom domain (steps 10 to 12) are still to do.
+### Where sponza.dev is now (looked up 19 December 2026)
 
-## Part 1: the bucket (about 15 minutes)
+- Registered at name.com, and name.com also runs its DNS (`ns1dhq.name.com` and three more).
+- One record: `shadow` is a CNAME to Vercel (`002a909d49f32a07.vercel-dns-017.com`).
+- Nothing on the bare domain, no `www`, no mail records.
 
-1. **Turn on R2.** Go to [dash.cloudflare.com](https://dash.cloudflare.com), pick the account, then **R2 Object Storage** in the sidebar. The first time, it asks for a payment card. The free tier is 10 GB stored, and downloads are never charged, so this should cost nothing.
+### The recommendation
 
-2. **Log wrangler in.** This opens a browser to approve:
+Move the **DNS** to Cloudflare and leave the **registration** at name.com.
 
-   ```powershell
-   npx wrangler@4 login
-   ```
+- `assets.sponza.dev` on the bucket only works when Cloudflare runs the domain's DNS. Without it the building stays on the `r2.dev` address, which Cloudflare rate-limits and says is not for production.
+- Moving DNS is a nameserver change. It takes minutes, costs nothing, and can be undone by putting name.com's nameservers back. Moving the registration is a separate thing, takes days, and is not needed.
+- The Poimandres account already runs `pmnd.rs`, `pmndrs.dev` and `pmndrs.org` this way.
 
-3. **Make the bucket.** The name `sponza` is used in the rest of this page; change it everywhere if you pick another.
+The order below keeps `shadow.sponza.dev` working throughout: its record exists at Cloudflare before the nameservers change.
 
-   ```powershell
-   npx wrangler@4 r2 bucket create sponza
-   ```
+### Steps
 
-4. **Give it a public address.** Pick one:
+1. **Add the domain to Cloudflare.** [dash.cloudflare.com](https://dash.cloudflare.com) → Poimandres → **Add a domain** → `sponza.dev` → Free plan. Let it scan for existing records.
 
-   - **Quick, for a first test:** turn on the bucket's `r2.dev` address. Cloudflare rate-limits it, so it is not for launch.
+2. **Check the records before changing anything.** Under **DNS → Records**, make sure these exist, adding any the scan missed. All of them **DNS only** (grey cloud):
 
-     ```powershell
-     npx wrangler@4 r2 bucket dev-url enable sponza
-     ```
+   | Type | Name | Value | For |
+   | --- | --- | --- | --- |
+   | CNAME | `shadow` | `002a909d49f32a07.vercel-dns-017.com` | the shadow game, as it is today |
+   | A | `@` | `185.199.108.153` | the walk |
+   | A | `@` | `185.199.109.153` | the walk |
+   | A | `@` | `185.199.110.153` | the walk |
+   | A | `@` | `185.199.111.153` | the walk |
+   | CNAME | `www` | `pmndrs.github.io` | `www.sponza.dev` sends people to the walk |
 
-     It prints an address like `https://pub-xxxxxxxx.r2.dev`.
+   Grey cloud matters for the GitHub records: GitHub has to see the real records to issue its certificate. `shadow` must be grey too, or Vercel's certificate breaks.
 
-   - **For launch:** a custom domain, `assets.sponza.dev`. This only works if sponza.dev's DNS is on Cloudflare (the domain is added to the account as a site and the registrar's nameservers point at Cloudflare). Then in the dashboard: **R2 Object Storage → sponza → Settings → Custom Domains → Add**, and enter `assets.sponza.dev`. Cloudflare makes the DNS record itself.
+3. **Change the nameservers at name.com.** Cloudflare shows two nameservers for the domain on its overview page. At name.com: **My Domains → sponza.dev → Nameservers**, replace the four name.com ones with Cloudflare's two. If name.com shows DNSSEC as on for the domain, turn it off first. Cloudflare emails when the domain is active, usually within the hour.
 
-5. **Allow the site to read it.** The allowed sites are listed in `atrium/tools/cors.json` (sponza.dev, pmndrs.github.io and the local dev server). Edit that file first if the site will live somewhere else.
+4. **Check the shadow game still loads** at https://shadow.sponza.dev.
 
-   ```powershell
-   npx wrangler@4 r2 bucket cors set sponza --file atrium/tools/cors.json
-   ```
+5. **Verify the domain for the organisation.** **github.com/organizations/pmndrs/settings/pages → Add a domain** → `sponza.dev`. GitHub gives a TXT record; add it in Cloudflare, then press Verify. This stops anyone else on GitHub claiming the domain or a subdomain of it. Not required, but do it now while the DNS page is open.
 
-6. **Upload the building.** This sends the 81 files in `atrium/public/lit` to `lit/v1/` in the bucket. It takes a few minutes.
+6. **Set the domain on the walk.** **pmndrs/sponza.dev → Settings → Pages → Custom domain** → `sponza.dev` → Save. Wait for the DNS check to go green, then tick **Enforce HTTPS**. `.dev` domains only load over HTTPS, so the site shows a certificate error until GitHub has issued one. That takes from a few minutes to an hour.
 
-   ```powershell
-   node atrium/tools/upload.mjs sponza v1
-   ```
-
-   Add `--dry` to see the commands without sending anything. If `atrium/public/lit` is missing on the machine, run `pnpm --filter @pmndrs/sponza-atrium building` first; that needs the bake in `sponza/dist/light`.
-
-7. **Check it.** Open this in a browser, with your bucket's address. It should show a small JSON file:
+7. **Give the bucket its domain.** Cloudflare → **R2 Object Storage → sponza → Settings → Custom Domains → Add** → `assets.sponza.dev`. Cloudflare makes the DNS record itself (this one is orange, which is right). When it says Active, this should show a small JSON file:
 
    ```
    https://assets.sponza.dev/lit/v1/light.json
    ```
 
-   The walk's address for the building, used below as `LIT_URL`, is everything up to and including `/lit/v1`.
+8. **Point the walk at it and redeploy.**
 
-## Part 2: try it locally against the bucket (optional, 2 minutes)
-
-This proves the bucket and CORS work before anything is public. Stop the dev server if it is running, then:
-
-```powershell
-$env:VITE_LIT_URL = 'https://assets.sponza.dev/lit/v1'; pnpm --filter @pmndrs/sponza-atrium dev
-```
-
-Open http://localhost:5370. The Network tab should show `sponza-lit.gltf` coming from the bucket. If the door never opens and the console says "blocked by CORS policy", step 5 did not take, or the address in `cors.json` is wrong.
-
-## Part 3: the site
-
-The walk is served from its own repository, [pmndrs/sponza.dev](https://github.com/pmndrs/sponza.dev), so it can sit at the root of sponza.dev while pmndrs/rendering keeps its own Pages site (the demo and the library). There is no source in that repository: its **Deploy** workflow checks out pmndrs/rendering, builds `atrium/`, and publishes it. Nothing is shared between the two repositories, so there are no keys or tokens.
-
-8. **Done: the repository, its Pages (source: GitHub Actions) and its `LIT_URL` variable.** The variable is under **pmndrs/sponza.dev → Settings → Secrets and variables → Actions → Variables**.
-
-9. **Deploy.** Run by hand after a change to the walk lands on `main` of pmndrs/rendering:
+   ```powershell
+   gh variable set LIT_URL -R pmndrs/sponza.dev --body "https://assets.sponza.dev/lit/v1"
+   ```
 
    ```powershell
    gh workflow run deploy.yml -R pmndrs/sponza.dev
    ```
 
-   Add `-f ref=<branch>` to build a branch instead. Until the custom domain is set, the walk is at https://pmndrs.github.io/sponza.dev/.
+   No re-upload is needed: both addresses serve the same bucket.
 
-10. **Point sponza.dev at GitHub.** At whoever runs sponza.dev's DNS, add these for the bare domain:
+9. **Open https://sponza.dev** on the laptop, then on a phone. In the Network tab the building's files should come from `assets.sponza.dev`.
 
-    | Type | Name | Value |
-    | --- | --- | --- |
-    | A | `@` | `185.199.108.153` |
-    | A | `@` | `185.199.109.153` |
-    | A | `@` | `185.199.110.153` |
-    | A | `@` | `185.199.111.153` |
-    | CNAME | `www` | `pmndrs.github.io` |
+10. **Turn the `r2.dev` address off** once step 9 looks right, so there is one public address for the bucket:
 
-    If the DNS is on Cloudflare, set these to **DNS only** (grey cloud), at least until GitHub has issued its certificate. `shadow.sponza.dev` is a separate record and is not touched by any of this.
+    ```powershell
+    cf r2 buckets domains managed replace sponza --no-enabled --force
+    ```
 
-11. **Set the domain on the repo.** **pmndrs/sponza.dev → Settings → Pages → Custom domain**, enter `sponza.dev`, save, and wait for the DNS check to pass. Then tick **Enforce HTTPS**. `.dev` domains only work over HTTPS, so the site will not load until the certificate is issued; that can take up to an hour.
+### If something goes wrong
 
-12. **Open https://sponza.dev** on the laptop, then on a phone.
+- **The door never opens, and the console says "blocked by CORS policy".** The page's address is not in the bucket's allowed list. `atrium/tools/cors.json` already lists `https://sponza.dev`, `https://www.sponza.dev` and `https://pmndrs.github.io`. Add the address, then `cf r2 buckets cors replace sponza --rules '<the array in that file>' --force`.
+- **GitHub's DNS check stays red.** The A records are orange in Cloudflare, or the nameserver change has not reached GitHub yet. Remove the custom domain, wait ten minutes, add it again.
+- **https://pmndrs.github.io/sponza.dev/ stops working after step 6.** That is expected: GitHub redirects it to the custom domain.
 
-## Things to know
+## Deploying the walk
 
-- **pmndrs/rendering's own Pages site is unchanged in shape:** the demo at `/rendering/sponza/`, the library at `/rendering/library/` once this branch is merged, and the front page still sends people to the demo. Its workflow builds the walk on pull requests as a check but does not publish it.
-- **Deploys are by hand.** A push to pmndrs/rendering does not redeploy sponza.dev. Making it automatic needs a token that lets one repository start a workflow in the other.
-- **Verifying the domain** for the pmndrs organisation (**Organisation settings → Pages → Add a domain**) stops anyone else claiming sponza.dev on GitHub. Worth doing, not required.
+Deploys are run by hand, after a change to the walk lands on `main` of pmndrs/rendering:
+
+```powershell
+gh workflow run deploy.yml -R pmndrs/sponza.dev
+```
+
+Add `-f ref=<branch>` to build a branch instead. A push to pmndrs/rendering does not redeploy on its own; making that automatic needs a token that lets one repository start a workflow in the other.
 
 ## After a new bake
 
-Never overwrite a version: the files are cached for a year.
+Never overwrite a version: the files are cached for a year. Upload under a new one.
 
 ```powershell
 pnpm --filter @pmndrs/sponza-atrium building
@@ -128,9 +119,19 @@ pnpm --filter @pmndrs/sponza-atrium building
 node atrium/tools/upload.mjs sponza v2
 ```
 
-Then change the `LIT_URL` variable on pmndrs/sponza.dev to end in `/lit/v2` and run the deploy in step 9. Old versions can be deleted from the bucket once the new site is live.
+The first copies the bake from `sponza/dist/light` into `atrium/public/lit`. The second sends it to `lit/v2/` in the bucket and takes about ten minutes; add `--dry` to see the commands without sending anything. It uses wrangler, which must be signed in (`npx wrangler@4 login`).
+
+Then change `LIT_URL` on pmndrs/sponza.dev to end in `/lit/v2` and deploy. Old versions can be deleted from the bucket once the new site is live.
+
+## Trying a bucket locally
+
+```powershell
+$env:VITE_LIT_URL = 'https://assets.sponza.dev/lit/v1'; pnpm --filter @pmndrs/sponza-atrium dev
+```
+
+Open http://localhost:5370. Without the variable, the walk reads the local `atrium/public/lit` folder.
 
 ## What was checked, and what was not
 
-- Checked: the upload, the CORS rules and the public address on the real bucket; the walk loading the whole building from the bucket, both from the local dev server and from https://pmndrs.github.io/sponza.dev/; the Deploy workflow in pmndrs/sponza.dev running green on this branch.
-- Not checked: the changed workflow in pmndrs/rendering (it runs when the branch is merged), the custom domains, any phone, and load time on a normal connection (the test machine was on a slow one).
+- Checked: the upload, the CORS rules and the `r2.dev` address on the real bucket; the walk loading the whole building from the bucket, from the local dev server and from https://pmndrs.github.io/sponza.dev/; the Deploy workflow in pmndrs/sponza.dev running green.
+- Not checked: every step under "Setting up the domains" (none has been run), the changed Pages workflow in pmndrs/rendering (it runs when the branch is merged), any phone, and load time on a normal connection (the test machine was on a slow one).
