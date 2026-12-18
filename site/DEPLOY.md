@@ -11,6 +11,16 @@ this laptop ->  upload script   ->  Cloudflare R2  assets.sponza.dev/lit/v1/   t
 
 Everything on the code side is already in the branch. The steps below are the parts that need your accounts. Run commands from the repo root.
 
+## Where it stands (19 December 2026)
+
+Part 1 is done, on the bucket's `r2.dev` address for now:
+
+- Bucket `sponza` in the Poimandres account, public address on, CORS applied, `v1` uploaded.
+- The building is at `https://pub-9cef25fd2b484444a84f4b1a76befcaf.r2.dev/lit/v1`. Use that as `LIT_URL` until the custom domain exists.
+- Still to do in Part 1: the custom domain `assets.sponza.dev`, once sponza.dev's DNS has moved to Cloudflare. Then change `LIT_URL` to it and re-run the site build. No re-upload is needed; both addresses serve the same bucket.
+
+Part 3 is all still to do.
+
 ## Part 1: the bucket (about 15 minutes)
 
 1. **Turn on R2.** Go to [dash.cloudflare.com](https://dash.cloudflare.com), pick the account, then **R2 Object Storage** in the sidebar. The first time, it asks for a payment card. The free tier is 10 GB stored, and downloads are never charged, so this should cost nothing.
