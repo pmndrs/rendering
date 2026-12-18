@@ -45,7 +45,7 @@
       }, true)
     }
     sound.files.forEach((file, i) => button(sound.loop ? `Loop ${i + 1}` : `${i + 1}`, () => { if (sound.loop) stop(); play(file.file, sound.loop) }))
-    if (sound.loop || id.startsWith('step-')) button('Stop', stop)
+    if (sound.loop || id.startsWith('step-') || sound.files[0].seconds > 10) button('Stop', stop)
     list.append(section)
   }
 </script>
