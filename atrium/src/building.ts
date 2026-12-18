@@ -14,8 +14,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
 type Any = any
-/** `pnpm building` copies the lit building here from sponza/dist/lit. */
-const DATA = `${import.meta.env.BASE_URL}lit`
+/**
+ * Where the lit building is. `pnpm building` copies it into public/lit, which is what the dev server uses; the files are
+ * too big for git, so the built site reads them from a bucket named in VITE_LIT_URL (see site/DEPLOY.md).
+ */
+const DATA = (import.meta.env.VITE_LIT_URL || `${import.meta.env.BASE_URL}lit`).replace(/\/$/, '')
 const BUILDING = new Box3(new Vector3(-17, -1.5, -11), new Vector3(24, 19.5, 11))
 /** The front door: where its plane is, where the two leaves meet, and where they hang. */
 const DOOR_X = 19.5

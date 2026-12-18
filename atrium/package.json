@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "building": "node ../sponza/src/light/lit.ts --out ../atrium/public/lit",
+    "upload": "node tools/upload.mjs",
     "dev": "vite --port 5370 --strictPort",
     "build": "vite build",
     "typecheck": "tsc --noEmit"

@@ -1,13 +1,14 @@
-# Builds the Sponza demo on pull requests, and puts it on GitHub Pages from main:
-# https://pmndrs.github.io/rendering/sponza/
-name: Demo
+# Builds the Sponza demo, the walk and the library on pull requests, and puts them on GitHub Pages from main.
+# The walk's lit building is not in git: it is read from the address in the repository variable LIT_URL
+# (see site/DEPLOY.md). Until that is set, the walk is built but left out, and the front page sends people to the demo.
+name: Site
 
 on:
   push:
     branches: [main]
-    paths: [demo/**, pnpm-lock.yaml, .github/workflows/pages.yml]
+    paths: [demo/**, atrium/**, library/**, content/**, pnpm-lock.yaml, .github/workflows/pages.yml]
   pull_request:
-    paths: [demo/**, pnpm-lock.yaml, .github/workflows/pages.yml]
+    paths: [demo/**, atrium/**, library/**, content/**, pnpm-lock.yaml, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -27,16 +28,29 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter @pmndrs/sponza-demo
+      - run: pnpm install --frozen-lockfile --filter @pmndrs/sponza-demo --filter @pmndrs/sponza-atrium --filter @pmndrs/models-library
       - name: Build @pmndrs/gi, until it is on npm
         run: pnpm --filter @pmndrs/sponza-demo gi
       - run: pnpm --filter @pmndrs/sponza-demo typecheck
       - run: pnpm --filter @pmndrs/sponza-demo build
+      - run: pnpm --filter @pmndrs/sponza-atrium typecheck
+      - run: pnpm --filter @pmndrs/sponza-atrium build
+        env:
+          VITE_LIT_URL: ${{ vars.LIT_URL }}
+      - run: pnpm --filter @pmndrs/models-library typecheck
+      - run: pnpm --filter @pmndrs/models-library build
       - name: Lay out the site
+        env:
+          LIT_URL: ${{ vars.LIT_URL }}
         run: |
           mkdir site
           cp -r demo/dist site/sponza
-          echo '<!doctype html><meta http-equiv="refresh" content="0; url=sponza/"><a href="sponza/">Sponza</a>' > site/index.html
+          cp -r library/dist site/library
+          if [ -n "$LIT_URL" ]; then
+            cp -r atrium/dist/. site/
+          else
+            echo '<!doctype html><meta http-equiv="refresh" content="0; url=sponza/"><a href="sponza/">Sponza</a>' > site/index.html
+          fi
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

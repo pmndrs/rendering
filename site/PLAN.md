@@ -329,3 +329,7 @@ Three woven pictures, one per arch stop, in `atrium/public/tapestries/{palace,ou
 - Clicking one opens its stop; `PLACES` in `atrium/src/places.ts` now stands the visitor square in front of each.
 - A second set in a crimson and gold banner style was also made and is kept, untracked, in `site/tapestry-samples/banner/`.
 - Not done: the light on them is a fixed colour, not the bake; they do not move; nobody has looked at them on a phone.
+
+## Getting it online
+
+The lit building goes in a Cloudflare R2 bucket and the code deploys through GitHub Pages; the walk reads the bucket's address from `VITE_LIT_URL`. The steps are in `site/DEPLOY.md`. The account-side steps (bucket, DNS, repository variable, merge) are not done yet.
