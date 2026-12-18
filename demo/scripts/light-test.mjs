@@ -42,7 +42,7 @@ try {
     writeFileSync(`${data}/sky/sky.json`, JSON.stringify(sky, null, 1))
     console.log(sky)
   }
-  const views = option('views', '0,1,2,3,4,5,6,7,8').split(',').map(Number)
+  const views = option('views', '0,1,2,3,4,5,6,7,8,9,10,11,12,13').split(',').map(Number)
   if (command === 'shots') {
     const out = `${data}/${option('out', 'shots')}`
     mkdirSync(out, { recursive: true })

@@ -39,6 +39,11 @@ export const VIEWS: [string, number[], number[]][] = [
   ['Entrance', [12.5, 1.62, 0], [0, 3.4, 0]],
   ['Behind', [3.2, 1.65, -5.4], [-2, 2.2, -2.6]],
   ['Vault', [8.5, 1.65, 4.6], [3, 4.2, 4.9]],
+  ['Door', [13.5, 1.4, 0], [19.5, 1.2, 0]],
+  ['Leaving', [18.2, 1.15, -0.4], [11, 1.8, 0.2]],
+  ['Passage', [16, 1.2, -2], [19.5, 1, -3.5]],
+  ['Outside', [23.5, 1.3, 0.6], [19.5, 1.4, 0]],
+  ['Leaves', [17.6, 1.2, 0], [19.5, 1.2, 0]],
 ]
 
 const adapter = (await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }))!

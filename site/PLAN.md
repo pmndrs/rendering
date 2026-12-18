@@ -266,3 +266,19 @@ Letters to Marko Dabrovic and Frank Meinl are drafted in [LETTERS.md](LETTERS.md
 - Intel's scene: [Intel graphics research samples](https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-research/samples.html).
 - Sizes of our versions: [sponza/README.md](../sponza/README.md) and [sponza/PLAN.md](../sponza/PLAN.md). Surface area and mesh counts: measured from `@pmndrs/sponza@0.2.0` for this plan.
 - Lightmap baking in three: [LightMapper](https://threejs.org/docs/pages/LightMapper.html).
+
+## The empty walk: where it stands (2026-12-18)
+
+`atrium/` is the walk's own app (`pnpm --filter @pmndrs/sponza-atrium dev`, port 5370). It runs on the test bake in `sponza/dist/light`, so it works on a machine that has run the bake and nowhere else yet.
+
+**Works:** the page reaches "Open the door" with real counts on the plate; one click opens the model's own front door, walks you through and shuts it behind you; walking with keys or a click on the floor, looking by dragging, sliding along walls and round columns, the entrance passage's steps; footsteps tied to the stride, a shoe scuff on a quick turn, the court's air, the square behind the door (muffled once it shuts), the fountain at the lion, birds, a far bell and the music; mute; an always-on "Get the model" panel fed from `content/stops.ts`.
+
+**Found on the way, and what the full bake must do about it:**
+
+- **The model already has a front door and a street wall.** The door is at x = 19.5 with a passage and four steps behind it. We use it, cut into two leaves at load. No facade needs modelling; only paving outside is ours.
+- **The bake has never seen the street side.** Its camera positions are all indoors, so the door's outer face and the doorway's sides have no baked light. For now they get a fixed daylight value, set by eye. The full bake needs camera positions on the street.
+- **A hidden sheet closes the doorway** in the model (brick wall material, facing inwards, at x = 20). It keeps the sun off the door, so the walk removes it. The bake should remove it too and bake the passage with the door shut.
+- **three shares compiled shaders between materials** whose own properties read alike, and it cannot see inside `setupLightMap`. Two materials given different light there end up with one shader. Each kind now carries a `lightKind` property to keep them apart. Keep that in the lit package's loader.
+- **Where you can walk** is `atrium/public/walkable.png`, worked out from the geometry by `atrium/tools/walkable.py`: 296 m² at 5 cm, with the floor's height in the same picture. Curtains do not block.
+
+**Not done:** the fountain has no water to look at; phones are checked for layout only, not on a real phone; nobody has listened to the mix; the plate counts files, not megabytes; the door page's still picture for visitors without JavaScript; resting when nothing moves is in, but not measured.
