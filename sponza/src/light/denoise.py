@@ -31,6 +31,7 @@ temporary = f'{raw}/denoised.exr'; scene.render.filepath = temporary
 for kind in (argv[1] if len(argv) > 1 else 'sun,sky,lamps').split(','):
     for mode in range(4):
         at = time.time(); file = f'broad-{kind}-{mode}.f16'
+        if not os.path.exists(f'{raw}/{file}'): continue  # a flat bake has only the first
         load(light, file)
         bpy.ops.render.render(write_still=True)
         result = bpy.data.images.load(temporary); result.colorspace_settings.name = 'Non-Color'

@@ -24,10 +24,16 @@ for mesh in gltf['meshes']:
         if name in ('dirt_decal', 'glass'): continue  # seen through, or a film on the wall behind
         P.append(pos); I.append(idx + base); base += len(pos)
 tree = BVHTree.FromPolygons(np.concatenate(P).tolist(), np.concatenate(I).tolist(), all_triangles=True)
-# Court and arcades, from a low crouch to a raised phone. Eyes inside a column see nothing and do no harm.
-eyes = np.stack([rng.uniform(-13, 16.5, 4000), rng.uniform(1.0, 2.2, 4000), rng.uniform(-6.2, 6.2, 4000)], 1)
-eyes = np.array([e for e in eyes if (h := tree.ray_cast(Vector(e), Vector((0, -1, 0))))[0] is not None and h[3] < 3])
-print('eyes', len(eyes))
+# Court, arcades and the entrance passage, from a low crouch to a raised phone above whatever floor is there. Eyes
+# inside a column see nothing and do no harm.
+eyes = []
+for x, z in zip(rng.uniform(-13, 19.4, 4600), rng.uniform(-6.2, 6.2, 4600)):
+    floor = tree.ray_cast(Vector((x, 1.2, z)), Vector((0, -1, 0)), 2.4)[0]
+    if floor is not None: eyes.append((x, floor.y + rng.uniform(1.0, 2.2), z))
+# The street, where the visitor waits for the door. The model has no ground there; the walk lays paving at -0.87.
+eyes += [(x, -0.87 + y, z) for x, y, z in zip(rng.uniform(19.9, 25, 500), rng.uniform(1.0, 2.2, 500), rng.uniform(-5, 5, 500))]
+eyes = np.array(eyes)
+print('eyes', len(eyes), 'of them in the passage', int(((eyes[:, 0] > 12.5) & (eyes[:, 0] < 19.5)).sum()))
 out = {}
 for name, pos, idx in parts:
     a, b, c = (pos[idx[:, k]] for k in range(3))

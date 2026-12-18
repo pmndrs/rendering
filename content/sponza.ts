@@ -133,7 +133,7 @@ ${cdn}manifest.json`,
     },
     {
       id: 'ours', year: '2026', title: 'Ours',
-      text: 'We compressed Intel’s building until it loads in a browser: 2.2 GB became 13 MB. On the way we repaired tangents, closed a light leak and rebuilt the heaviest carving by hand.',
+      text: 'We compressed Intel’s building until it loads in a browser: 2.2 GB became 13 MB. On the way we repaired tangents, closed a light leak and rebuilt the heaviest carving.',
       sources: [{ label: 'How it was built', url: 'https://github.com/pmndrs/rendering/blob/main/sponza/PLAN.md' }],
     },
   ],

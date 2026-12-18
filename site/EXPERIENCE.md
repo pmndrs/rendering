@@ -396,24 +396,26 @@ On the library page, for a visitor with no WebGPU: "This walk needs WebGPU, whic
 | Tapestry | Title | One line |
 |---|---|---|
 | The palace | The palace | Begun in 1516 for customs, coin and more. Still standing. |
-| Ours | Ours | 2.2 GB in, 13 MB out. |
+| Ours | Ours | 2.2 GB of files in, 13 MB out. |
 | Which one to use | Which one to use | Start with Ultra-light. Here's when not to. |
 
 ### Panel openings
 
+These were drafts. The text the sites use is in `content/stops.ts`, written from the research; where the two differ, that file is right.
+
 **The palace** (75 words)
 
-> This court is modelled on a real one: the atrium of the Sponza Palace. It was begun in 1516 as a customs house and a mint, among other jobs, and finished by 1520 or 1522, depending on whom you ask. Traders' goods were weighed here, and a Latin inscription on one arch still promises honest scales [check]. The palace survived the 1667 earthquake undamaged and now holds the state archive [check]. Graphics people know it for another reason: a model of this courtyard has lit test renders since 2002 [check].
+> This court is modelled on a real one: the atrium of the Sponza Palace. It was begun in 1516 as a customs house and a mint, among other jobs, and finished by 1520 or 1522, depending on whom you ask. A Latin inscription on one arch still promises honest scales. The palace came through the 1667 earthquake in its original form and now holds the state archive. Graphics people know it for another reason: a model of this courtyard has lit test renders since 2002 [check].
 
 The research pass should add the city, Dubrovnik, with a source. It is not in PLAN.md or the README.
 
 **Ours** (76 words)
 
-> Intel's 2022 Sponza was matched to photographs of the real atrium. It is 3.75 million triangles and 2.2 GB to download, which is a lot to ask of a browser. So we rebuilt it. Ultra-light is 13.2 MB and draws 0.70 million triangles, with AVIF textures. The upstairs capitals and the lion fountain became low-poly meshes with baked normal maps. On the way we repaired wrong tangents and closed a light leak behind the east door.
+> Intel's 2022 Sponza was matched to photographs of the real atrium. By our count it is 3.75 million triangles and 2.2 GB of files (Intel's zip is about 4 GB), which is a lot to ask of a browser. So we rebuilt it. Ultra-light is 13.2 MB and draws 0.70 million triangles, with AVIF textures. The upstairs capitals and the lion fountain became low-poly meshes with baked normal maps. On the way we repaired wrong tangents and closed a light leak behind the east door.
 
 **Which one to use** (72 words)
 
-> Start with Ultra-light. It is 13.2 MB, and beside Intel's original it is hard to tell apart at normal viewing distance. Move to Standard, 78.9 MB with Intel's full 3.75 million triangles, when you need to trust the geometry or study surfaces up close. Intel's original is 2.2 GB and is for offline ground truth: its textures want about 6 GB of GPU memory. Your phone would rather you didn't.
+> Start with Ultra-light. It is 13.2 MB, and beside Intel's original it is hard to tell apart at normal viewing distance. Move to Standard, 78.9 MB with all 3.75 million of Intel's triangles (our count), when you need to trust the geometry or study surfaces up close. Intel's original is 2.2 GB and is for offline ground truth: its textures want about 6 GB of GPU memory. Your phone would rather you didn't.
 
 The table comes next, then this line from the README: a small download is not small in GPU memory, about 300 MB for Ultra-light once decoded.
 

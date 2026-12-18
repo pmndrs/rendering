@@ -1,6 +1,8 @@
 # Step 4 of the lit building: from the eight raw bakes to the two maps a page reads. Needs only numpy.
 #
-#   python src/light/combine.py <raw folder> <out folder> <scene folder> [--sun 1] [--sky 1] [--lamps 0] [--lamp-colour 1,0.5,0.17]
+#   python src/light/combine.py <raw folder> <out folder> <scene folder> [--sun 1] [--sky 1] [--lamps 0] [--lamp-colour 1,0.5,0.17] [--flat]
+#
+# --flat is for a bake made with --flat: colour only.
 #
 # colour:    irradiance along the surface normal.
 # direction: how that irradiance grows as the normal turns, in world axes (three's), so a shader can say
@@ -62,8 +64,14 @@ def smooth_points(values, n, times):
 for name in ('broad', 'fine'):
     shape = (size, size, 3) if name == 'broad' else (-1, 3)
     read = lambda light, mode: np.fromfile(f'{raw}/{name}-{light}-{mode}.f16', np.float16).reshape(shape).astype(np.float32)
-    E = [read('sun', m) * opt('sun', 1) + read('sky', m) * opt('sky', 1) + (read('lamps', m) * lamps * tint if lamps else 0) for m in range(4)]
+    flat = '--flat' in sys.argv
+    E = [read('sun', m) * opt('sun', 1) + read('sky', m) * opt('sky', 1) + (read('lamps', m) * lamps * tint if lamps else 0) for m in range(1 if flat else 4)]
     n = normals(name, shape)
+    if flat:
+        if name == 'fine': E[0] = smooth_points(E[0], n, 2)
+        np.concatenate([E[0], np.ones(E[0].shape[:-1] + (1,), np.float32)], -1).astype(np.float16).tofile(f'{out}/{name}-colour.f16')
+        print(name, 'mean irradiance', E[0].reshape(-1, 3).mean(0))
+        continue
     # The same tangents as bake.py, in Blender's axes.
     axis = np.where(np.abs(n[..., 2:3]) > 0.7, np.array([1, 0, 0], np.float32), np.array([0, 0, 1], np.float32))
     t = np.cross(axis, n); t /= np.maximum(np.linalg.norm(t, axis=-1, keepdims=True), 1e-6)

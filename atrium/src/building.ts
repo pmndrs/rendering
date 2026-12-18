@@ -1,49 +1,67 @@
 /**
- * The building with its baked afternoon, as demo/src/light-test shows it, plus what the entrance needs:
- * the model's own front door cut into two leaves that swing, a ground to stand on outside, and daylight on the
- * outside surfaces, which the test bake never looked at.
+ * The lit building, as sponza/src/light/lit.ts packs it: one glTF whose surfaces carry the baked afternoon, in a
+ * lightmap for broad stone and per vertex for carving and cloth. Added here: the sun and its shadow, reflections
+ * captured from a few places once everything has loaded, the model's own front door cut into two leaves that swing,
+ * and paving outside to stand on.
  */
 import { Sky } from '@pmndrs/sky'
 import {
-  Box3, BufferAttribute, BufferGeometry, DoubleSide, Group, IrradianceNode, LinearFilter, LinearMipmapLinearFilter, LoadingManager, Mesh, MeshStandardNodeMaterial,
-  type Object3D, type PerspectiveCamera, PlaneGeometry, RepeatWrapping, type Scene, Texture, Vector3, type WebGPURenderer,
+  Box3, BufferAttribute, BufferGeometry, CubeCamera, CubeRenderTarget, DoubleSide, Group, HalfFloatType, LightingNode, LinearFilter, LinearMipmapLinearFilter, LoadingManager, Mesh,
+  MeshStandardNodeMaterial, PMREMGenerator, type Object3D, type PerspectiveCamera, PlaneGeometry, RepeatWrapping, type Scene, Texture, Vector3, type WebGPURenderer,
 } from 'three/webgpu'
-import { attribute, exp2, frontFacing, normalWorldGeometry, positionWorld, select, smoothstep, texture, uniform, uv } from 'three/tsl'
+import { attribute, cameraWorldMatrix, exp2, float, frontFacing, normalView, pmremTexture, positionViewDirection, positionWorld, roughness, select, smoothstep, texture, uniform, uv, vec3 } from 'three/tsl'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
 type Any = any
-declare const __LIGHT_DATA__: string
-const DATA = '/@fs/' + __LIGHT_DATA__
-const FOLDER = 'packed-lamps'
+/** `pnpm building` copies the lit building here from sponza/dist/lit. */
+const DATA = `${import.meta.env.BASE_URL}lit`
 const BUILDING = new Box3(new Vector3(-17, -1.5, -11), new Vector3(24, 19.5, 11))
 /** The front door: where its plane is, where the two leaves meet, and where they hang. */
 const DOOR_X = 19.5
 export const DOOR = { x: 19.5, meet: 0.03, hinges: [-1.22, 1.28], top: 3.75, ground: -0.87 }
-/** Sky light on a surface outdoors, in the bake's units. The full bake will measure it; this is by eye. */
-const OUTDOORS = uniform(new Vector3(6.5, 7.6, 9.5))
-const EDGE = uniform(DOOR_X + 0.04)
+/** Light on the paving outside, which is ours and in no bake: sky and what the street throws back, by eye. */
+const OUTDOORS = uniform(new Vector3(7.8, 9.1, 11.4))
+/**
+ * Where reflections are captured from, and the room each stands for: a reflection is looked up as if it came from
+ * the walls of that box, so it stays put as the visitor walks. The court's box has no lid.
+ */
+const PROBES = [
+  { name: 'court', at: [0, 1.6, 0], min: [-11.1, 0, -3.2], max: [14.4, 30, 3.2] },
+  { name: 'north arcade', at: [0, 1.6, -4.6], min: [-11.1, 0, -6.1], max: [14.4, 4.8, -3.2] },
+  { name: 'south arcade', at: [0, 1.6, 4.6], min: [-11.3, 0, 3.2], max: [14.4, 4.75, 6.1] },
+  { name: 'passage', at: [16, 0.95, -1.2], min: [12.5, -0.65, -3.9], max: [19.55, 5, 1.45] },
+]
+/** Baked light this dim or dimmer is a crevice, and a crevice reflects no open court. */
+const OPEN = 2.5
+
+/** Baked light and captured reflections together: what three would take from a lightmap and an environment. */
+class Baked extends LightingNode {
+  constructor(readonly light: Any, readonly mirror: Any) { super() }
+  setup(builder: Any) {
+    builder.context.irradiance.addAssign(this.light)
+    builder.context.radiance.addAssign(this.mirror)
+    return null
+  }
+}
 
 export type Progress = (done: number, total: number) => void
 
 export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, progress: Progress) {
-  let done = 0, total = 6
+  let done = 0, total = 5
   const tick = () => progress(++done, total)
   const get = async (name: string) => {
-    const response = await fetch(`${DATA}/${FOLDER}/${name}`)
+    const response = await fetch(`${DATA}/${name}`)
     if (!response.ok) throw new Error(`${name}: ${response.status}`)
-    const data = await response.arrayBuffer()
-    tick()
-    return data
+    return response
   }
   const manager = new LoadingManager()
   // The model's own files report themselves; ours are counted by hand above.
-  manager.onProgress = (_url, loaded, all) => progress(done + loaded, (total = 6 + all))
-  const [gltf, info, colourBytes, fine, back] = await Promise.all([
-    new GLTFLoader(manager).loadAsync(`${DATA}/scene/scene.gltf`),
-    fetch(`${DATA}/${FOLDER}/light.json`).then((r) => r.json()),
-    get('broad-colour.avif'),
-    get('fine-colour.u8').then((b) => new Uint8Array(b)),
-    get('back-colour.u8').then((b) => new Uint8Array(b)),
+  manager.onProgress = (_url, loaded, all) => progress(done + loaded, (total = 5 + all))
+  const [gltf, info, colourBytes] = await Promise.all([
+    new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).loadAsync(`${DATA}/sponza-lit.gltf`),
+    get('light.json').then((r) => r.json()),
+    get('light.avif').then((r) => r.arrayBuffer()).then((b) => (tick(), b)),
   ])
   const image = await createImageBitmap(new Blob([colourBytes], { type: 'image/avif' }), { colorSpaceConversion: 'none' })
   const colourMap = new Texture(image as Any)
@@ -68,11 +86,29 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
 
   /** Undo sponza/src/light/pack.ts. */
   const unpack = (v: Any) => exp2(v.mul(Math.log2(1 + info.range * info.stretch))).sub(1).div(info.stretch)
-  /** 0 indoors, 1 past the door's plane. At the door itself only what faces the street counts, or its inside would glow. */
-  const x = (positionWorld as Any).x
-  const outdoors = smoothstep(EDGE.add(0.12), EDGE.add(0.16), x).max(smoothstep(EDGE, EDGE.add(0.06), x).mul((normalWorldGeometry as Any).x.clamp(0, 1)))
-  const uDoorLight = uniform(0)
-  let start = 0
+
+  // Reflections. Each probe is a small cube picture of the lit building, blurred by roughness when it is read.
+  const uMirror = uniform(0)
+  const targets = PROBES.map(() => new CubeRenderTarget(256, { type: HalfFloatType }))
+  // Blurred copies, one level per roughness. Made empty now and filled after the captures, so that no shader has to
+  // make its own in the middle of a frame.
+  const blur = new PMREMGenerator(renderer as Any)
+  const blurred = targets.map((target) => blur.fromCubemap(target.texture as Any))
+  const at = positionWorld as Any
+  // The way a mirror would throw the eye's ray, leaning to the surface's own direction as it gets rougher.
+  const rough = (roughness as Any).mul(roughness).mul(roughness).mul(roughness)
+  const thrown = rough.mix((positionViewDirection as Any).negate().reflect(normalView), normalView).normalize().transformDirection(cameraWorldMatrix)
+  const safe = thrown.abs().max(1e-4).mul(thrown.sign().add(0.5).sign())
+  const mirrors = PROBES.map((probe, i) => {
+    const far = vec3(...probe.max).sub(at).div(safe).max(vec3(...probe.min).sub(at).div(safe))
+    const reach = far.x.min(far.y).min(far.z).max(0.05)
+    return (pmremTexture as Any)(blurred[i].texture, at.add(safe.mul(reach)).sub(vec3(...probe.at)), roughness)
+  })
+  const passage = smoothstep(12.6, 13.4, at.x).mul(smoothstep(-4.2, -3.8, at.z)).mul(float(1).sub(smoothstep(1.4, 1.8, at.z)))
+  const rest = float(1).sub(passage)
+  const north = rest.mul(float(1).sub(smoothstep(-3.6, -2.8, at.z))), south = rest.mul(smoothstep(2.8, 3.6, at.z))
+  const mirror = mirrors[0].mul(rest.sub(north).sub(south)).add(mirrors[1].mul(north)).add(mirrors[2].mul(south)).add(mirrors[3].mul(passage)).mul(uMirror)
+
   const materials = new Map<string, MeshStandardNodeMaterial>()
   const prepare = (object: Object3D) => {
     const mesh = object as Mesh
@@ -84,48 +120,40 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
     if (from.name === 'dirt_decal') material.metalness = 0
     for (const m of [material.map, material.normalMap, material.roughnessMap]) if (m) m.anisotropy = 8
     mesh.castShadow = !material.transparent
+    // Both faces throw the sun's shadow. With back faces alone, thin lines of sun get in where two walls meet.
+    material.shadowSide = DoubleSide
     mesh.receiveShadow = true
     const glow = from.name === 'light_bulb' ? 6 : from.name.startsWith('lamp_glass') ? 0.5 : 0
     const most = Math.max(...info.lamps)
     if (glow) material.emissive.setRGB(...(info.lamps.map((x: number) => (x / most) * glow) as [number, number, number]))
-    let colour: Any
-    if (mesh.geometry.attributes.uv1) colour = (texture(colourMap, uv(1)) as Any).rgb
-    else {
-      const n = mesh.geometry.attributes.position.count
-      mesh.geometry.setAttribute('bakedColour', new BufferAttribute(fine.slice(start * 4, (start + n) * 4), 4, true))
-      mesh.geometry.setAttribute('bakedBack', new BufferAttribute(back.slice(start * 4, (start + n) * 4), 4, true))
-      start += n
-      colour = (attribute('bakedColour', 'vec4') as Any).rgb
-      // Cloth seen from behind has that side's own light.
-      if (material.side === DoubleSide) colour = select(frontFacing, colour, (attribute('bakedBack', 'vec4') as Any).rgb)
-    }
+    // glTF's _LIGHT and _LIGHT_BACK, as three names them.
+    const kind = mesh.geometry.attributes.uv1 ? 'map' : mesh.geometry.attributes._light_back ? 'cloth' : 'points'
+    let colour: Any = kind === 'map' ? (texture(colourMap, uv(1)) as Any).rgb : (attribute('_light', 'vec4') as Any).rgb
+    // Cloth seen from behind has that side's own light.
+    if (kind === 'cloth') colour = select(frontFacing, colour, (attribute('_light_back', 'vec4') as Any).rgb)
     colour = unpack(colour)
-    // The door's leaves carry their own daylight term, because they move: see `leaves` below.
-    // The door's timber moves, so its daylight is a dial; everything else gets daylight by where it stands.
-    const kind = from.name.startsWith('wood_door') ? 'door' : 'place'
-    const day = kind === 'door' ? OUTDOORS.mul(uDoorLight) : OUTDOORS.mul(outdoors)
-    ;(material as Any).setupLightMap = () => new IrradianceNode((colour as Any).add(day))
+    const open = colour.dot(vec3(0.2126, 0.7152, 0.0722)).div(OPEN).clamp(0, 1)
+    ;(material as Any).setupLightMap = () => new Baked(colour, mirror.mul(open))
     // three shares one compiled shader between materials whose own properties read alike, and it cannot see inside
-    // setupLightMap. Without this the door's shader, daylight dial and all, is handed to other stonework.
+    // setupLightMap. Without this, stone that reads a lightmap is handed the shader of cloth, or the other way round.
     ;(material as Any).lightKind = kind
     mesh.material = material
     materials.set(from.name, material)
   }
   gltf.scene.traverse(prepare)
   scene.add(gltf.scene)
+  // The building's positions are whole numbers that its node scales back to metres.
+  gltf.scene.updateMatrixWorld(true)
   tick()
 
   // The front door. Its timber is a mesh of its own; its planks and ironwork are parts of bigger ones.
   const near = (t: Vector3[]) => (t.every((p) => p.x > 19.3 && Math.abs(p.z - DOOR.meet) < 1.34 && p.y < DOOR.top) ? ((t[0].z + t[1].z + t[2].z) / 3 < DOOR.meet ? 0 : 1) : undefined)
-  // The model closes the doorway from the street with a hidden sheet, to keep light out. It would keep the sun off the door too.
-  const sheet = (t: Vector3[]) => (t.every((p) => p.x > 19.95 && p.x < 20.05 && Math.abs(p.z) < 1.6 && p.y < 4.3) && normalX(t) < 0 ? 2 : undefined)
   const leaves = [new Group(), new Group()]
   leaves.forEach((leaf, i) => { leaf.position.set(DOOR.x, 0, DOOR.hinges[i]); scene.add(leaf) })
   const meshes: Mesh[] = []
   gltf.scene.traverse((o: Object3D) => { if ((o as Mesh).isMesh) meshes.push(o as Mesh) })
   for (const mesh of meshes) {
     const name = (mesh.material as Any).name as string
-    if (name.startsWith('brickwall_01')) cut(mesh, sheet)
     if (!/^(wood_door_01|wood_01|metal_door)(__unseen)?$/.test(name)) continue
     const parts = cut(mesh, near)
     if (!parts) continue
@@ -147,7 +175,7 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
     copy.wrapS = copy.wrapT = RepeatWrapping
     copy.repeat.set(10, 16)
   }
-  ;(paving as Any).setupLightMap = () => new IrradianceNode(OUTDOORS.mul(1.2))
+  ;(paving as Any).setupLightMap = () => new Baked(OUTDOORS, vec3(0))
   ;(paving as Any).lightKind = 'paving'
   const ground = new Mesh(new PlaneGeometry(20, 32).rotateX(-Math.PI / 2), paving)
   ground.position.set(DOOR.x + 0.5 + 10, DOOR.ground, -1)
@@ -155,9 +183,22 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
   scene.add(ground)
 
   sun.light.shadow.needsUpdate = true
+  // The captures, with the door shut and no reflections yet in what they see.
+  const eye = new CubeCamera(0.05, 200, targets[0] as Any)
+  scene.add(eye)
+  PROBES.forEach((probe, i) => {
+    eye.renderTarget = targets[i] as Any
+    eye.position.set(...(probe.at as [number, number, number]))
+    eye.update(renderer as Any, scene)
+    blur.fromCubemap(targets[i].texture as Any, blurred[i])
+  })
+  scene.remove(eye)
+  uMirror.value = 1
+  tick()
+
   let angle = 0
   return {
-    sky, sun,
+    sky, sun, mirror: uMirror,
     /** 0 is shut, 1 is open. The shadow follows, so the sun comes in with the visitor. */
     setDoor(open: number) {
       const next = open * 1.5
@@ -168,12 +209,9 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
       sun.light.shadow.needsUpdate = true
       return true
     },
-    /** How much daylight is on the door: 1 seen from the street, 0 once it has shut behind the visitor. */
-    doorLight: uDoorLight, OUTDOORS, EDGE,
+    OUTDOORS,
   }
 }
-
-const normalX = ([a, b, c]: Vector3[]) => (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y)
 
 /** Take triangles out of a mesh: `take` answers 0 or 1 for a leaf of the door, 2 to throw one away, nothing to leave it. Returns the leaves' geometry. */
 function cut(mesh: Mesh, take: (corners: Vector3[]) => number | undefined): (BufferGeometry | null)[] | null {
@@ -196,7 +234,9 @@ function cut(mesh: Mesh, take: (corners: Vector3[]) => number | undefined): (Buf
     for (const id of ids) if (!remap.has(id)) remap.set(id, remap.size)
     const out = new BufferGeometry()
     for (const [name, a] of Object.entries(g.attributes) as [string, BufferAttribute][]) {
-      const copy = new BufferAttribute(new (a.array.constructor as Any)(remap.size * a.itemSize), a.itemSize, a.normalized)
+      // Positions and normals become plain numbers, so that they can be moved to where the leaf hangs.
+      const plain = name === 'position' || name === 'normal'
+      const copy = new BufferAttribute(new (plain ? Float32Array : (a.array.constructor as Any))(remap.size * a.itemSize), a.itemSize, plain ? false : a.normalized)
       for (const [id, to] of remap) for (let k = 0; k < a.itemSize; k++) copy.setComponent(to, k, a.getComponent(id, k))
       out.setAttribute(name, copy)
     }

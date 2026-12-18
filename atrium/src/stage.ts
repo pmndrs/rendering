@@ -48,7 +48,6 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
   // Only what the entrance needs comes before the door; the rest streams in behind it.
   void sound.fetch('door-latch', 'door-creak', 'door-thud', 'step-walk', 'court-air', 'square-day')
   const building = await loadBuilding(renderer, scene, camera, events.progress)
-  building.doorLight.value = 1
   const walker = await createWalker({
     step: (foot, brisk) => sound.step(foot, brisk, walker.covered),
     pivot: () => sound.play('shoe-pivot', { gain: 0.35, send: -12 }),
@@ -96,8 +95,6 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     // The eye opens as it comes in from the street.
     const inside = smooth((DOOR.x + 1.2 - camera.position.x) / 3.4)
     renderer.toneMappingExposure = EXPOSURE.street + (EXPOSURE.court - EXPOSURE.street) * inside
-    // Daylight leaves the door's timber as it swings in, and stays off once the visitor is inside.
-    building.doorLight.value = phase === 'inside' ? 0 : Math.min(building.doorLight.value, 1 - smooth(door * 1.4))
     building.sky.update(camera)
     renderer.render(scene, camera)
     const forward = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion)
@@ -236,6 +233,17 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
   addEventListener('blur', () => walker.keys.clear())
   canvas.addEventListener('click', () => phase === 'entering' && clock - entered > 0.25 && skip())
 
+  // A stop the visitor asked to be taken to: walk there, then turn to face it.
+  let bound: { x: number; z: number; yaw: number; pitch: number; since: number } | undefined
+  const face = (yaw: number, pitch: number) => {
+    // The short way round.
+    const turn = ((((yaw - walker.yaw) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI
+    walker.turn(turn, pitch - walker.pitch)
+  }
+  const own = () => { bound = undefined }
+  canvas.addEventListener('pointerdown', own)
+  addEventListener('keydown', (event) => { if (/^(Key[WASDQE]|Arrow)/.test(event.code)) own() })
+
   let before = performance.now(), reported = 0
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.05, (now - before) / 1000)
@@ -259,6 +267,7 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
       dirty = Math.max(dirty, 0.3)
     }
     if (phase === 'inside') {
+      if (bound && (Math.hypot(bound.x - walker.at.x, bound.z - walker.at.z) < 0.3 || clock - bound.since > 14)) { face(bound.yaw, bound.pitch); bound = undefined }
       walker.update(dt, reduced.matches)
       if (walker.travelled - reported > 0.5) { reported = walker.travelled; events.walked(reported) }
       // The square fades with distance from the door by itself; the fountain grows towards the far end.
@@ -275,6 +284,13 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     /** For tests: stand somewhere and look a way. */
     stand(x: number, z: number, yaw: number, pitch = 0) { walker.at.x = x; walker.at.z = z; walker.stop(); walker.turn(yaw - walker.yaw, pitch - walker.pitch); walker.update(1, true); dirty = 3 },
     kick() { dirty = 3 },
+    /** Take the visitor to a place and turn them to face it. With reduced motion they are simply there. */
+    visit(place: { x: number; z: number; yaw: number; pitch: number }) {
+      if (phase !== 'inside') return
+      if (reduced.matches) { walker.at.x = place.x; walker.at.z = place.z; walker.stop(); face(place.yaw, place.pitch) }
+      else { walker.walkTo(place.x, place.z); bound = { ...place, since: clock } }
+      dirty = 3
+    },
   }
 }
 

@@ -5,7 +5,7 @@
 // Lightmaps become AVIF. Light spans a far wider range than eight bits hold evenly, so colour goes through a
 // logarithm first; the page undoes it. Direction changes slowly and gets half the resolution. Light kept per vertex is
 // quantised the same way and packed with meshopt.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { MeshoptEncoder } from 'meshoptimizer'
 import sharp from 'sharp'
@@ -50,7 +50,10 @@ function shrink(map: Float32Array, to: number) {
 const report: Record<string, number> = {}
 await MeshoptEncoder.ready
 const sizes = { colour: Math.round(size * scale), direction: Math.round((size * scale) / 2) }
+// A flat bake has no direction.
+const direction = existsSync(join(from, 'broad-direction.f16'))
 for (const [label, encode] of [['colour', colour], ['direction', lean]] as const) {
+  if (label === 'direction' && !direction) continue
   const to = sizes[label]
   const map = shrink(half(`broad-${label}.f16`), to)
   const rgb = Buffer.alloc(to * to * 3)

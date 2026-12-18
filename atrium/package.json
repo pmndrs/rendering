@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "building": "node ../sponza/src/light/lit.ts --out ../atrium/public/lit",
     "dev": "vite --port 5370 --strictPort",
     "build": "vite build",
     "typecheck": "tsc --noEmit"

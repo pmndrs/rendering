@@ -1,6 +1,8 @@
 # Step 3 of the lit building: bakes the bounced sun and the skylight with Blender's Cycles.
 #
-#   blender -b --factory-startup -P src/light/bake.py -- <scene folder> <sky folder> <out folder> [--samples 256] [--size-scale 1]
+#   blender -b --factory-startup -P src/light/bake.py -- <scene folder> <sky folder> <out folder> [--samples 256] [--size-scale 1] [--flat]
+#
+# --flat measures along the surface normal only: a third of the time, and no light direction for combine.py to work out.
 #
 # Light is measured four ways at every point: along the surface normal and along three directions leaning away from it.
 # From those we keep the irradiance along the normal, and how fast it changes as the normal turns, so that a normal
@@ -157,6 +159,16 @@ for mesh, called, turned in [(m, m['name'], False) for m in gltf['meshes']] + [(
     o.hide_render = turned
     o['count'] = len(P)
 
+# The street. The model stops at its front wall, but the afternoon sun lands on the paving there and bounces up onto
+# the door and the doorway. Never measured itself: the walk lays its own paving at the same height.
+street = bpy.data.meshes.new('street')
+street.from_pydata([(19.5, -40, -0.87), (60, -40, -0.87), (60, 40, -0.87), (19.5, 40, -0.87)], [], [(0, 1, 2, 3)])
+stone = bpy.data.materials.new('street'); stone.use_nodes = True
+stone.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.35, 0.33, 0.3, 1)
+stone.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1
+street.materials.append(stone)
+scene.collection.objects.link(bpy.data.objects.new('street', street))
+
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 1; sun.color = (1, 1, 1); sun.angle = math.radians(0.53)
 sun_object = bpy.data.objects.new('sun', sun); scene.collection.objects.link(sun_object)
 from mathutils import Vector
@@ -242,7 +254,7 @@ for name in opt('only', 'broad,fine,back').split(','):
     if name != 'back' and not os.path.exists(os.path.join(out, f'{name}-normal.f16')): normals(name)
     for light in opt('layers', 'sun,sky,lamps').split(','):
         # The backs get no direction: one pass along the normal.
-        for mode in range(1 if name == 'back' else 4):
+        for mode in range(1 if name == 'back' or '--flat' in argv else 4):
             # A stopped bake carries on where it was. Delete a pass's file to bake it again.
             if os.path.exists(os.path.join(out, f'{name}-{light}-{mode}.f16')): continue
             at = time.time()

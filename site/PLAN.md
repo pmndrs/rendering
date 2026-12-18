@@ -240,7 +240,7 @@ Each step ends in something you can judge.
 
 1. **Light test. Done: baked wins.** The whole building, baked in Blender for afternoon, beside the current live-lit demo. *Decides:* does baked look good enough, at what size, and does it need light direction?
 2. **Content and the Sponza library page.** Useful on its own, and everything else reads from it. Can run beside step 1.
-3. **The full afternoon bake.** New unwrap, merged meshes, smaller textures. *Done when* the targets are met on a laptop with integrated graphics and on the iPhone.
+3. **The full afternoon bake. Baked and packed; size and phone targets still open** (see the end of this page). New unwrap, merged meshes, smaller textures. *Done when* the targets are met on a laptop with integrated graphics and on the iPhone.
 4. **The empty walk.** The 3D door and facade, Klipp camera, walking, footsteps and the sound of the place. *Done when* it is pleasant with nothing to click.
 5. **The pedestal and three arches.** The dollhouse with "Get Sponza", the palace, how we made ours, and which one to use.
 6. **Launch.** Link previews, keyboard, reduced motion, DNS, and the lit afternoon building on npm.
@@ -269,7 +269,7 @@ Letters to Marko Dabrovic and Frank Meinl are drafted in [LETTERS.md](LETTERS.md
 
 ## The empty walk: where it stands (2026-12-18)
 
-`atrium/` is the walk's own app (`pnpm --filter @pmndrs/sponza-atrium dev`, port 5370). It runs on the test bake in `sponza/dist/light`, so it works on a machine that has run the bake and nowhere else yet.
+`atrium/` is the walk's own app (`pnpm --filter @pmndrs/sponza-atrium dev`, port 5370). It first ran on the test bake; it now loads the packed building described in the next section.
 
 **Works:** the page reaches "Open the door" with real counts on the plate; one click opens the model's own front door, walks you through and shuts it behind you; walking with keys or a click on the floor, looking by dragging, sliding along walls and round columns, the entrance passage's steps; footsteps tied to the stride, a shoe scuff on a quick turn, the court's air, the square behind the door (muffled once it shuts), the fountain at the lion, birds, a far bell and the music; mute; an always-on "Get the model" panel fed from `content/stops.ts`.
 
@@ -282,3 +282,29 @@ Letters to Marko Dabrovic and Frank Meinl are drafted in [LETTERS.md](LETTERS.md
 - **Where you can walk** is `atrium/public/walkable.png`, worked out from the geometry by `atrium/tools/walkable.py`: 296 m² at 5 cm, with the floor's height in the same picture. Curtains do not block.
 
 **Not done:** the fountain has no water to look at; phones are checked for layout only, not on a real phone; nobody has listened to the mix; the plate counts files, not megabytes; the door page's still picture for visitors without JavaScript; resting when nothing moves is in, but not measured.
+
+## The full afternoon bake: where it stands (2026-12-18)
+
+**Done:**
+
+- **The bake sees the street and the passage.** Eye positions now follow the floor through the entrance passage and stand on the street. The hidden sheet in the doorway is taken out before baking, and a street of pale stone outside throws the sun back onto the door. The walk's by-eye daylight on the door and doorway is gone; only our own paving still has a fixed value.
+- **384 samples** for stone, 192 for carving and cloth, where the test had 128 and 64.
+- **Colour only.** Light direction is not baked (`--flat`): the walk never used it, and it triples the baking time. On this laptop, with the GPU at 98 °C, the nine passes took about 25 minutes.
+- **One folder to load**, from `sponza/src/light/lit.ts`: `sponza-lit.gltf` with meshopt compression, its textures, `light.avif` and `light.json`. Carving and cloth carry their light as vertex attributes (`_LIGHT`, `_LIGHT_BACK`), so nothing depends on vertex order any more. `pnpm --filter @pmndrs/sponza-atrium building` copies it into `atrium/public/lit` (not in git), and a build of the walk then holds everything it needs.
+- **Reflections** are captured in the page, not downloaded: four small cube pictures (court, both arcades, passage) taken once the building has loaded, each read as if it came from the walls of its room. They will be taken again when evening comes. On rough stone they add almost nothing, as they should; they show on the gold thread, the lamps and the ironwork.
+- **Thin lines of sun at wall joints** are gone: both faces of every surface now throw the sun's shadow.
+
+**Measured:**
+
+| | Size |
+|---|---|
+| Model (0.7 mm grid, one mesh) | 15.1 MB |
+| Textures | 8.2 MB |
+| Light | 0.5 MB |
+| **Total** | **23.9 MB**, against a target of 20 |
+
+The model is three times Ultra-light's, because merging by material for the bake undoes its instancing. Cheapest cuts: the roof tiles (198,329 triangles nobody sees, kept only for their shadow) and the curtains.
+
+**Not done:** smaller or GPU-compressed textures; any phone test; frame rate with reflections on (the GPU was busy baking); the passage is very dark with the door shut and may want a lamp; the built site still has to get the building from somewhere other than this laptop (the npm package is the plan); light direction for cloth, if the weave is missed.
+
+**Also in:** panels for all five stops with Back, Next, a list of stops and an address each (`#palace` and so on); choosing one walks the visitor to its spot. The tapestries and the pedestal themselves are not modelled yet.

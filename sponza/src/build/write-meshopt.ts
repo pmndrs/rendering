@@ -47,8 +47,11 @@ function worldScale(node: Node): number {
   return Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10]))
 }
 
-/** Quantizes every mesh of the document in place. */
-export function quantizeDocument(document: Document): MeshoptStats {
+/**
+ * Quantizes every mesh of the document in place. `tolerance` is how far, in metres, a position may move; past it a
+ * mesh keeps floats. Meshes on different grids can part by twice that, so only a single-mesh document should raise it.
+ */
+export function quantizeDocument(document: Document, tolerance: number = QUANTIZATION.positionTolerance): MeshoptStats {
   const stats: MeshoptStats = { positionsQuantized: 0, positionsFloat: [], worstPositionBound: 0, texcoord: {}, bits: QUANTIZATION }
   const root = document.getRoot()
   for (const mesh of root.listMeshes()) {
@@ -60,7 +63,7 @@ export function quantizeDocument(document: Document): MeshoptStats {
     const positions = primitives.map((p) => p.getAttribute('POSITION')!.getArray() as Float32Array)
     const q = positionQuantization(positions)
     const boundWorld = q.boundMesh * Math.max(1, ...nodes.map(worldScale))
-    if (boundWorld <= QUANTIZATION.positionTolerance) {
+    if (boundWorld <= tolerance) {
       stats.positionsQuantized++
       stats.worstPositionBound = Math.max(stats.worstPositionBound, boundWorld)
       primitives.forEach((p, i) => p.getAttribute('POSITION')!.setArray(quantizePositions(positions[i], q)).setNormalized(true))

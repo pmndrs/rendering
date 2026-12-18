@@ -27,7 +27,7 @@
   const stop = () => { playing.forEach((source) => source.stop()); playing = []; clearInterval(stop.timer) }
   const play = async (file, loop = false) => {
     await context.resume()
-    const source = new AudioBufferSource(context, { buffer: await load(file), loop })
+    const source = new AudioBufferSourceNode(context, { buffer: await load(file), loop })
     source.connect(context.destination); source.start(); playing.push(source)
   }
   const list = document.getElementById('list')

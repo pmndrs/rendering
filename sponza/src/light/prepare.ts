@@ -100,6 +100,23 @@ async function main() {
     }
   }
 
+  // The model shuts its front doorway from the street with a hidden sheet of wall, facing inwards, a little outside
+  // the door. It keeps the sun and the sky off the door, and nobody ever sees it. Out it goes.
+  for (const part of parts.values()) {
+    if (part.name !== 'brickwall_01') continue
+    const p = part.position, before = part.index.length
+    const corner = (v: number) => [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]]
+    const kept: number[] = []
+    for (let i = 0; i < part.index.length; i += 3) {
+      const [a, b, c] = [corner(part.index[i]), corner(part.index[i + 1]), corner(part.index[i + 2])]
+      const inwards = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]) < 0
+      const sheet = inwards && [a, b, c].every((q) => q[0] > 19.95 && q[0] < 20.05 && Math.abs(q[2]) < 1.6 && q[1] < 4.3)
+      if (!sheet) kept.push(part.index[i], part.index[i + 1], part.index[i + 2])
+    }
+    part.index = kept
+    console.log(`took ${(before - kept.length) / 3} triangles of the hidden sheet out of the front doorway`)
+  }
+
   const visible = args.includes('--visible') ? (JSON.parse(readFileSync(resolve(PACKAGE_ROOT, option('visible', '')), 'utf8')) as Record<string, number[]>) : null
   const unwrapping = !args.includes('--no-unwrap')
   if (visible) {

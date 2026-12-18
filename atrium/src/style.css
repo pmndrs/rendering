@@ -27,6 +27,8 @@ button.plate:hover { filter: brightness(1.07); }
 .bar { position: fixed; display: flex; gap: 0.5rem; padding: max(0.8rem, env(safe-area-inset-top)) max(0.8rem, env(safe-area-inset-right)) 0 0; top: 0; right: 0; }
 .foot { position: fixed; left: 0; right: 0; bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 0.6rem; pointer-events: none; }
 .foot > * { pointer-events: auto; }
+/* Beside the panel, not under it. */
+@media (min-width: 768px) { .foot.aside { right: min(440px, 100vw); } }
 .chip { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.6rem; padding: 0 1rem; border: 1px solid var(--edge); border-radius: 999px; background: rgb(20 17 13 / 0.62); backdrop-filter: blur(8px); text-decoration: none; font-size: 0.92rem; }
 .chip:hover { border-color: var(--brass); }
 .chip.main { background: var(--brass); color: #20170a; border-color: transparent; font-weight: 600; }
@@ -43,12 +45,23 @@ button.plate:hover { filter: brightness(1.07); }
 .panel figcaption { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--dim); margin-bottom: 0.3rem; }
 .panel figcaption button { border: 1px solid var(--edge); border-radius: 6px; background: none; padding: 0.15rem 0.55rem; font-size: 0.8rem; }
 .panel pre { margin: 0; padding: 0.75rem 0.85rem; border-radius: 8px; background: #0d0b08; border: 1px solid var(--edge); overflow-x: auto; font: 0.8rem/1.5 ui-monospace, Consolas, monospace; }
-.panel table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 1rem 0; }
+.panel .wide { overflow-x: auto; margin: 1rem 0; }
+.panel table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.panel th { font-weight: 600; color: var(--dim); vertical-align: bottom; }
+.panel td { vertical-align: top; }
 .panel th, .panel td { text-align: left; padding: 0.4rem 0.5rem 0.4rem 0; border-bottom: 1px solid var(--edge); }
 .panel dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; font-size: 0.88rem; margin: 1rem 0; }
 .panel dt { color: var(--dim); }
 .panel dd { margin: 0; }
 .panel blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 2px solid var(--brass); font-family: Marcellus, Georgia, serif; font-size: 1.1rem; }
+.panel .count { margin: 0 2.5rem 0.2rem 0; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brass); }
+.panel .turn { display: flex; justify-content: space-between; gap: 0.6rem; margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--edge); }
+.stops { position: relative; }
+.stops ol { position: absolute; bottom: calc(100% + 0.5rem); left: 50%; translate: -50% 0; width: min(19rem, calc(100vw - 2rem)); margin: 0; padding: 0.4rem; list-style: none; border: 1px solid var(--edge); border-radius: 12px; background: rgb(24 20 15 / 0.96); backdrop-filter: blur(14px); }
+.stops ol button { display: block; width: 100%; padding: 0.5rem 0.7rem; border: 0; border-radius: 8px; background: none; text-align: left; }
+.stops ol button:hover, .stops ol button[aria-current] { background: rgb(243 234 217 / 0.1); }
+.stops ol strong { display: block; font-weight: 600; }
+.stops ol span { display: block; font-size: 0.82rem; color: var(--dim); }
 .panel ul { padding-left: 1.1rem; color: var(--dim); font-size: 0.88rem; }
 @media (max-width: 767px) {
   .panel { top: auto; width: 100vw; max-height: 78vh; border-left: 0; border-top: 1px solid var(--edge); border-radius: 16px 16px 0 0; translate: 0 100%; }

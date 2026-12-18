@@ -3,13 +3,15 @@ import '@fontsource/marcellus'
 import './style.css'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { stops, type Block } from '@content/stops'
+import { stops, type Block, type StopId } from '@content/stops'
+import { PLACES } from './places'
 import { Sound } from './sound'
 import { createStage, type Phase, type Stage } from './stage'
 
 /** Until the library has its own address, reading means the model's page in the repository. */
 const READ = 'https://github.com/pmndrs/rendering/tree/main/sponza#readme'
-const get = stops.find((stop) => stop.id === 'get')!
+/** The stop an address names, as in sponza.dev/#palace. */
+const named = () => stops.find((stop) => stop.id === location.hash.slice(1))?.id ?? null
 const sound = new Sound()
 const touch = matchMedia('(pointer: coarse)').matches
 
@@ -30,11 +32,11 @@ function Blocks({ blocks }: { blocks: Block[] }) {
     if (block.kind === 'facts') return <dl key={i}>{block.facts.map((fact) => [<dt key={fact.label}>{fact.label}</dt>, <dd key={fact.label + 1}>{fact.value}</dd>])}</dl>
     if (block.kind === 'table')
       return (
-        <table key={i}>
+        <div key={i} className="wide"><table>
           {block.caption && <caption>{block.caption}</caption>}
           <thead><tr>{block.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
           <tbody>{block.rows.map((row, r) => <tr key={r}>{row.map((value, c) => <td key={c}>{value}</td>)}</tr>)}</tbody>
-        </table>
+        </table></div>
       )
     if (block.kind === 'quote') return <blockquote key={i}>{block.original && <p lang="la">{block.original}</p>}<p>{block.text}</p><footer>{block.note}</footer></blockquote>
     const list = block.kind === 'links' ? block.links : block.sources
@@ -51,7 +53,10 @@ function App() {
   const [problem, setProblem] = useState('')
   const [progress, setProgress] = useState<[number, number]>([0, 0])
   const [muted, setMuted] = useState(sound.muted)
-  const [panel, setPanel] = useState(false)
+  // 'get' may open before the door does: nobody should have to walk in to find the install line.
+  const [at, setAt] = useState<StopId | null>(() => (named() === 'get' ? 'get' : null))
+  const [menu, setMenu] = useState(false)
+  const panel = at !== null
   const [walked, setWalked] = useState(0)
   const [waited, setWaited] = useState(false)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -85,15 +90,33 @@ function App() {
   }, [phase])
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && panel) close()
+      if (event.key === 'Escape' && menu) setMenu(false)
+      else if (event.key === 'Escape' && panel) close()
       if (event.code === 'KeyM' && !(event.target as HTMLElement).closest?.('input, textarea')) mute()
     }
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
   })
   const mute = () => { sound.setMuted(!sound.muted); setMuted(sound.muted) }
-  const open = () => { setPanel(true); sound.play('ui-open', { gain: 0.4, send: -18 }); requestAnimationFrame(() => closer.current?.focus()) }
-  const close = () => { setPanel(false); sound.play('ui-close', { gain: 0.4, send: -18 }); opener.current?.focus() }
+  const open = (id: StopId, focus = true) => {
+    setAt(id)
+    setMenu(false)
+    history.replaceState(null, '', '#' + id)
+    stage.current?.visit(PLACES[id])
+    sound.play('ui-open', { gain: 0.4, send: -18 })
+    if (focus) requestAnimationFrame(() => closer.current?.focus())
+  }
+  const close = () => { setAt(null); history.replaceState(null, '', location.pathname + location.search); sound.play('ui-close', { gain: 0.4, send: -18 }); opener.current?.focus() }
+  // An address with a stop in it opens there, once the visitor is through the door.
+  useEffect(() => {
+    if (phase !== 'inside') return
+    const go = () => { const id = named(); if (id) open(id, false) }
+    go()
+    addEventListener('hashchange', go)
+    return () => removeEventListener('hashchange', go)
+  }, [phase])
+  const index = stops.findIndex((stop) => stop.id === at)
+  const shown = stops[Math.max(index, 0)], back = stops[index - 1], next = stops[index + 1]
 
   const loading = phase === 'loading' || phase === 'compiling'
   const outside = loading || phase === 'ready'
@@ -121,14 +144,34 @@ function App() {
       <p className={'hint' + (phase === 'inside' && walked < 3 && !waited && !panel ? '' : ' gone')} role="status">
         {touch ? 'Drag to look around. Tap the floor to walk.' : 'Drag to look around. WASD or click the floor to walk.'}
       </p>
-      <nav className="foot" aria-label="Sponza">
-        <button ref={opener} type="button" className="chip main" aria-expanded={panel} onClick={() => (panel ? close() : open())}>Get the model</button>
-        <a className="chip" href={READ}>Read instead</a>
+      <nav className={'foot' + (panel ? ' aside' : '')} aria-label="Sponza">
+        <button ref={opener} type="button" className="chip main" aria-expanded={at === 'get'} onClick={() => (at === 'get' ? close() : open('get'))}>Get the model</button>
+        {phase === 'inside' && (
+          <div className="stops">
+            <button type="button" className="chip" aria-expanded={menu} aria-controls="stops" onClick={() => setMenu(!menu)}>Stops</button>
+            {menu && (
+              <ol id="stops">
+                {stops.map((stop) => (
+                  <li key={stop.id}><button type="button" aria-current={stop.id === at ? 'true' : undefined} onClick={() => open(stop.id)}><strong>{stop.title}</strong><span>{stop.label}</span></button></li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+        {phase === 'inside' && !panel && <button type="button" className="chip" onClick={() => open(stops[0].id)}>Next<span className="wide">: {stops[0].title}</span></button>}
+        {phase !== 'inside' && <a className="chip" href={READ}>Read instead</a>}
       </nav>
-      <aside className={'panel' + (panel ? ' open' : '')} aria-label={get.heading} aria-hidden={!panel} inert={!panel}>
+      <aside className={'panel' + (panel ? ' open' : '')} aria-label={shown.heading} aria-hidden={!panel} inert={!panel}>
         <button ref={closer} type="button" className="chip icon close" aria-label="Close" onClick={close}>×</button>
-        <h2>{get.heading}</h2>
-        <Blocks blocks={get.blocks} />
+        <p className="count">{index + 1} of {stops.length} · {shown.title}</p>
+        <h2>{shown.heading}</h2>
+        <Blocks key={shown.id} blocks={shown.blocks} />
+        {phase === 'inside' && (
+          <nav className="turn" aria-label="Stops">
+            {back ? <button type="button" className="chip" onClick={() => open(back.id, false)}>Back</button> : <span />}
+            {next && <button type="button" className="chip main" onClick={() => open(next.id, false)}>Next: {next.title}</button>}
+          </nav>
+        )}
       </aside>
     </>
   )
