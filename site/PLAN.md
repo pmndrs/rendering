@@ -332,4 +332,4 @@ Three woven pictures, one per arch stop, in `atrium/public/tapestries/{palace,ou
 
 ## Getting it online
 
-The lit building is in a Cloudflare R2 bucket and the walk reads its address from `VITE_LIT_URL`. The walk is served from its own repository, pmndrs/sponza.dev, which builds `atrium/` from this one; it is live at https://pmndrs.github.io/sponza.dev/. The library stays on this repository's Pages for now. Still to do: sponza.dev's DNS and the custom domains. The steps are in `site/DEPLOY.md`.
+The lit building is in a Cloudflare R2 bucket and the walk reads its address from `VITE_LIT_URL`. The walk is served from its own repository, pmndrs/sponza.dev, which builds `atrium/` from this one; it is live at https://sponza.dev, with the building at `assets.sponza.dev`. The library stays on this repository's Pages for now. How it is set up is in `site/DEPLOY.md`.
