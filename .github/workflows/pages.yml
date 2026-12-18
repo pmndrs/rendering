@@ -39,14 +39,14 @@ jobs:
       - run: pnpm --filter @pmndrs/models-library build
       - name: Lay out the site
         run: |
-          mkdir site
-          cp -r demo/dist site/sponza
-          cp -r library/dist site/library
-          echo '<!doctype html><meta http-equiv="refresh" content="0; url=sponza/"><a href="sponza/">Sponza</a>' > site/index.html
+          mkdir _site
+          cp -r demo/dist _site/sponza
+          cp -r library/dist _site/library
+          echo '<!doctype html><meta http-equiv="refresh" content="0; url=sponza/"><a href="sponza/">Sponza</a>' > _site/index.html
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
-          path: site
+          path: _site
 
   deploy:
     if: github.ref == 'refs/heads/main'
