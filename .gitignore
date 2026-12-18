@@ -7,3 +7,4 @@ atrium/public/lit/
 .claude/worktrees/
 .DS_Store
 *.log
+atrium/tools/dollhouse-preview/

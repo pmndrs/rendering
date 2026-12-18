@@ -210,8 +210,20 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
       return true
     },
     OUTDOORS,
+    /** A new material of one of the building's stones, for something that is not part of the building. */
+    stone(name: string) {
+      const material = (materials.get(name) ?? materials.get('stones_01_tile')!).clone() as MeshStandardNodeMaterial
+      material.emissive.setScalar(0)
+      return material
+    },
+    /** Light a material that the bake knows nothing about with the light given, and the room's reflection. */
+    light(material: MeshStandardNodeMaterial, colour: Any, kind: string) {
+      ;(material as Any).setupLightMap = () => new Baked(colour, mirror)
+      ;(material as Any).lightKind = kind
+    },
   }
 }
+export type Building = Awaited<ReturnType<typeof loadBuilding>>
 
 /** Take triangles out of a mesh: `take` answers 0 or 1 for a leaf of the door, 2 to throw one away, nothing to leave it. Returns the leaves' geometry. */
 function cut(mesh: Mesh, take: (corners: Vector3[]) => number | undefined): (BufferGeometry | null)[] | null {

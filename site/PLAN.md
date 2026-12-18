@@ -307,4 +307,14 @@ The model is three times Ultra-light's, because merging by material for the bake
 
 **Not done:** smaller or GPU-compressed textures; any phone test; frame rate with reflections on (the GPU was busy baking); the passage is very dark with the door shut and may want a lamp; the built site still has to get the building from somewhere other than this laptop (the npm package is the plan); light direction for cloth, if the weave is missed.
 
-**Also in:** panels for all five stops with Back, Next, a list of stops and an address each (`#palace` and so on); choosing one walks the visitor to its spot. The tapestries and the pedestal themselves are not modelled yet.
+**Also in:** panels for all five stops with Back, Next, a list of stops and an address each (`#palace` and so on); choosing one walks the visitor to its spot. The tapestries are not modelled yet.
+
+**The dollhouse** stands in the middle of the court on a round stone table, and clicking it opens Get Sponza. It is the real building at 1:40, made by `atrium/tools/dollhouse.py` (about 40 seconds, from the bake's merged scene):
+
+- **Open for good.** It is cut down the court's axis and the two halves stand 30 degrees each way from a hinge at the fountain end, facing the entrance. Nothing swings: a half that opened hung off any table of a sensible size.
+- **No outer walls.** They are blank sheets, and with them the house was a grey box from three sides. Without them it is rooms and arcades all round. `--shell` puts them back.
+- **Colour and shade in the vertices**, no textures: the stone's own colour, times how open each point is to the sky.
+- **Two levels of detail**, 31,000 and 9,700 triangles; a third at 1,500 was tried and was clutter. The file is 1.55 MB, and it is in git, because CI cannot run the bake it is made from.
+- **In the walk** it is lit by a fixed pair of colours for the shaded court, and by the real sun's shadow. Its own shadow on the floor is a soft dark round, not a cast one. The visitor walks round the table, including on the way to a stop.
+
+Weak: the ground-floor columns are faceted close up, the 1.64 m table is large for the court, and nothing has been tried on a phone.

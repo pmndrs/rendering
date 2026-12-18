@@ -49,6 +49,7 @@ function App() {
   const stage = useRef<Stage>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const closer = useRef<HTMLButtonElement>(null)
+  const pick = useRef<(id: StopId) => void>(() => {})
   const [phase, setPhase] = useState<Phase>('loading')
   const [problem, setProblem] = useState('')
   const [progress, setProgress] = useState<[number, number]>([0, 0])
@@ -72,6 +73,7 @@ function App() {
           phase: (next) => live && setPhase(next),
           progress: (done, total) => live && setProgress([done, total]),
           walked: (metres) => live && setWalked(metres),
+          picked: (id) => live && pick.current(id),
         })
         stage.current = made
         Object.assign(window, { stage: made, sound })
@@ -107,6 +109,7 @@ function App() {
     if (focus) requestAnimationFrame(() => closer.current?.focus())
   }
   const close = () => { setAt(null); history.replaceState(null, '', location.pathname + location.search); sound.play('ui-close', { gain: 0.4, send: -18 }); opener.current?.focus() }
+  pick.current = open
   // An address with a stop in it opens there, once the visitor is through the door.
   useEffect(() => {
     if (phase !== 'inside') return

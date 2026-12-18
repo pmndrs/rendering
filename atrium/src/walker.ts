@@ -21,7 +21,9 @@ export async function createWalker(events: { step(foot: 'left' | 'right', brisk:
     return i < 0 || j < 0 || i >= plan.width || j >= plan.height ? 0 : rgba[(j * plan.width + i) * 4]
   }
   /** Whether a body fits here. */
-  const free = (x: number, z: number) => cell(x, z) > 0
+  const free = (x: number, z: number) => cell(x, z) > 0 && !blocks.some((block) => Math.hypot(x - block.x, z - block.z) < block.room)
+  /** Things stood in the building after its plan was drawn. */
+  const blocks: { x: number; z: number; room: number }[] = []
   /** The floor's height here, in metres; the court is 0 and the entrance passage is lower. */
   const floor = (x: number, z: number) => { const v = cell(x, z); return v ? (v - 1) / 200 - 1 : 0 }
 
@@ -118,7 +120,7 @@ export async function createWalker(events: { step(foot: 'left' | 'right', brisk:
   }
 
   return {
-    at, keys, update, walkTo, turn, free, floor,
+    at, keys, update, walkTo, turn, free, floor, blocks,
     get yaw() { return yaw }, get pitch() { return pitch }, get speed() { return speed }, get travelled() { return travelled },
     get walking() { return !!goal },
     /** The eye, with a little rise and fall in step. */

@@ -6,12 +6,13 @@
 import { BlendCurves, HardLockToTargetBody, Klipp, RotateWithFollowTargetAim, VirtualCamera, targetPose } from '@pmndrs/klipp'
 import { AgXToneMapping, Euler, Mesh, MeshBasicNodeMaterial, PerspectiveCamera, Plane, Quaternion, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGPURenderer } from 'three/webgpu'
 import { DOOR, loadBuilding } from './building'
+import { TABLE, loadDollhouse } from './dollhouse'
 import type { Loop, Sound } from './sound'
 import { createWalker } from './walker'
 
 type Any = any
 export type Phase = 'loading' | 'compiling' | 'ready' | 'entering' | 'inside' | 'failed'
-export type Events = { phase(phase: Phase, detail?: string): void; progress(done: number, total: number): void; walked(metres: number): void }
+export type Events = { phase(phase: Phase, detail?: string): void; progress(done: number, total: number): void; walked(metres: number): void; picked(stop: 'get'): void }
 
 /** Where things are heard from. */
 const PLACES = { door: [DOOR.x, 1.2, 0] as [number, number, number], fountain: [-15.2, 1.4, 0] as [number, number, number], roof: [0, 16, 0] as [number, number, number] }
@@ -53,6 +54,8 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     pivot: () => sound.play('shoe-pivot', { gain: 0.35, send: -12 }),
     moved: () => { dirty = Math.max(dirty, 2) },
   })
+  const dollhouse = await loadDollhouse(scene, building)
+  walker.blocks.push(TABLE)
 
   // Two cameras: one on the street looking at the door, one in the visitor's head. Klipp moves between them.
   const rig = new Klipp({ defaultBlend: { curve: BlendCurves.easeInOut, time: 1.7 } })
@@ -184,6 +187,13 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     }
     return walker.free(hit.x, hit.z) ? hit : null
   }
+  /** Whether the dollhouse is under a point of the picture, near enough to mean it. */
+  const dollhouseUnder = (event: { clientX: number; clientY: number }) => {
+    const box = canvas.getBoundingClientRect()
+    pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2)
+    ray.setFromCamera(pointer, camera)
+    return (dollhouse.under(ray) ?? 99) < 12
+  }
   let drag: { id: number; x: number; y: number; far: number; at: number } | undefined
   canvas.addEventListener('pointerdown', (event) => {
     if (phase !== 'inside') return
@@ -201,7 +211,8 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
       const scale = ((camera.fov * Math.PI) / 180 / canvas.clientHeight) * 1.15
       if (drag.far > 6) walker.turn(dx * scale, dy * scale)
     } else if (event.pointerType === 'mouse') {
-      const spot = floorUnder(event)
+      const model = dollhouseUnder(event), spot = model ? null : floorUnder(event)
+      canvas.style.cursor = model ? 'pointer' : ''
       ring.visible = !!spot
       if (spot) ring.position.set(spot.x, walker.floor(spot.x, spot.z) + 0.012, spot.z)
       dirty = Math.max(dirty, 0.2)
@@ -212,6 +223,7 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     const click = drag.far <= 6 && performance.now() - drag.at < 500
     drag = undefined
     if (!click) return
+    if (dollhouseUnder(event)) return events.picked('get')
     const spot = floorUnder(event)
     if (spot) walker.walkTo(spot.x, spot.z)
   }
@@ -234,7 +246,7 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
   canvas.addEventListener('click', () => phase === 'entering' && clock - entered > 0.25 && skip())
 
   // A stop the visitor asked to be taken to: walk there, then turn to face it.
-  let bound: { x: number; z: number; yaw: number; pitch: number; since: number } | undefined
+  let bound: { x: number; z: number; yaw: number; pitch: number; since: number; round?: { x: number; z: number } } | undefined
   const face = (yaw: number, pitch: number) => {
     // The short way round.
     const turn = ((((yaw - walker.yaw) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI
@@ -267,8 +279,10 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
       dirty = Math.max(dirty, 0.3)
     }
     if (phase === 'inside') {
+      if (bound?.round && Math.hypot(bound.round.x - walker.at.x, bound.round.z - walker.at.z) < 0.5) { bound.round = undefined; walker.walkTo(bound.x, bound.z) }
       if (bound && (Math.hypot(bound.x - walker.at.x, bound.z - walker.at.z) < 0.3 || clock - bound.since > 14)) { face(bound.yaw, bound.pitch); bound = undefined }
       walker.update(dt, reduced.matches)
+      if (dollhouse.seenFrom(walker.at.x, walker.at.z)) dirty = Math.max(dirty, 0.2)
       if (walker.travelled - reported > 0.5) { reported = walker.travelled; events.walked(reported) }
       // The square fades with distance from the door by itself; the fountain grows towards the far end.
     }
@@ -288,7 +302,17 @@ export async function createStage(host: HTMLElement, sound: Sound, events: Event
     visit(place: { x: number; z: number; yaw: number; pitch: number }) {
       if (phase !== 'inside') return
       if (reduced.matches) { walker.at.x = place.x; walker.at.z = place.z; walker.stop(); face(place.yaw, place.pitch) }
-      else { walker.walkTo(place.x, place.z); bound = { ...place, since: clock } }
+      else {
+        // The table stands in the middle of the court: when it is in the way, go by a spot beside it first.
+        const dx = place.x - walker.at.x, dz = place.z - walker.at.z, far = Math.hypot(dx, dz) || 1
+        const along = ((TABLE.x - walker.at.x) * dx + (TABLE.z - walker.at.z) * dz) / far
+        const off = ((TABLE.x - walker.at.x) * dz - (TABLE.z - walker.at.z) * dx) / far
+        const round = along > 0 && along < far && Math.abs(off) < TABLE.room + 0.15
+          ? { x: TABLE.x + (dz / far) * (TABLE.room + 0.5) * (off > 0 ? -1 : 1), z: TABLE.z - (dx / far) * (TABLE.room + 0.5) * (off > 0 ? -1 : 1) }
+          : undefined
+        walker.walkTo(round?.x ?? place.x, round?.z ?? place.z)
+        bound = { ...place, since: clock, round }
+      }
       dirty = 3
     },
   }
