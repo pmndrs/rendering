@@ -27,7 +27,7 @@ this laptop              ->  upload script                        ->  Cloudflare
   | (R2) | `assets` | the `sponza` bucket | the lit building |
 
   Keep the first three grey. GitHub and Vercel issue their own certificates and need to see the real records.
-- **The bucket.** `sponza` in the Poimandres account: custom domain `assets.sponza.dev` (TLS 1.2 and up), CORS from `atrium/tools/cors.json`, the building's 81 files under `lit/v1/`. Its `r2.dev` address (`pub-9cef25fd2b484444a84f4b1a76befcaf.r2.dev`) is still on; nothing uses it now. Turn it off with `cf r2 buckets domains managed replace sponza --no-enabled --force`.
+- **The bucket.** `sponza` in the Poimandres account: custom domain `assets.sponza.dev` (TLS 1.2 and up), CORS from `atrium/tools/cors.json`, the building's 81 files under `lit/v1/`. Its `r2.dev` address is turned off; turn it back on with `cf r2 buckets domains managed replace sponza --enabled --force` if a quick test address is ever needed.
 - **The walk's repository.** [pmndrs/sponza.dev](https://github.com/pmndrs/sponza.dev) holds no source. Its **Deploy** workflow checks out pmndrs/rendering, builds `atrium/`, and publishes it to that repository's Pages. Pages has the custom domain `sponza.dev` with HTTPS enforced. The repository variable `LIT_URL` holds the building's address.
 - **This repository's Pages** publishes the demo and the library. It builds the walk on pull requests as a check and does not publish it.
 
