@@ -42,9 +42,9 @@ The order below keeps `shadow.sponza.dev` working throughout: its record exists 
 
 ### Steps
 
-1. **Add the domain to Cloudflare.** [dash.cloudflare.com](https://dash.cloudflare.com) → Poimandres → **Add a domain** → `sponza.dev` → Free plan. Let it scan for existing records.
+1. **Done: the domain is in Cloudflare.** `sponza.dev` is in the Poimandres account on the free plan, waiting for its nameservers.
 
-2. **Check the records before changing anything.** Under **DNS → Records**, make sure these exist, adding any the scan missed. All of them **DNS only** (grey cloud):
+2. **Done: the records.** These are under **DNS → Records**, all **DNS only** (grey cloud):
 
    | Type | Name | Value | For |
    | --- | --- | --- | --- |
@@ -55,9 +55,9 @@ The order below keeps `shadow.sponza.dev` working throughout: its record exists 
    | A | `@` | `185.199.111.153` | the walk |
    | CNAME | `www` | `pmndrs.github.io` | `www.sponza.dev` sends people to the walk |
 
-   Grey cloud matters for the GitHub records: GitHub has to see the real records to issue its certificate. `shadow` must be grey too, or Vercel's certificate breaks.
+   Keep them grey: GitHub has to see the real records to issue its certificate, and an orange `shadow` breaks Vercel's certificate. If name.com has any record not listed here, add it before step 3.
 
-3. **Change the nameservers at name.com.** Cloudflare shows two nameservers for the domain on its overview page. At name.com: **My Domains → sponza.dev → Nameservers**, replace the four name.com ones with Cloudflare's two. If name.com shows DNSSEC as on for the domain, turn it off first. Cloudflare emails when the domain is active, usually within the hour.
+3. **Change the nameservers at name.com.** At name.com: **My Domains → sponza.dev → Nameservers**, replace the four name.com ones with `cheryl.ns.cloudflare.com` and `gerald.ns.cloudflare.com`. If name.com shows DNSSEC as on for the domain, turn it off first. Cloudflare emails when the domain is active, usually within the hour.
 
 4. **Check the shadow game still loads** at https://shadow.sponza.dev.
 
@@ -134,4 +134,5 @@ Open http://localhost:5370. Without the variable, the walk reads the local `atri
 ## What was checked, and what was not
 
 - Checked: the upload, the CORS rules and the `r2.dev` address on the real bucket; the walk loading the whole building from the bucket, from the local dev server and from https://pmndrs.github.io/sponza.dev/; the Deploy workflow in pmndrs/sponza.dev running green.
-- Not checked: every step under "Setting up the domains" (none has been run), the changed Pages workflow in pmndrs/rendering (it runs when the branch is merged), any phone, and load time on a normal connection (the test machine was on a slow one).
+- Checked: the six DNS records answer from Cloudflare's nameserver.
+- Not checked: steps 3 to 10 under "Setting up the domains" (none has been run), the changed Pages workflow in pmndrs/rendering (it runs when the branch is merged), any phone, and load time on a normal connection (the test machine was on a slow one).
