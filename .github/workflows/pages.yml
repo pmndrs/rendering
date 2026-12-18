@@ -1,6 +1,6 @@
-# Builds the Sponza demo, the walk and the library on pull requests, and puts them on GitHub Pages from main.
-# The walk's lit building is not in git: it is read from the address in the repository variable LIT_URL
-# (see site/DEPLOY.md). Until that is set, the walk is built but left out, and the front page sends people to the demo.
+# Builds the Sponza demo and the library, and puts them on this repository's GitHub Pages from main.
+# The walk (atrium) is checked here on pull requests but is not published from here: pmndrs/sponza.dev
+# builds it from this repository and serves it on sponza.dev (see site/DEPLOY.md).
 name: Site
 
 on:
@@ -35,22 +35,14 @@ jobs:
       - run: pnpm --filter @pmndrs/sponza-demo build
       - run: pnpm --filter @pmndrs/sponza-atrium typecheck
       - run: pnpm --filter @pmndrs/sponza-atrium build
-        env:
-          VITE_LIT_URL: ${{ vars.LIT_URL }}
       - run: pnpm --filter @pmndrs/models-library typecheck
       - run: pnpm --filter @pmndrs/models-library build
       - name: Lay out the site
-        env:
-          LIT_URL: ${{ vars.LIT_URL }}
         run: |
           mkdir site
           cp -r demo/dist site/sponza
           cp -r library/dist site/library
-          if [ -n "$LIT_URL" ]; then
-            cp -r atrium/dist/. site/
-          else
-            echo '<!doctype html><meta http-equiv="refresh" content="0; url=sponza/"><a href="sponza/">Sponza</a>' > site/index.html
-          fi
+          echo '<!doctype html><meta http-equiv="refresh" content="0; url=sponza/"><a href="sponza/">Sponza</a>' > site/index.html
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
