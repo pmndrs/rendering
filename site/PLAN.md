@@ -320,3 +320,12 @@ The model is three times Ultra-light's, because merging by material for the bake
 - **In the walk** it is lit by a fixed pair of colours for the shaded court, and by the real sun's shadow. Its own shadow on the floor is a soft dark round, not a cast one. The visitor walks round the table, including on the way to a stop.
 
 Weak: the ground-floor columns are faceted close up, the 1.64 m table is large for the court, and nothing has been tried on a phone.
+
+## The tapestries (done, first pass)
+
+Three woven pictures, one per arch stop, in `atrium/public/tapestries/{palace,ours,which}.webp` (1024 x 1536, about 0.5 MB each). They are generated images (ElevenLabs, `gpt-image-2.5-sunburst`, aspect 2:3) in a coarse folk-weave style: terracotta, sea blue, mustard, black and linen, with the title woven into a band.
+
+- `atrium/src/tapestries.ts` hangs each one from an iron rod at the back of its arcade, over a doorway or window: palace at x 6.2 and which at x -5.78 on the +z wall, ours at x 2.15 on the -z wall. The cloth is 1.5 m by 2.25 m with shallow folds, lit by a fixed warm arcade light, and receives the sun's shadow.
+- Clicking one opens its stop; `PLACES` in `atrium/src/places.ts` now stands the visitor square in front of each.
+- A second set in a crimson and gold banner style was also made and is kept, untracked, in `site/tapestry-samples/banner/`.
+- Not done: the light on them is a fixed colour, not the bake; they do not move; nobody has looked at them on a phone.
