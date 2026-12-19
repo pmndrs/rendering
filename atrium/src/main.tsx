@@ -44,6 +44,16 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   })
 }
 
+const tenths = (bytes: number) => Math.round(bytes / 1e5)
+/** What the plate says while the building comes in: megabytes arrived, of how many. */
+function weight(loaded: number, total: number) {
+  if (!loaded) return '\u00a0'
+  if (!total) return `${(tenths(loaded) / 10).toFixed(1)} MB`
+  // Everything is here, and the building is being put together.
+  if (loaded >= total) return 'Setting them in place'
+  return `${(tenths(loaded) / 10).toFixed(1)} of ${(tenths(total) / 10).toFixed(1)} MB`
+}
+
 function App() {
   const host = useRef<HTMLDivElement>(null)
   const stage = useRef<Stage>(null)
@@ -75,7 +85,7 @@ function App() {
       try {
         const made = await createStage(host.current!, sound, {
           phase: (next) => live && setPhase(next),
-          progress: (done, total) => live && setProgress([done, total]),
+          progress: (loaded, total) => live && setProgress((was) => (tenths(was[0]) === tenths(loaded) && was[1] === total ? was : [loaded, total])),
           walked: (metres) => live && setWalked(metres),
           picked: (id) => live && pick.current(id),
           evening: (on) => { if (!live) return; setLate(on); setFound(true); localStorage.setItem('sponza-lantern', '1') },
@@ -143,7 +153,7 @@ function App() {
       ) : loading ? (
         <div className="plate" role="status">
           <strong>{phase === 'loading' ? 'Bringing in the stones' : 'Lighting the lamps'}</strong>
-          <span>{phase === 'loading' && progress[1] ? `${progress[0]} of ${progress[1]} pieces` : ' '}</span>
+          <span>{phase === 'loading' ? weight(progress[0], progress[1]) : '\u00a0'}</span>
         </div>
       ) : (
         <button type="button" className={'plate' + (phase === 'ready' ? '' : ' gone')} disabled={phase !== 'ready'} autoFocus onClick={() => stage.current?.enter()}>
