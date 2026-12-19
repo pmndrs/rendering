@@ -245,7 +245,7 @@ Each step ends in something you can judge.
 3. **The full afternoon bake. Baked and packed; size and phone targets still open** (see the end of this page). New unwrap, merged meshes, smaller textures. *Done when* the targets are met on a laptop with integrated graphics and on the iPhone.
 4. **The empty walk.** The 3D door and facade, Klipp camera, walking, footsteps and the sound of the place. *Done when* it is pleasant with nothing to click.
 5. **The pedestal and three arches.** The dollhouse with "Get Sponza", the palace, how we made ours, and which one to use.
-6. **Launch.** Link previews, keyboard, reduced motion, DNS, and the lit afternoon building on npm.
+6. **Launch.** Link previews, keyboard, reduced motion, DNS, and the lit afternoon building on npm. *Done:* DNS (sponza.dev is live), keyboard, reduced motion, and link previews (`atrium/public/share.jpg`, taken from the walk, with the tags in both pages). *Left:* the lit building on npm, a real phone, and a listen through the sound mix.
 
 Then, as updates, each worth announcing:
 
