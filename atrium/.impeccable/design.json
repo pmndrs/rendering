@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T03:21:32.010Z",
+  "title": "Design System: Sponza",
+  "extensions": {
+    "colorMeta": {
+      "brass": {
+        "role": "primary",
+        "displayName": "Brass",
+        "canonical": "#d9b26a",
+        "tonalRamp": [
+          "#342a19",
+          "#624c23",
+          "#9a7227",
+          "#cb9634",
+          "#d8af65",
+          "#e0c799",
+          "#eae0cc",
+          "#f6f3ee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f3ead9",
+        "tonalRamp": [
+          "#322a1a",
+          "#5e4b27",
+          "#93702f",
+          "#c2943d",
+          "#d0ae6c",
+          "#dcc69e",
+          "#e8dfce",
+          "#f6f3ef"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Dim",
+        "canonical": "#cbbfa8",
+        "tonalRamp": [
+          "#2c2820",
+          "#504635",
+          "#796949",
+          "#a08a5f",
+          "#b6a686",
+          "#ccc1ae",
+          "#e2ddd5",
+          "#f4f3f1"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#14110d",
+        "tonalRamp": [
+          "#2b2721",
+          "#4e4437",
+          "#75644c",
+          "#9b8364",
+          "#b3a18a",
+          "#c9bfb0",
+          "#e1dcd6",
+          "#f4f2f1"
+        ]
+      },
+      "panel-night": {
+        "role": "neutral",
+        "displayName": "Panel Night",
+        "canonical": "#18140f",
+        "tonalRamp": [
+          "#2c2721",
+          "#4f4436",
+          "#77634b",
+          "#9d8362",
+          "#b4a188",
+          "#cabeaf",
+          "#e1dcd6",
+          "#f4f2f1"
+        ]
+      },
+      "code-night": {
+        "role": "neutral",
+        "displayName": "Code Night",
+        "canonical": "#0d0b08",
+        "tonalRamp": [
+          "#2c2721",
+          "#4f4536",
+          "#78664a",
+          "#9e8661",
+          "#b5a387",
+          "#cbc0ae",
+          "#e1dcd5",
+          "#f4f3f1"
+        ]
+      },
+      "plate-ink": {
+        "role": "neutral",
+        "displayName": "Plate Ink",
+        "canonical": "#2a1f0c",
+        "tonalRamp": [
+          "#332a1a",
+          "#604a25",
+          "#976f2b",
+          "#c69239",
+          "#d4ac68",
+          "#dec69c",
+          "#e9dfcd",
+          "#f6f3ef"
+        ]
+      },
+      "plate-edge": {
+        "role": "secondary",
+        "displayName": "Plate Edge",
+        "canonical": "#6d5325",
+        "tonalRamp": [
+          "#32291b",
+          "#5c4a28",
+          "#916e31",
+          "#be9141",
+          "#ceab6e",
+          "#dac59f",
+          "#e8dfcf",
+          "#f5f3ef"
+        ]
+      },
+      "plate-light": {
+        "role": "secondary",
+        "displayName": "Plate Light",
+        "canonical": "#e9cf93",
+        "tonalRamp": [
+          "#352c17",
+          "#65501f",
+          "#a17a21",
+          "#d4a12b",
+          "#deb75e",
+          "#e4cc95",
+          "#ece2cb",
+          "#f6f4ee"
+        ]
+      },
+      "plate-deep": {
+        "role": "secondary",
+        "displayName": "Plate Deep",
+        "canonical": "#b98f43",
+        "tonalRamp": [
+          "#31291c",
+          "#5b4929",
+          "#8e6e34",
+          "#bb9144",
+          "#cbab71",
+          "#d9c5a1",
+          "#e7dfd0",
+          "#f5f3ef"
+        ]
+      },
+      "plate-mid": {
+        "role": "secondary",
+        "displayName": "Plate Mid",
+        "canonical": "#d7b56e",
+        "tonalRamp": [
+          "#332b19",
+          "#604d24",
+          "#98742a",
+          "#c89937",
+          "#d5b167",
+          "#dfc99b",
+          "#e9e0cd",
+          "#f6f4ef"
+        ]
+      },
+      "on-brass": {
+        "role": "neutral",
+        "displayName": "On Brass",
+        "canonical": "#20170a",
+        "tonalRamp": [
+          "#32281a",
+          "#5e4727",
+          "#946a2e",
+          "#c28c3d",
+          "#d1a76b",
+          "#dcc29d",
+          "#e8dece",
+          "#f6f3ef"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The word \"Sponza\" over the door."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The title of a stop panel."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The plate's main line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Panel paragraphs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "The stop counter above a panel title."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Code blocks."
+      }
+    },
+    "shadows": [
+      {
+        "name": "plate",
+        "value": "0 1px 0 #f7e6b8 inset, 0 10px 30px rgb(0 0 0 / 0.45)",
+        "purpose": "The door plate: a bright top edge and a soft drop."
+      },
+      {
+        "name": "title-text",
+        "value": "0 2px 18px rgb(0 0 0 / 0.55)",
+        "purpose": "Text shadow that keeps the title legible over the scene."
+      }
+    ],
+    "motion": [
+      {
+        "name": "plate-leave",
+        "value": "opacity 0.35s, translate 0.35s",
+        "purpose": "The plate fades and rises as it goes."
+      },
+      {
+        "name": "panel-slide",
+        "value": "translate 0.3s, visibility 0.3s",
+        "purpose": "The panel slides in from the right, or up on phones."
+      },
+      {
+        "name": "veil",
+        "value": "opacity 0.4s",
+        "purpose": "The dark veil used in place of the entrance under reduced motion."
+      },
+      {
+        "name": "fade-slow",
+        "value": "opacity 0.6s",
+        "purpose": "The title and hints fade out."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "768px"
+      }
+    ],
+    "glass": [
+      {
+        "name": "chip",
+        "value": "rgb(20 17 13 / 0.62) with blur(8px)",
+        "purpose": "Chips."
+      },
+      {
+        "name": "hint",
+        "value": "rgb(20 17 13 / 0.7) with blur(8px)",
+        "purpose": "Hints."
+      },
+      {
+        "name": "panel",
+        "value": "rgb(24 20 15 / 0.94) with blur(14px)",
+        "purpose": "The panel; the stops list uses 0.96."
+      },
+      {
+        "name": "edge",
+        "value": "rgb(243 234 217 / 0.22)",
+        "purpose": "Every hairline border and divider."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Door plate",
+      "kind": "custom",
+      "refersTo": "plate",
+      "description": "The brass label on the door: loading progress, then the \"Open the door\" button.",
+      "html": "<button class=\"ds-plate\"><strong>Open the door</strong><span>Sound on. A walk through the atrium.</span></button>",
+      "css": ".ds-plate { min-width:15rem; padding:0.9rem 1.5rem 1rem; text-align:center; border:1px solid #6d5325; border-radius:4px; color:#2a1f0c; background:linear-gradient(160deg,#e9cf93,#b98f43 55%,#d7b56e); box-shadow:0 1px 0 #f7e6b8 inset,0 10px 30px rgb(0 0 0 / 0.45); cursor:pointer; font-family:'Instrument Sans Variable',system-ui,sans-serif; } .ds-plate strong { display:block; font-family:Marcellus,Georgia,serif; font-weight:400; font-size:1.35rem; letter-spacing:0.02em; } .ds-plate span { display:block; margin-top:0.15rem; font-size:0.86rem; font-variant-numeric:tabular-nums; } .ds-plate:hover { filter:brightness(1.07); } .ds-plate:active { filter:brightness(0.97); } .ds-plate:focus-visible { outline:2px solid #d9b26a; outline-offset:3px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "The standard control over the scene.",
+      "html": "<button class=\"ds-chip\">Next</button>",
+      "css": ".ds-chip { display:inline-flex;align-items:center;gap:0.45rem;min-height:2.6rem;padding:0 1rem;border:1px solid rgb(243 234 217 / 0.22);border-radius:999px;background:rgb(20 17 13 / 0.62);backdrop-filter:blur(8px);color:#f3ead9;font-size:0.92rem;cursor:pointer;font-family:'Instrument Sans Variable',system-ui,sans-serif; } .ds-chip:hover { border-color:#d9b26a; } .ds-chip:active { border-color:#d9b26a; } .ds-chip:focus-visible { outline:2px solid #d9b26a; outline-offset:3px; }"
+    },
+    {
+      "name": "Main chip",
+      "kind": "button",
+      "refersTo": "chip-main",
+      "description": "Get Sponza, the one solid brass control.",
+      "html": "<a class=\"ds-chip-main\" href=\"#\">Get Sponza</a>",
+      "css": ".ds-chip-main { display:inline-flex;align-items:center;gap:0.45rem;min-height:2.6rem;padding:0 1rem;border:1px solid rgb(243 234 217 / 0.22);border-radius:999px;background:rgb(20 17 13 / 0.62);backdrop-filter:blur(8px);color:#f3ead9;font-size:0.92rem;cursor:pointer;font-family:'Instrument Sans Variable',system-ui,sans-serif; background:#d9b26a; color:#20170a; border-color:transparent; font-weight:600; text-decoration:none; } .ds-chip-main:hover { border-color:#d9b26a; } .ds-chip-main:active { border-color:#d9b26a; } .ds-chip-main:focus-visible { outline:2px solid #d9b26a; outline-offset:3px; }"
+    },
+    {
+      "name": "Icon chip",
+      "kind": "button",
+      "refersTo": "chip-icon",
+      "description": "A round chip for a single icon, such as close or mute.",
+      "html": "<button class=\"ds-chip-icon\" aria-label=\"Close\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M3 3l10 10M13 3L3 13\"/></svg></button>",
+      "css": ".ds-chip-icon { display:inline-flex;align-items:center;gap:0.45rem;min-height:2.6rem;padding:0 1rem;border:1px solid rgb(243 234 217 / 0.22);border-radius:999px;background:rgb(20 17 13 / 0.62);backdrop-filter:blur(8px);color:#f3ead9;font-size:0.92rem;cursor:pointer;font-family:'Instrument Sans Variable',system-ui,sans-serif; width:2.6rem; padding:0; justify-content:center; } .ds-chip-icon:hover { border-color:#d9b26a; } .ds-chip-icon:active { border-color:#d9b26a; } .ds-chip-icon:focus-visible { outline:2px solid #d9b26a; outline-offset:3px; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Where a stop's text is read.",
+      "html": "<section class=\"ds-panel\"><p class=\"ds-panel-count\">Stop 1 of 3</p><h2>The palace</h2><p>Begun in 1516 as a customs house, and now the state archive.</p><blockquote>Our weights forbid cheating and being cheated.</blockquote></section>",
+      "css": ".ds-panel { width:min(440px,100%); padding:1.4rem 1.4rem 2rem; background:rgb(24 20 15 / 0.94); backdrop-filter:blur(14px); border-left:1px solid rgb(243 234 217 / 0.22); color:#f3ead9; font-family:'Instrument Sans Variable',system-ui,sans-serif; } .ds-panel h2 { margin:0 2.5rem 0.8rem 0; font-family:Marcellus,Georgia,serif; font-weight:400; font-size:1.7rem; } .ds-panel p { color:#cbbfa8; line-height:1.55; margin:0.9rem 0; } .ds-panel .ds-panel-count { margin:0 2.5rem 0.2rem 0; font-size:0.8rem; letter-spacing:0.06em; text-transform:uppercase; color:#d9b26a; } .ds-panel blockquote { margin:1rem 0; padding-left:1rem; border-left:2px solid #d9b26a; font-family:Marcellus,Georgia,serif; font-size:1.1rem; }"
+    },
+    {
+      "name": "Code block",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "An install line or loading code, with a copy button.",
+      "html": "<figure class=\"ds-code\"><figcaption>Install<button>Copy</button></figcaption><pre><code>npm install @pmndrs/sponza</code></pre></figure>",
+      "css": ".ds-code { margin:0; color:#f3ead9; font-family:'Instrument Sans Variable',system-ui,sans-serif; } .ds-code figcaption { display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:#cbbfa8; margin-bottom:0.3rem; } .ds-code button { border:1px solid rgb(243 234 217 / 0.22); border-radius:6px; background:none; color:inherit; padding:0.15rem 0.55rem; font:inherit; font-size:0.8rem; cursor:pointer; } .ds-code button:hover { border-color:#d9b26a; } .ds-code button:active { border-color:#d9b26a; } .ds-code button:focus-visible { outline:2px solid #d9b26a; outline-offset:3px; } .ds-code pre { margin:0; padding:0.75rem 0.85rem; border-radius:8px; background:#0d0b08; border:1px solid rgb(243 234 217 / 0.22); overflow-x:auto; font:0.8rem/1.5 ui-monospace,Consolas,monospace; }"
+    },
+    {
+      "name": "Stops list",
+      "kind": "nav",
+      "refersTo": "stops-list",
+      "description": "The menu of stops that opens upward from the foot.",
+      "html": "<ol class=\"ds-stops\"><li><button aria-current=\"true\"><strong>The palace</strong><span>Where the building came from</span></button></li><li><button><strong>Ours</strong><span>What this version changes</span></button></li></ol>",
+      "css": ".ds-stops { width:min(19rem,100%); margin:0; padding:0.4rem; list-style:none; border:1px solid rgb(243 234 217 / 0.22); border-radius:12px; background:rgb(24 20 15 / 0.96); backdrop-filter:blur(14px); color:#f3ead9; font-family:'Instrument Sans Variable',system-ui,sans-serif; } .ds-stops button { display:block; width:100%; padding:0.5rem 0.7rem; border:0; border-radius:8px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .ds-stops button:hover, .ds-stops button:active, .ds-stops button[aria-current] { background:rgb(243 234 217 / 0.1); } .ds-stops button:focus-visible { outline:2px solid #d9b26a; outline-offset:3px; } .ds-stops strong { display:block; font-weight:600; } .ds-stops span { display:block; font-size:0.82rem; color:#cbbfa8; }"
+    },
+    {
+      "name": "Hint",
+      "kind": "custom",
+      "refersTo": "hint",
+      "description": "One line of guidance above the foot.",
+      "html": "<p class=\"ds-hint\">Drag to look. Click the floor to walk.</p>",
+      "css": ".ds-hint { display:inline-block; margin:0; padding:0.55rem 1rem; border-radius:10px; background:rgb(20 17 13 / 0.7); backdrop-filter:blur(8px); color:#f3ead9; font-size:0.95rem; text-align:center; font-family:'Instrument Sans Variable',system-ui,sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Brass Plate",
+    "overview": "\n**Creative North Star: \"The Brass Plate\"**\n\nThe interface is part of the building. What sits over the scene should look as if the people who built the court fixed it to the wall: a brass plate on the door, dark glass beside an arch, a few small brass-edged controls. Its materials are the building's own, brass, warm stone-white and night, and nothing on screen comes from outside that world.\n\nThe scene is always the largest thing on screen. The interface stays at the edges, appears when it has something to say, and leaves again. Text is set like an inscription for titles (Marcellus, a Roman capital face) and like a plain label for everything else (Instrument Sans).\n\nThree looks are ruled out, confirmed with Dennis on 2026-12-19. It is not a game HUD: no minimaps, bars, neon outlines or sci-fi frames. It is not a SaaS landing page: no gradient hero, feature cards, big rounded buttons or bright white sections. It is not tech-demo chrome: no debug panels, stats readouts or sliders left on screen.",
+    "keyCharacteristics": [
+      "Brass is the only accent, and it marks what can be acted on or what counts.",
+      "Dark, warm surfaces; there is no light theme.",
+      "Inscription serif for names and titles, plain sans for reading.",
+      "Controls are small pills at the screen edges; the centre belongs to the scene, except for the plate on the door.",
+      "Motion is short fades and slides (0.3 to 0.6 seconds), all switched off under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Metal Rule",
+        "body": "Brass is the only colour that is not night or stone. A second accent colour does not belong here.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Text on Brass Rule",
+        "body": "Text on a brass fill is always near-black brown (Plate Ink or On Brass), never Ink.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use Brass (`#d9b26a`) as the only accent, for actions, focus and the few things that count.",
+      "Do set names and titles in Marcellus at weight 400, and everything else in Instrument Sans.",
+      "Do keep controls at the screen edges as pills at least 2.6rem tall, and leave the centre to the scene.",
+      "Do put dark brown text (`#2a1f0c` or `#20170a`) on brass fills.",
+      "Do keep the 2px Brass focus ring with its 3px offset on every focusable element.",
+      "Do respect the safe-area insets on the bar and the foot.",
+      "Do switch transitions off under `prefers-reduced-motion: reduce`."
+    ],
+    "donts": [
+      "Don't make it a game HUD: no minimaps, bars, neon outlines or sci-fi frames.",
+      "Don't make it a SaaS landing page: no gradient hero, feature cards, big rounded buttons or bright white sections.",
+      "Don't leave tech-demo chrome on screen: no debug panels, stats readouts or sliders.",
+      "Don't add a second accent colour or a light theme.",
+      "Don't bold Marcellus or use it for running text.",
+      "Don't put the brass gradient on anything but the door plate.",
+      "Don't cover the centre of the scene once the visitor is inside."
+    ]
+  }
+}
