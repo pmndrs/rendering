@@ -52,22 +52,36 @@ class Baked extends LightingNode {
   }
 }
 
-export type Progress = (done: number, total: number) => void
+/** Bytes of the building that have arrived, and how many there are in all (0 until that is known). */
+export type Progress = (loaded: number, total: number) => void
 
 export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, progress: Progress) {
-  let done = 0, total = 5
-  const tick = () => progress(++done, total)
+  let loaded = 0, total = 0
   const get = async (name: string) => {
     const response = await fetch(`${DATA}/${name}`)
     if (!response.ok) throw new Error(`${name}: ${response.status}`)
     return response
   }
-  const manager = new LoadingManager()
-  // The model's own files report themselves; ours are counted by hand above.
-  manager.onProgress = (_url, loaded, all) => progress(done + loaded, (total = 5 + all))
+  /** Fetch a file of the building, reporting its bytes as they come in. */
+  const pull = async (name: string, type?: string) => {
+    const response = await get(name)
+    const reader = response.body?.getReader()
+    if (!reader) {
+      const blob = await response.blob()
+      progress((loaded += blob.size), total)
+      return blob
+    }
+    const parts: Uint8Array<ArrayBuffer>[] = []
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      parts.push(value as Uint8Array<ArrayBuffer>)
+      progress((loaded += value.length), total)
+    }
+    return new Blob(parts, type ? { type } : undefined)
+  }
   const lightmap = async (name: string) => {
-    const bytes = await get(name).then((r) => r.arrayBuffer())
-    const image = await createImageBitmap(new Blob([bytes], { type: 'image/avif' }), { colorSpaceConversion: 'none' })
+    const image = await createImageBitmap(await pull(name, 'image/avif'), { colorSpaceConversion: 'none' })
     const map = new Texture(image as Any)
     map.flipY = false
     map.channel = 1
@@ -77,10 +91,34 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
     map.needsUpdate = true
     return map
   }
+  /**
+   * The model. Its loader would fetch the geometry and the textures itself and say only when each file is done, and
+   * the geometry is two thirds of everything. So they are fetched here, where the bytes can be counted, and the loader
+   * is pointed at the copies.
+   */
+  const model = async () => {
+    const text = await pull('sponza-lit.gltf').then((blob) => blob.text())
+    const json = JSON.parse(text)
+    const names: string[] = [...(json.buffers ?? []), ...(json.images ?? [])].map((file: Any) => file.uri).filter(Boolean)
+    const copies = new Map<string, string>()
+    await Promise.all(names.map(async (name) => copies.set(new URL(name, `${location.origin}/`).pathname, URL.createObjectURL(await pull(name)))))
+    const manager = new LoadingManager()
+    manager.setURLModifier((url) => copies.get(new URL(url, `${location.origin}/`).pathname) ?? url)
+    try {
+      return await new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).parseAsync(text, '/')
+    } finally {
+      for (const copy of copies.values()) URL.revokeObjectURL(copy)
+    }
+  }
   const [gltf, info, colourMap] = await Promise.all([
-    new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).loadAsync(`${DATA}/sponza-lit.gltf`),
-    get('light.json').then((r) => r.json()),
-    lightmap('light.avif').then((map) => (tick(), map)),
+    model(),
+    get('light.json').then((r) => r.json()).then((info) => {
+      // A building packed before sizes were written down has no total, and the plate shows only what has arrived.
+      total = Object.values((info.bytes ?? {}) as Record<string, number>).reduce((a, b) => a + b, 0)
+      progress(loaded, total)
+      return info
+    }),
+    lightmap('light.avif'),
   ])
   // A building packed before there was an evening has only the afternoon, and stays there.
   const lateMap = info.evening ? await lightmap('light-evening.avif') : undefined
@@ -101,7 +139,6 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
   sun.fitShadowToBox(BUILDING)
   sun.light.shadow.autoUpdate = false
   sky.update(camera)
-  tick()
 
   /** Undo sponza/src/light/pack.ts. */
   const unpack = (v: Any) => exp2(v.mul(Math.log2(1 + info.range * info.stretch))).sub(1).div(info.stretch)
@@ -170,7 +207,6 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
   scene.add(gltf.scene)
   // The building's positions are whole numbers that its node scales back to metres.
   gltf.scene.updateMatrixWorld(true)
-  tick()
 
   // The front door. Its timber is a mesh of its own; its planks and ironwork are parts of bigger ones.
   const near = (t: Vector3[]) => (t.every((p) => p.x > 19.3 && Math.abs(p.z - DOOR.meet) < 1.34 && p.y < DOOR.top) ? ((t[0].z + t[1].z + t[2].z) / 3 < DOOR.meet ? 0 : 1) : undefined)
@@ -224,7 +260,6 @@ export async function loadBuilding(renderer: WebGPURenderer, scene: Scene, camer
     uMirror.value = 1
   }
   capture()
-  tick()
 
   let angle = 0, evening = 0, captured = 0
   const day = OUTDOORS.value.clone()

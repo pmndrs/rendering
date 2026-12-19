@@ -283,7 +283,7 @@ Letters to Marko Dabrovic and Frank Meinl are drafted in [LETTERS.md](LETTERS.md
 - **three shares compiled shaders between materials** whose own properties read alike, and it cannot see inside `setupLightMap`. Two materials given different light there end up with one shader. Each kind now carries a `lightKind` property to keep them apart. Keep that in the lit package's loader.
 - **Where you can walk** is `atrium/public/walkable.png`, worked out from the geometry by `atrium/tools/walkable.py`: 296 m² at 5 cm, with the floor's height in the same picture. Curtains do not block.
 
-**Not done:** the fountain has no water to look at; phones are checked for layout only, not on a real phone; nobody has listened to the mix; the plate counts files, not megabytes; the door page's still picture for visitors without JavaScript; resting when nothing moves is in, but not measured.
+**Not done:** the fountain has no water to look at; phones are checked for layout only, not on a real phone; nobody has listened to the mix; the door page's still picture for visitors without JavaScript; resting when nothing moves is in, but not measured.
 
 ## The full afternoon bake: where it stands (2026-12-18)
 
